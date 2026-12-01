@@ -2,7 +2,7 @@
 description: Swift Concurrency — MainActor 기본 격리 · actor 재진입 · 진행 중 작업 공유
 paths:
   - "Kkobungdan/Data/**"
-  - Kkobungdan/Presentation/**/*ViewModel.swift
+  - "Kkobungdan/Presentation/**/*ViewModel.swift"
   - "Kkobungdan/Common/Token/**"
   - "Kkobungdan/Common/Notification/**"
   - "Kkobungdan/AppDelegate.swift"
