@@ -13,7 +13,7 @@ struct FetchChatRoomsUseCase {
   }
 
   func execute() async throws -> [ChatRoom] {
-    try await repository.fetchAllChatRooms()
+    try await repository.fetchChatRooms()
   }
 
   /// 요청 상세의 관련 대화.

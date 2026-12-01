@@ -19,8 +19,9 @@ actor DummyBackendStore {
   private var nextOfferID: Int64 = 1000
   private var disputeEvidenceByProposalID: [Int64: DisputeEvidence] = DisputeEvidence.dummyByProposalID
   private var nextDisputeEvidenceID: Int64 = 100
-  /// offerID → 대화방. 대화방 상태는 요청·지원 상태와 별개로 저장하고, 아래 상태 전이마다 함께 갱신한다.
-  private var chatRoomByOfferID: [Int64: DummyChatRoom] = ChatRoom.dummyRoomByOfferID
+  /// 대화방 ID → 대화방. 대화방 상태는 요청·지원 상태와 별개로 저장하고, 아래 상태 전이마다 서버 규칙대로 함께 갱신한다.
+  private var chatRoomByID: [Int64: DummyChatRoom] = ChatRoom.dummyRoomByID
+  private var nextChatRoomID: Int64 = 5000
   private var nextChatMessageID: Int64 = 1_000_000
 
   // MARK: - Proposal
@@ -142,7 +143,7 @@ actor DummyBackendStore {
       $0.proposalID == proposalID && $0.status == .runnerCompleted
     }) {
       offers[offerIndex] = with(offers[offerIndex], status: .allCompleted)
-      updateChatRoom(offerID: offers[offerIndex].id, status: .completed, systemMessage: DummyChatSystemText.completed)
+      updateChatRoom(offerID: offers[offerIndex].id, status: .closed, reason: .allConfirmed, systemMessage: DummyChatSystemText.completed)
       let done = with(proposal, status: .allCompleted)
       proposals[proposalIndex] = done
       return detail(done)
@@ -150,7 +151,7 @@ actor DummyBackendStore {
     let updated = with(proposal, status: .orderCompleted)
     proposals[proposalIndex] = updated
     if let offer = offers.first(where: { $0.proposalID == proposalID && $0.status == .accepted }) {
-      updateChatRoom(offerID: offer.id, status: .inProgress, systemMessage: DummyChatSystemText.waitingRunnerComplete)
+      updateChatRoom(offerID: offer.id, status: .active, reason: nil, systemMessage: DummyChatSystemText.waitingRunnerComplete)
     }
     return detail(updated)
   }
@@ -169,7 +170,7 @@ actor DummyBackendStore {
     }) {
       offers[offerIndex] = with(offers[offerIndex], status: .disputed)
       disputedOfferID = offers[offerIndex].id
-      updateChatRoom(offerID: offers[offerIndex].id, status: .disputed, systemMessage: DummyChatSystemText.disputed)
+      updateChatRoom(offerID: offers[offerIndex].id, status: .inactive, reason: .ordererDisputed, systemMessage: DummyChatSystemText.disputed)
     }
     recordDisputeEvidence(
       proposalID: proposalID,
@@ -205,9 +206,9 @@ actor DummyBackendStore {
       createdAt: Date()
     )
     offers.append(offer)
-    updateChatRoom(offerID: newID, status: .waiting, systemMessage: DummyChatSystemText.started)
-    if !message.isEmpty {
-      chatRoomByOfferID[newID]?.messages.append(
+    updateChatRoom(offerID: newID, status: .active, reason: nil, systemMessage: DummyChatSystemText.started)
+    if !message.isEmpty, let roomID = chatRoomID(offerID: newID) {
+      chatRoomByID[roomID]?.messages.append(
         DummyChatMessage(id: nextChatMessageID, senderID: runnerID, text: message, sentAt: Date())
       )
       nextChatMessageID += 1
@@ -245,7 +246,7 @@ actor DummyBackendStore {
       throw RepositoryError.conflict
     }
     offers[index] = with(offers[index], status: .cancelled)
-    updateChatRoom(offerID: offerID, status: .cancelled, systemMessage: DummyChatSystemText.offerCancelled)
+    updateChatRoom(offerID: offerID, status: .closed, reason: .offerCancelled, systemMessage: DummyChatSystemText.offerCancelled)
   }
 
   /// `POST /v1/offer/{offerId}/accept` 의 인메모리 흉내.
@@ -299,13 +300,13 @@ actor DummyBackendStore {
     if proposal.status == .orderCompleted {
       let done = with(offer, status: .allCompleted)
       offers[offerIndex] = done
-      updateChatRoom(offerID: offer.id, status: .completed, systemMessage: DummyChatSystemText.completed)
+      updateChatRoom(offerID: offer.id, status: .closed, reason: .allConfirmed, systemMessage: DummyChatSystemText.completed)
       proposals[proposalIndex] = with(proposal, status: .allCompleted)
       return done
     }
     let updated = with(offer, status: .runnerCompleted)
     offers[offerIndex] = updated
-    updateChatRoom(offerID: offer.id, status: .inProgress, systemMessage: DummyChatSystemText.waitingOrdererComplete)
+    updateChatRoom(offerID: offer.id, status: .active, reason: nil, systemMessage: DummyChatSystemText.waitingOrdererComplete)
     return updated
   }
 
@@ -317,7 +318,7 @@ actor DummyBackendStore {
     }
     let updated = with(offers[offerIndex], status: .disputed)
     offers[offerIndex] = updated
-    updateChatRoom(offerID: updated.id, status: .disputed, systemMessage: DummyChatSystemText.disputed)
+    updateChatRoom(offerID: updated.id, status: .inactive, reason: .runnerDisputed, systemMessage: DummyChatSystemText.disputed)
     if let proposalIndex = proposals.firstIndex(where: { $0.id == updated.proposalID }) {
       proposals[proposalIndex] = with(proposals[proposalIndex], status: .disputed)
     }
@@ -433,7 +434,7 @@ actor DummyBackendStore {
         continue
       }
       offers[index] = with(offer, status: .rejected)
-      updateChatRoom(offerID: offer.id, status: .cancelled, systemMessage: DummyChatSystemText.notMatched)
+      updateChatRoom(offerID: offer.id, status: .closed, reason: .proposalCancelled, systemMessage: DummyChatSystemText.notMatched)
     }
   }
 
@@ -455,10 +456,10 @@ actor DummyBackendStore {
       if offer.id == acceptedOfferID {
         offers[index] = with(offer, status: .accepted)
         // 매칭 확정은 별도 안내 없이 상태만 진행중으로 바뀐다.
-        updateChatRoom(offerID: offer.id, status: .inProgress, systemMessage: nil)
+        updateChatRoom(offerID: offer.id, status: .active, reason: nil, systemMessage: nil)
       } else if offer.status == .waiting {
         offers[index] = with(offer, status: .rejected)
-        updateChatRoom(offerID: offer.id, status: .cancelled, systemMessage: DummyChatSystemText.notMatched)
+        updateChatRoom(offerID: offer.id, status: .closed, reason: .notSelected, systemMessage: DummyChatSystemText.notMatched)
         rejectedCount += 1
       }
     }
@@ -491,100 +492,81 @@ actor DummyBackendStore {
 
 // MARK: - Chat
 
-/// 대화방·메시지. 저장 프로퍼티(`chatRoomByOfferID` · `nextChatMessageID`)는 actor 본문에 있고,
+/// 대화방·메시지. 저장 프로퍼티(`chatRoomByID` · `nextChatRoomID` · `nextChatMessageID`)는 actor 본문에 있고,
 /// 같은 파일의 extension 이라 private 멤버를 그대로 공유한다. (actor 본문 길이 제한으로 분리)
 extension DummyBackendStore {
-  /// 내가 참여한 대화방 목록(최근 메시지 순).
+  /// 내가 참여한 대화방 목록. 서버처럼 마지막 채팅이 최신인 방부터.
   /// 대화방은 지원(offer) 1건당 1개 — 내가 지원자이거나, 내 요청에 들어온 지원이면 내 대화방이다.
   /// 지원 시 생성되고 삭제되지 않는다.
-  func fetchAllChatRooms() -> [ChatRoom] {
-    let me = DummySession.currentUserID
-    return chatRoomByOfferID.compactMap { offerID, room -> ChatRoom? in
-      guard let offer = offers.first(where: { $0.id == offerID }),
-            let proposal = proposals.first(where: { $0.id == offer.proposalID })
-      else {
-        return nil
-      }
-      let ordererID = ordererIDByProposalID[proposal.id] ?? ""
-      let counterpartID: String
-      if offer.runnerID == me {
-        counterpartID = ordererID
-      } else if ordererID == me {
-        counterpartID = offer.runnerID
-      } else {
+  func fetchChatRooms() -> [ChatRoom] {
+    chatRoomByID.values.compactMap { room -> ChatRoom? in
+      guard let participant = try? chatParticipant(roomID: room.id) else {
         return nil
       }
       return ChatRoom(
-        id: offerID,
-        proposalID: proposal.id,
-        counterpartName: DummySession.displayName(for: counterpartID),
-        proposalTitle: proposal.title,
+        id: room.id,
+        proposalID: participant.proposal.id,
+        offerID: participant.offer.id,
+        proposalTitle: participant.proposal.title,
+        myRole: participant.myRole,
+        partnerName: DummySession.displayName(for: participant.counterpartID),
         lastMessage: room.lastMessage,
         lastMessageAt: room.lastMessageAt,
+        unreadCount: room.unreadCount,
         status: room.status,
-        unreadCount: room.unreadCount
+        proposalStatus: participant.proposal.status,
+        offerStatus: participant.offer.status
       )
     }
-    .sorted { $0.lastMessageAt > $1.lastMessageAt }
+    .sorted { lhs, rhs in
+      let lhsAt = lhs.lastMessageAt ?? .distantPast
+      let rhsAt = rhs.lastMessageAt ?? .distantPast
+      return lhsAt != rhsAt ? lhsAt > rhsAt : lhs.id > rhs.id
+    }
   }
 
-  /// 특정 요청의 내 대화방(관련 대화). 대화방이 있으면 상태와 무관하게 전부 내려준다(숨기지 않는다).
-  /// 서버처럼 미션이 된 대화(진행중·완료·분쟁중)를 먼저 정렬한다.
+  /// 특정 요청의 내 대화방(관련 대화). 상태와 무관하게 전부, 목록 순서 그대로 내려준다(숨기거나 다시 정렬하지 않는다).
   func fetchChatRooms(proposalID: Int64) -> [ChatRoom] {
-    let missionStatuses: [ChatRoomDisplayStatus] = [.inProgress, .completed, .disputed]
-    return fetchAllChatRooms()
-      .filter { $0.proposalID == proposalID }
-      .sorted { lhs, rhs in
-        let lhsMission = missionStatuses.contains(lhs.status)
-        let rhsMission = missionStatuses.contains(rhs.status)
-        return lhsMission != rhsMission ? lhsMission : lhs.lastMessageAt > rhs.lastMessageAt
-      }
+    fetchChatRooms().filter { $0.proposalID == proposalID }
   }
 
   /// 모든 대화방의 안읽음 수를 0 으로 만든다.
   func markAllChatRoomsAsRead() {
-    for offerID in chatRoomByOfferID.keys {
-      chatRoomByOfferID[offerID]?.unreadCount = 0
+    for roomID in chatRoomByID.keys {
+      chatRoomByID[roomID]?.unreadCount = 0
     }
   }
 
   /// 대화방 상세. 내가 참여한 대화방(내가 지원자이거나 내 요청에 들어온 지원)만 조회할 수 있다.
   func fetchChatRoom(roomID: Int64) throws -> ChatRoomDetail {
     let participant = try chatParticipant(roomID: roomID)
-    let offer = participant.offer
-    let proposal = participant.proposal
-    let didICompleteMission: Bool
-    switch participant.myRole {
-    case .runner:
-      didICompleteMission = offer.status == .runnerCompleted || offer.status == .allCompleted
-    case .orderer:
-      didICompleteMission = proposal.status == .orderCompleted || proposal.status == .allCompleted
-    }
     return ChatRoomDetail(
       id: roomID,
-      proposalID: proposal.id,
-      proposalTitle: proposal.title,
-      errandFee: proposal.errandFee,
-      deadline: proposal.deadline,
-      counterpartName: DummySession.displayName(for: participant.counterpartID),
+      proposalID: participant.proposal.id,
+      offerID: participant.offer.id,
+      proposalTitle: participant.proposal.title,
       myRole: participant.myRole,
+      partnerName: DummySession.displayName(for: participant.counterpartID),
       status: participant.room.status,
-      didICompleteMission: didICompleteMission
+      proposalStatus: participant.proposal.status,
+      offerStatus: participant.offer.status
     )
   }
 
-  /// 대화방 메시지(오래된 순). 서버처럼 조회 시 그 대화방을 읽음 처리한다.
+  /// 대화방 메시지(오래된 순).
+  // TODO: PR3 — 서버는 조회만으로 읽음 처리하지 않는다 (POST read 로 바꾼다)
   func fetchChatMessages(roomID: Int64) throws -> [ChatMessage] {
     let participant = try chatParticipant(roomID: roomID)
-    chatRoomByOfferID[roomID]?.unreadCount = 0
+    chatRoomByID[roomID]?.unreadCount = 0
     return participant.room.messages.map { chatMessage($0) }
   }
 
-  /// 메시지 전송. 대기중·진행중 대화방에만 보낼 수 있다.
-  func sendChatMessage(roomID: Int64, text: String) throws -> ChatMessage {
+  /// 메시지 전송. 서버처럼 ACTIVE 대화방에만 보낼 수 있다.
+  // TODO: PR3 — clientMessageID 가 같으면 한 번만 저장 (서버 멱등)
+  func sendChatMessage(roomID: Int64, clientMessageID _: String, text: String) throws -> ChatMessage {
     let participant = try chatParticipant(roomID: roomID)
-    guard participant.room.status == .waiting || participant.room.status == .inProgress else {
-      throw RepositoryError.conflict
+    guard participant.room.status == .active else {
+      throw RepositoryError.server(code: .chatRoomNotSendable, message: "채팅을 보낼 수 없는 채팅방입니다.")
     }
     let message = DummyChatMessage(
       id: nextChatMessageID,
@@ -593,7 +575,7 @@ extension DummyBackendStore {
       sentAt: Date()
     )
     nextChatMessageID += 1
-    chatRoomByOfferID[roomID]?.messages.append(message)
+    chatRoomByID[roomID]?.messages.append(message)
     return chatMessage(message)
   }
 
@@ -606,8 +588,8 @@ extension DummyBackendStore {
   }
 
   private func chatParticipant(roomID: Int64) throws -> ChatParticipant {
-    guard let room = chatRoomByOfferID[roomID],
-          let offer = offers.first(where: { $0.id == roomID }),
+    guard let room = chatRoomByID[roomID],
+          let offer = offers.first(where: { $0.id == room.offerID }),
           let proposal = proposals.first(where: { $0.id == offer.proposalID })
     else {
       throw RepositoryError.notFound
@@ -633,17 +615,36 @@ extension DummyBackendStore {
     return ChatMessage(id: message.id, sender: sender, text: message.text, sentAt: message.sentAt)
   }
 
+  /// 대화방 ID 는 지원 ID 와 따로 발급한다 (서버처럼).
+  private func issueChatRoomID() -> Int64 {
+    defer { nextChatRoomID += 1 }
+    return nextChatRoomID
+  }
+
+  private func chatRoomID(offerID: Int64) -> Int64? {
+    chatRoomByID.values.first { $0.offerID == offerID }?.id
+  }
+
   /// 상태 전이에 맞춰 대화방 상태를 바꾸고, 안내가 있으면 시스템 메시지로 남긴다.
   /// 대화방이 없으면 새로 만든다(지원 시 생성).
-  private func updateChatRoom(offerID: Int64, status: ChatRoomDisplayStatus, systemMessage: String?) {
-    var room = chatRoomByOfferID[offerID] ?? DummyChatRoom(status: status, messages: [], unreadCount: 0)
+  private func updateChatRoom(
+    offerID: Int64,
+    status: ChatRoomStatus,
+    reason: ChatRoomStatusReason?,
+    systemMessage: String?
+  ) {
+    let roomID = chatRoomID(offerID: offerID) ?? issueChatRoomID()
+    var room = chatRoomByID[roomID] ?? DummyChatRoom(
+      id: roomID, offerID: offerID, status: status, statusReason: reason, messages: [], unreadCount: 0
+    )
     room.status = status
+    room.statusReason = reason
     if let systemMessage {
       room.messages.append(
         DummyChatMessage(id: nextChatMessageID, senderID: nil, text: systemMessage, sentAt: Date())
       )
       nextChatMessageID += 1
     }
-    chatRoomByOfferID[offerID] = room
+    chatRoomByID[roomID] = room
   }
 }

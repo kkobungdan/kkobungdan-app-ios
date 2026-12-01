@@ -34,7 +34,7 @@ struct ChatRoomView: View {
 
       if isAcceptModalPresented, let room = viewModel.room {
         RunnerSelectModal(
-          runnerName: room.counterpartName,
+          runnerName: room.partnerName,
           onCancel: { isAcceptModalPresented = false },
           onConfirm: {
             Task {
@@ -78,7 +78,7 @@ struct ChatRoomView: View {
   /// "상대 이름 + 상대 입장 · 요청 제목" (예: 성수동 행님 · 성수 베이커리 소금빵 웨이팅)
   private func menuSubtitle(_ room: ChatRoomDetail) -> String {
     let counterpartRole = room.myRole == .runner ? "행님" : "꼬붕"
-    return "\(room.counterpartName) \(counterpartRole) · \(room.proposalTitle)"
+    return "\(room.partnerName) \(counterpartRole) · \(room.proposalTitle)"
   }
 
   private var menuItems: [ActionListSheetItem] {
@@ -151,7 +151,7 @@ struct ChatRoomView: View {
       }
       .buttonStyle(.plain)
 
-      Text(viewModel.room?.counterpartName ?? "")
+      Text(viewModel.room?.partnerName ?? "")
         .textStyle(.heading3)
         .foregroundColor(.gray900)
         .lineLimit(1)
@@ -188,19 +188,21 @@ struct ChatRoomView: View {
             .foregroundColor(.gray900)
             .lineLimit(1)
 
-          Text("\(DisplayFormatter.feeString(room.errandFee)) · \(DisplayFormatter.dateString(room.deadline))")
-            .textStyle(.caption7)
-            .foregroundColor(.gray500)
-            .lineLimit(1)
-            .padding(.top, 2)
+          if let summary = viewModel.summary {
+            Text("\(DisplayFormatter.feeString(summary.errandFee)) · \(DisplayFormatter.dateString(summary.deadline))")
+              .textStyle(.caption7)
+              .foregroundColor(.gray500)
+              .lineLimit(1)
+              .padding(.top, 2)
+          }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 
         Badge(
-          text: room.status.badge.text,
-          textColor: room.status.badge.textColor,
-          bgColor: room.status.badge.bgColor,
-          iconName: room.status.badge.iconName
+          text: room.badge.text,
+          textColor: room.badge.textColor,
+          bgColor: room.badge.bgColor,
+          iconName: room.badge.iconName
         )
 
         Text("›")
@@ -294,7 +296,7 @@ struct ChatRoomView: View {
 
     case .counterpart:
       VStack(alignment: .leading, spacing: 5) {
-        Text(viewModel.room?.counterpartName ?? "")
+        Text(viewModel.room?.partnerName ?? "")
           .textStyle(.caption2)
           .foregroundColor(.gray600)
 
@@ -477,13 +479,15 @@ private struct CappedWidthLayout: SwiftUI.Layout {
 }
 
 #Preview("꼬붕 · 대기중") {
-  ChatRoomView(viewModel: .preview(myRole: .runner, status: .waiting))
+  ChatRoomView(viewModel: .preview(myRole: .runner))
 }
 
 #Preview("행님 · 대기중") {
-  ChatRoomView(viewModel: .preview(myRole: .orderer, status: .waiting))
+  ChatRoomView(viewModel: .preview(myRole: .orderer))
 }
 
 #Preview("완료") {
-  ChatRoomView(viewModel: .preview(myRole: .orderer, status: .completed))
+  ChatRoomView(viewModel: .preview(
+    myRole: .orderer, status: .closed, proposalStatus: .allCompleted, offerStatus: .allCompleted
+  ))
 }

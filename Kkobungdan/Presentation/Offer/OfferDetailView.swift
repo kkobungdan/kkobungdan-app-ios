@@ -211,8 +211,8 @@ struct OfferDetailView: View {
       ChatCard(items: viewModel.relatedChatRooms.map { room in
         ChatCardItem(
           id: "\(room.id)",
-          name: room.counterpartName,
-          statusText: room.status.badge.text,
+          name: room.partnerName,
+          statusText: room.badge.text,
           onOpenChat: { onOpenChat(room) }
         )
       })

@@ -12,7 +12,7 @@ struct SendChatMessageUseCase {
     self.repository = repository
   }
 
-  func execute(roomID: Int64, text: String) async throws -> ChatMessage {
-    try await repository.sendMessage(roomID: roomID, text: text)
+  func execute(roomID: Int64, clientMessageID: String, text: String) async throws -> ChatMessage {
+    try await repository.sendMessage(roomID: roomID, clientMessageID: clientMessageID, text: text)
   }
 }

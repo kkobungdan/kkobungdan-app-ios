@@ -5,33 +5,27 @@
 
 import Foundation
 
-/// 채팅 목록의 대화방 한 개. (서버 API 미구현 — 화면 기준으로 정의, 스펙 확정 시 맞춘다)
-/// 대화방은 지원(offer) 1건당 1개 — 지원 시 자동 생성되고, 지원이 취소·환불돼도 삭제되지 않는다.
+/// 채팅 목록의 대화방 한 개. (서버: `ChatRoomListItemResponse`)
+/// 대화방은 지원(offer) 1건당 1개 — 지원 시 서버가 만들고 지우지 않는다. 대화방 ID 와 지원 ID 는 다르다.
 struct ChatRoom: Equatable, Identifiable {
-  /// 대화방이 연결된 지원 ID
+  /// 대화방 ID
   let id: Int64
   let proposalID: Int64
-  /// 대화 상대 이름 (내가 지원자면 요청자, 요청자면 지원자)
-  let counterpartName: String
+  /// 대화방이 연결된 지원 ID. 지원 취소 · 매칭 · 완료 같은 액션은 이 ID 로 부른다.
+  let offerID: Int64
   /// 대화가 연결된 요청 제목
   let proposalTitle: String
-  let lastMessage: String
-  let lastMessageAt: Date
-  /// 대화방의 현재 상태. 서버가 내 입장(행님/꼬붕)에 맞춰 내려준다.
-  let status: ChatRoomDisplayStatus
+  /// 이 대화방에서 나의 입장
+  let myRole: ChatRole
+  /// 대화 상대 이름. 탈퇴했으면 서버가 "탈퇴한 사용자" 로 내려준다.
+  let partnerName: String
+  /// 마지막 채팅 내용. 채팅이 없으면 nil
+  let lastMessage: String?
+  let lastMessageAt: Date?
   let unreadCount: Int
-}
-
-/// 대화방 현재 상태. 화면에서는 요청·수행 기록 카드와 같은 배지로 보여준다.
-enum ChatRoomDisplayStatus: Equatable {
-  /// 대기중
-  case waiting
-  /// 진행중
-  case inProgress
-  /// 완료
-  case completed
-  /// 취소 (지원 취소·미선정·요청 취소·환불 등)
-  case cancelled
-  /// 분쟁중
-  case disputed
+  /// 채팅 전송 가능 여부 (ACTIVE 만 전송 가능)
+  let status: ChatRoomStatus
+  /// 배지 · 하단 버튼은 의뢰 · 지원 상태로 표시한다 (decisions/0001-chat-display-state.md)
+  let proposalStatus: ProposalStatus
+  let offerStatus: OfferStatus
 }

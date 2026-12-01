@@ -76,13 +76,13 @@ private struct ChatRoomRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 6) {
-        Text(room.counterpartName)
+        Text(room.partnerName)
           .textStyle(.title6)
           .foregroundColor(.gray900)
 
         Spacer(minLength: 0)
 
-        Text(DisplayFormatter.chatTimeString(room.lastMessageAt))
+        Text(room.lastMessageAt.map { DisplayFormatter.chatTimeString($0) } ?? "")
           .textStyle(.caption8)
           .foregroundColor(.gray400)
       }
@@ -94,7 +94,7 @@ private struct ChatRoomRow: View {
         .padding(.top, 3)
 
       HStack(spacing: 8) {
-        Text(room.lastMessage)
+        Text(room.lastMessage ?? "")
           .textStyle(.body3)
           .kerning(0)
           .foregroundColor(.gray700)
@@ -108,12 +108,12 @@ private struct ChatRoomRow: View {
       }
       .padding(.top, 5)
 
-      // 서버가 내려준 대화방 상태를 요청 카드(ProposalCard)와 같은 배지로 표시
+      // 서버가 내려준 요청 · 지원 상태를 수행 기록 카드와 같은 배지로 표시
       Badge(
-        text: room.status.badge.text,
-        textColor: room.status.badge.textColor,
-        bgColor: room.status.badge.bgColor,
-        iconName: room.status.badge.iconName
+        text: room.badge.text,
+        textColor: room.badge.textColor,
+        bgColor: room.badge.bgColor,
+        iconName: room.badge.iconName
       )
       .padding(.top, 10)
     }

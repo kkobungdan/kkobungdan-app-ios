@@ -106,7 +106,7 @@ extension AppRouter {
           case .orderer:
             path.wrappedValue.append(.myProposalDetail(proposalID: room.proposalID))
           case .runner:
-            path.wrappedValue.append(.offerDetail(proposalID: room.proposalID, offerID: room.id))
+            path.wrappedValue.append(.offerDetail(proposalID: room.proposalID, offerID: room.offerID))
           }
         }
       )
