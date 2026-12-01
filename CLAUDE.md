@@ -1,19 +1,12 @@
-# Kkobungdan iOS
+# Kkobungdan iOS — Claude Code
 
-## AI 규칙
+이 프로젝트는 **하네스**(`.harness/`)로 규칙 · 작업 절차 · 검증을 관리한다. Codex 와 같은 원본을 쓴다.
 
-규칙 본문은 Claude(`.claude/rules/*.md`) · Cursor(`.cursor/rules/*.mdc`) · Codex(`.codex/rules/*.md`)에 **동일 내용**으로 분리되어 있다. 수정 시 **해당 도메인 파일을 모두** 갱신한다.
+- 규칙은 `.claude/rules/` 링크로 자동 로드된다. `core.md` · `project.md` 는 항상, 나머지는 파일 맨 위 `paths` 에 맞는 파일을 읽을 때.
+- 경로로 잡히지 않는 작업(예: 파일을 열기 전의 설계 질문)이면 [`AGENTS.md`](AGENTS.md) 표를 보고 해당 규칙을 직접 읽는다.
+- **설계가 끝나지 않았으면**(`.harness/config.json` 의 `design_done: false`) 기능을 만들기 전에 `project-design` 스킬부터 한다.
+- 훅(`.claude/settings.json`)이 위험 명령 · 보호 파일을 막고, 편집 직후 · 응답 종료 전에 검사한다.
 
-| 규칙 | Claude | Cursor | Codex |
-|------|--------|--------|--------|
-| 통일 (최우선) | [`.claude/rules/00-ai-rules-unified.md`](.claude/rules/00-ai-rules-unified.md) | [`.cursor/rules/00-ai-rules-unified.mdc`](.cursor/rules/00-ai-rules-unified.mdc) | [`.codex/rules/00-ai-rules-unified.md`](.codex/rules/00-ai-rules-unified.md) |
-| 텍스트 스타일 | [`.claude/rules/text-style.md`](.claude/rules/text-style.md) | [`.cursor/rules/text-style.mdc`](.cursor/rules/text-style.mdc) | [`.codex/rules/text-style.md`](.codex/rules/text-style.md) |
-| 더미 백엔드 | [`.claude/rules/dummy-backend-store.md`](.claude/rules/dummy-backend-store.md) | [`.cursor/rules/dummy-backend-store.mdc`](.cursor/rules/dummy-backend-store.mdc) | [`.codex/rules/dummy-backend-store.md`](.codex/rules/dummy-backend-store.md) |
-| DTO 스키마별 분리 / 엔티티 공유 | [`.claude/rules/separate-dto-entity.md`](.claude/rules/separate-dto-entity.md) | [`.cursor/rules/separate-dto-entity.mdc`](.cursor/rules/separate-dto-entity.mdc) | [`.codex/rules/separate-dto-entity.md`](.codex/rules/separate-dto-entity.md) |
-| DTO·엔티티 서버 일치 | [`.claude/rules/dto-entity-server-align.md`](.claude/rules/dto-entity-server-align.md) | [`.cursor/rules/dto-entity-server-align.mdc`](.cursor/rules/dto-entity-server-align.mdc) | [`.codex/rules/dto-entity-server-align.md`](.codex/rules/dto-entity-server-align.md) |
-| DTO 계약 테스트 등록 | [`.claude/rules/contract-test-dto.md`](.claude/rules/contract-test-dto.md) | [`.cursor/rules/contract-test-dto.mdc`](.cursor/rules/contract-test-dto.mdc) | [`.codex/rules/contract-test-dto.md`](.codex/rules/contract-test-dto.md) |
-| 로깅 (`Logger`) | [`.claude/rules/logging.md`](.claude/rules/logging.md) | [`.cursor/rules/logging.mdc`](.cursor/rules/logging.mdc) | [`.codex/rules/logging.md`](.codex/rules/logging.md) |
-| 프리뷰 코드 위치 | [`.claude/rules/preview-placement.md`](.claude/rules/preview-placement.md) | [`.cursor/rules/preview-placement.mdc`](.cursor/rules/preview-placement.mdc) | [`.codex/rules/preview-placement.md`](.codex/rules/preview-placement.md) |
-| 빌드 검증 | [`.claude/rules/no-build-verification.md`](.claude/rules/no-build-verification.md) | [`.cursor/rules/no-build-verification.mdc`](.cursor/rules/no-build-verification.mdc) | [`.codex/rules/no-build-verification.md`](.codex/rules/no-build-verification.md) |
+## 프로젝트 전용 지침 (Claude)
 
-> Cursor 인덱스: [`CURSOR.md`](CURSOR.md) · Codex 인덱스: [`AGENTS.md`](AGENTS.md)
+없음. 생기면 여기에 적는다. 모든 에이전트에 공통인 규칙은 `.harness/rules/` 에 둔다.

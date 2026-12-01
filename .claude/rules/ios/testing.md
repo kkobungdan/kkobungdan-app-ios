@@ -1,0 +1,1 @@
+../../../.harness/core/packs/ios/rules/testing.md

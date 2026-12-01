@@ -1,0 +1,1 @@
+../../../.harness/core/packs/ios/rules/platform.md

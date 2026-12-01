@@ -1,0 +1,1 @@
+../../../.harness/rules/swift-style.md

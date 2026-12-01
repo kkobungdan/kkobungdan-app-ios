@@ -37,3 +37,15 @@ fastlane/test_output/
 *.p8
 *.p12
 *.cer
+
+
+# harness
+.harness/out/
+.claude/settings.local.json
+xcuserdata/
+.swiftpm/
+*.xcresult
+Secrets*.xcconfig
+!Secrets.example.xcconfig
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
