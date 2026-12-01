@@ -1,3 +1,4 @@
 {
-  "proposalId": 0
+  "proposalId": 0,
+  "greeting": "string"
 }

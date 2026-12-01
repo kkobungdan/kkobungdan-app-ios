@@ -1,0 +1,8 @@
+{
+  "id": 0,
+  "seq": 0,
+  "type": "USER",
+  "senderId": "string",
+  "content": "string",
+  "createdAt": "2026-06-12T18:00:00"
+}

@@ -1,0 +1,51 @@
+//
+//  ChatRoomDetailResponseDTO.swift
+//  Kkobungdan
+//
+//  `GET /v1/chat-room/{room_id}` (채팅방 상세) 응답 DTO. (서버: `ChatRoomDetailResponse`)
+//
+
+import Foundation
+
+struct ChatRoomDetailResponseDTO: Decodable {
+  let id: Int64
+  let proposalID: Int64
+  let offerID: Int64
+  let proposalTitle: String
+  /// `ChatRole` raw 값
+  let myRole: String
+  let partnerID: String
+  let partnerName: String
+  /// `ChatRoomStatus` raw 값
+  let status: String
+  /// `ChatRoomStatusReason` raw 값
+  let statusReason: String?
+  /// `ProposalStatus` raw 값
+  let proposalStatus: String
+  /// `OfferStatus` raw 값
+  let offerStatus: String
+  let lastSeq: Int64
+  let myLastReadSeq: Int64
+  let partnerLastReadSeq: Int64
+  let version: Int64
+  let createdAt: String
+
+  enum CodingKeys: String, CodingKey {
+    case id
+    case proposalID = "proposalId"
+    case offerID = "offerId"
+    case proposalTitle
+    case myRole
+    case partnerID = "partnerId"
+    case partnerName
+    case status
+    case statusReason
+    case proposalStatus
+    case offerStatus
+    case lastSeq
+    case myLastReadSeq
+    case partnerLastReadSeq
+    case version
+    case createdAt
+  }
+}

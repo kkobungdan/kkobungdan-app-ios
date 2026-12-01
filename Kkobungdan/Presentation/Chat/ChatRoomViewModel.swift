@@ -228,7 +228,7 @@ final class ChatRoomViewModel: LoadableViewModel {
 extension ChatRoomViewModel {
   static func preview(
     myRole: ChatRole = .runner,
-    status: ChatRoomStatus = .waiting,
+    status: ChatRoomDisplayStatus = .waiting,
     didICompleteMission: Bool = false
   ) -> ChatRoomViewModel {
     let viewModel = ChatRoomViewModel(

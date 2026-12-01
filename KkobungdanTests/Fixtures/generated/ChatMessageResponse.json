@@ -1,0 +1,11 @@
+{
+  "id": 0,
+  "roomId": 0,
+  "seq": 0,
+  "type": "USER",
+  "senderId": "string",
+  "content": "string",
+  "systemTitle": "string",
+  "systemEvent": "OFFER_CREATED",
+  "createdAt": "2026-06-12T18:00:00"
+}

@@ -45,6 +45,18 @@ final class OpenAPIContractTests: XCTestCase {
         DecodeContract("NotificationResponse", decoding(NotificationDTO.self)),
         DecodeContract("NotificationMarkReadResponse", decoding(NotificationMarkReadResponseDTO.self)),
         DecodeContract("NotificationStatsResponse", decoding(NotificationStatsResponseDTO.self)),
+        // Chat
+        DecodeContract("ChatRoomListResponse", decoding(ChatRoomListResponseDTO.self)), // GET /v1/chat-room
+        DecodeContract("ChatRoomListItemResponse", decoding(ChatRoomListItemResponseDTO.self)),
+        DecodeContract("ChatLastMessageResponse", decoding(ChatLastMessageResponseDTO.self)),
+        DecodeContract("ChatRoomDetailResponse", decoding(ChatRoomDetailResponseDTO.self)), // GET /v1/chat-room/{room_id}
+        DecodeContract("ChatMessageListResponse", decoding(ChatMessageListResponseDTO.self)), // GET /v1/chat-room/{room_id}/messages
+        // GET 메시지 목록의 항목 · POST 메시지 전송 응답 — 같은 스키마라 DTO 공유
+        DecodeContract("ChatMessageResponse", decoding(ChatMessageResponseDTO.self)),
+        DecodeContract("ChatReadResponse", decoding(ChatReadResponseDTO.self)), // POST /v1/chat-room/{room_id}/read
+        DecodeContract("ChatReadAllResponse", decoding(ChatReadAllResponseDTO.self)), // POST /v1/chat-room/read-all
+        DecodeContract("ChatUnreadSummaryResponse", decoding(ChatUnreadSummaryResponseDTO.self)), // GET /v1/chat-room/unread-count
+        DecodeContract("ChatUnreadRoomResponse", decoding(ChatUnreadRoomResponseDTO.self)),
         // Auth
         DecodeContract("AuthTokenResponse", decoding(AuthTokenResponseDTO.self)), // login/signup confirm
         DecodeContract("AuthVerificationSendResponse", decoding(PhoneVerificationResponseDTO.self)), // login/signup send
@@ -73,6 +85,10 @@ final class OpenAPIContractTests: XCTestCase {
         "AdminRefundSummaryResponse",
         "AdminSummaryResponse",
         "AdminUserSummaryResponse",
+        "AdminChatMessageResponse",
+        "AdminChatRoomResponse",
+        "OutboxBulkRetryResponse",
+        "OutboxDeliveryResponse",
         "MissionResponse",
         // DELETE /v1/user — 앱은 상태코드만 보고 응답 본문을 쓰지 않는다.
         "UserWithdrawalResponse"
@@ -83,7 +99,7 @@ final class OpenAPIContractTests: XCTestCase {
     /// ⚠️ /v1/auth/signup(SignupRequestBody, email/password)·Oauth 는 현재 서버 스펙에 없어 대조 불가 → 미등록.
     private static let requestContracts: [EncodeContract] = [
         // Offer
-        EncodeContract("OfferCreate", CreateOfferBody(proposalID: 0)),
+        EncodeContract("OfferCreate", CreateOfferBody(proposalID: 0, greeting: "안녕하세요")),
         EncodeContract("DisputeRequest", DisputeRequest(reasonQuestionID: 1, detailReason: "사유")),
         // Settlement / User
         EncodeContract("SettlementAccountRequest", SettlementAccountRequest(
@@ -113,7 +129,10 @@ final class OpenAPIContractTests: XCTestCase {
         // Report
         EncodeContract("ProposalReportCreateRequest", ProposalReportCreateRequest(
             reasonQuestionID: 1, detailReason: "상세 사유"
-        ))
+        )),
+        // Chat
+        EncodeContract("ChatMessageSendRequest", ChatMessageSendRequest(clientMessageID: "client-1", content: "지금 어디세요?")),
+        EncodeContract("ChatReadRequest", ChatReadRequest(seq: 1))
     ]
 
     /// 서버 스펙 enum ↔ Swift enum 매핑. 새 스펙 enum 에 Swift enum 을 만들면 여기 한 줄 추가한다.
@@ -121,10 +140,23 @@ final class OpenAPIContractTests: XCTestCase {
     private static let enumContracts: [EnumContract] = [
         // __unknown__ — 서버 미발송. 스펙 밖 값 하나로 알림 목록 전체가 깨지지 않게 두는 클라이언트 센티널.
         EnumContract("NotificationStatus", NotificationStatus.self, knownExtraValues: ["__unknown__"]),
-        EnumContract("NotificationType", NotificationType.self, knownExtraValues: ["__unknown__"]),
+        EnumContract(
+            "NotificationType",
+            NotificationType.self,
+            // TODO: 알림 화면 반영 — docs/TechDebt.md "알림 타입 3종 미반영". 지금은 .unknown 으로 받는다.
+            knownMissingValues: ["proposal_cancelled_by_user", "proposal_cancelled_by_admin", "refund_completed"],
+            knownExtraValues: ["__unknown__"]
+        ),
         EnumContract("OfferStatus", OfferStatus.self),
         EnumContract("ProposalStatus", ProposalStatus.self),
         EnumContract("DisputeSurveyTargetType", DisputeSurveyTargetType.self),
+        // Chat
+        EnumContract("ChatRoomStatus", ChatRoomStatus.self),
+        EnumContract("ChatRoomStatusReason", ChatRoomStatusReason.self),
+        EnumContract("ChatRole", ChatRole.self),
+        EnumContract("ChatMessageType", ChatMessageType.self),
+        EnumContract("SystemChatEvent", SystemChatEvent.self),
+        EnumContract("BlockStatus", BlockStatus.self),
         // 에러 코드. 미등록 값은 `ServerErrorCode.unknown` 으로 흡수되므로 디코딩은 깨지지 않지만,
         // 서버 문구 대신 화면별 fallback 이 뜨므로 이 테스트로 추가를 감지한다.
         EnumContract(
@@ -140,7 +172,9 @@ final class OpenAPIContractTests: XCTestCase {
                 "MISSION_NOT_RESOLVABLE",
                 "MISSION_NOT_SETTLEABLE",
                 "REFUND_NOT_FOUND",
-                "REFUND_NOT_PROCESSABLE"
+                "REFUND_NOT_PROCESSABLE",
+                "OUTBOX_DELIVERY_NOT_FOUND",
+                "OUTBOX_DELIVERY_NOT_RETRYABLE"
             ],
             // UNKNOWN: 서버가 보내지 않는 클라이언트 전용 센티널 (미등록 코드 흡수용)
             knownExtraValues: ["UNKNOWN"]
@@ -153,6 +187,7 @@ final class OpenAPIContractTests: XCTestCase {
         "DisputeProcessStatus", // 관리자 웹 전용
         "MissionResolution", // 관리자 웹 전용
         "MissionStatus", // 관리자 웹 전용
+        "DeliveryStatus", // 관리자 웹 전용 (Outbox 발송 상태)
         "PayoutStatus", // 관리자 웹 전용
         "ProposalReportStatus", // 신고 처리 상태 — 클라이언트 미사용 (ProposalReportResponseDTO.status: String)
         "RefundReason", // 관리자 웹 전용

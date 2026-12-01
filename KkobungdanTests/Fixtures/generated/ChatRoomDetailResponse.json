@@ -1,0 +1,18 @@
+{
+  "id": 0,
+  "proposalId": 0,
+  "offerId": 0,
+  "proposalTitle": "string",
+  "myRole": "ORDERER",
+  "partnerId": "string",
+  "partnerName": "string",
+  "status": "ACTIVE",
+  "statusReason": "ORDERER_DISPUTED",
+  "proposalStatus": "HOLDING",
+  "offerStatus": "WAITING",
+  "lastSeq": 0,
+  "myLastReadSeq": 0,
+  "partnerLastReadSeq": 0,
+  "version": 0,
+  "createdAt": "2026-06-12T18:00:00"
+}

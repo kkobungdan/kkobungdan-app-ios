@@ -1,4 +1,70 @@
 {
+  "AdminChatMessageListResponse": {
+    "required": [
+      "content",
+      "hasPrevious"
+    ],
+    "properties": {
+      "content": "array<ref:AdminChatMessageResponse>",
+      "hasPrevious": "boolean"
+    }
+  },
+  "AdminChatMessageResponse": {
+    "required": [
+      "content",
+      "createdAt",
+      "id",
+      "roomId",
+      "seq",
+      "type"
+    ],
+    "properties": {
+      "content": "string",
+      "createdAt": "string",
+      "id": "integer",
+      "roomId": "integer",
+      "runnerContent": "anyOf(string|null)",
+      "senderId": "anyOf(string|null)",
+      "senderRole": "anyOf(ref:ChatRole|null)",
+      "seq": "integer",
+      "systemEvent": "anyOf(ref:SystemChatEvent|null)",
+      "type": "ref:ChatMessageType"
+    }
+  },
+  "AdminChatRoomResponse": {
+    "required": [
+      "createdAt",
+      "id",
+      "lastSeq",
+      "offerId",
+      "offerStatus",
+      "ordererId",
+      "ordererLastReadSeq",
+      "ordererName",
+      "proposalId",
+      "runnerId",
+      "runnerLastReadSeq",
+      "runnerName",
+      "status"
+    ],
+    "properties": {
+      "createdAt": "string",
+      "id": "integer",
+      "lastMessageAt": "anyOf(string|null)",
+      "lastSeq": "integer",
+      "offerId": "integer",
+      "offerStatus": "ref:OfferStatus",
+      "ordererId": "string",
+      "ordererLastReadSeq": "integer",
+      "ordererName": "string",
+      "proposalId": "integer",
+      "runnerId": "string",
+      "runnerLastReadSeq": "integer",
+      "runnerName": "string",
+      "status": "ref:ChatRoomStatus",
+      "statusReason": "anyOf(ref:ChatRoomStatusReason|null)"
+    }
+  },
   "AdminConfirmPaymentRequest": {
     "required": [
       "openChatUrl"
@@ -348,6 +414,16 @@
       "name": "string"
     }
   },
+  "ApiResponse_AdminChatMessageListResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:AdminChatMessageListResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
   "ApiResponse_AdminDisputeDetailResponse_": {
     "required": [
       "success"
@@ -430,6 +506,76 @@
     "required": [],
     "properties": {
       "data": "anyOf(ref:AuthVerificationSendResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_ChatMessageListResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:ChatMessageListResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_ChatMessageResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:ChatMessageResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_ChatReadAllResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:ChatReadAllResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_ChatReadResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:ChatReadResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_ChatRoomDetailResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:ChatRoomDetailResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_ChatRoomListResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:ChatRoomListResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_ChatUnreadSummaryResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:ChatUnreadSummaryResponse|null)",
       "message": "anyOf(string|null)",
       "success": "boolean"
     }
@@ -524,6 +670,26 @@
       "success": "boolean"
     }
   },
+  "ApiResponse_OutboxBulkRetryResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:OutboxBulkRetryResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_OutboxDeliveryResponse_": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:OutboxDeliveryResponse|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
   "ApiResponse_PageResponse_AdminDisputeSummaryResponse__": {
     "required": [
       "success"
@@ -600,6 +766,16 @@
     ],
     "properties": {
       "data": "anyOf(ref:PageResponse_OfferResponse_|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_PageResponse_OutboxDeliveryResponse__": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(ref:PageResponse_OutboxDeliveryResponse_|null)",
       "message": "anyOf(string|null)",
       "success": "boolean"
     }
@@ -704,6 +880,16 @@
     ],
     "properties": {
       "data": "anyOf(object|null)",
+      "message": "anyOf(string|null)",
+      "success": "boolean"
+    }
+  },
+  "ApiResponse_list_AdminChatRoomResponse__": {
+    "required": [
+      "success"
+    ],
+    "properties": {
+      "data": "anyOf(array<ref:AdminChatRoomResponse>|null)",
       "message": "anyOf(string|null)",
       "success": "boolean"
     }
@@ -838,6 +1024,217 @@
       "expiresAt": "string",
       "phone": "string"
     }
+  },
+  "BlockStatus": {
+    "required": [],
+    "properties": {}
+  },
+  "ChatLastMessageResponse": {
+    "required": [
+      "content",
+      "createdAt",
+      "id",
+      "seq",
+      "type"
+    ],
+    "properties": {
+      "content": "string",
+      "createdAt": "string",
+      "id": "integer",
+      "senderId": "anyOf(string|null)",
+      "seq": "integer",
+      "type": "ref:ChatMessageType"
+    }
+  },
+  "ChatMessageListResponse": {
+    "required": [
+      "content",
+      "hasPrevious"
+    ],
+    "properties": {
+      "content": "array<ref:ChatMessageResponse>",
+      "hasPrevious": "boolean"
+    }
+  },
+  "ChatMessageResponse": {
+    "required": [
+      "content",
+      "createdAt",
+      "id",
+      "roomId",
+      "seq",
+      "type"
+    ],
+    "properties": {
+      "content": "string",
+      "createdAt": "string",
+      "id": "integer",
+      "roomId": "integer",
+      "senderId": "anyOf(string|null)",
+      "seq": "integer",
+      "systemEvent": "anyOf(ref:SystemChatEvent|null)",
+      "systemTitle": "anyOf(string|null)",
+      "type": "ref:ChatMessageType"
+    }
+  },
+  "ChatMessageSendRequest": {
+    "required": [
+      "clientMessageId",
+      "content"
+    ],
+    "properties": {
+      "clientMessageId": "string",
+      "content": "string"
+    }
+  },
+  "ChatMessageType": {
+    "required": [],
+    "properties": {}
+  },
+  "ChatReadAllResponse": {
+    "required": [
+      "totalUnreadCount"
+    ],
+    "properties": {
+      "totalUnreadCount": "integer"
+    }
+  },
+  "ChatReadRequest": {
+    "required": [
+      "seq"
+    ],
+    "properties": {
+      "seq": "integer"
+    }
+  },
+  "ChatReadResponse": {
+    "required": [
+      "lastReadSeq",
+      "roomId",
+      "unreadCount"
+    ],
+    "properties": {
+      "lastReadSeq": "integer",
+      "roomId": "integer",
+      "unreadCount": "integer"
+    }
+  },
+  "ChatRole": {
+    "required": [],
+    "properties": {}
+  },
+  "ChatRoomDetailResponse": {
+    "required": [
+      "createdAt",
+      "id",
+      "lastSeq",
+      "myLastReadSeq",
+      "myRole",
+      "offerId",
+      "offerStatus",
+      "partnerId",
+      "partnerLastReadSeq",
+      "partnerName",
+      "proposalId",
+      "proposalStatus",
+      "proposalTitle",
+      "status",
+      "version"
+    ],
+    "properties": {
+      "createdAt": "string",
+      "id": "integer",
+      "lastSeq": "integer",
+      "myLastReadSeq": "integer",
+      "myRole": "ref:ChatRole",
+      "offerId": "integer",
+      "offerStatus": "ref:OfferStatus",
+      "partnerId": "string",
+      "partnerLastReadSeq": "integer",
+      "partnerName": "string",
+      "proposalId": "integer",
+      "proposalStatus": "ref:ProposalStatus",
+      "proposalTitle": "string",
+      "status": "ref:ChatRoomStatus",
+      "statusReason": "anyOf(ref:ChatRoomStatusReason|null)",
+      "version": "integer"
+    }
+  },
+  "ChatRoomListItemResponse": {
+    "required": [
+      "blockStatus",
+      "createdAt",
+      "id",
+      "myRole",
+      "offerId",
+      "offerStatus",
+      "partnerId",
+      "partnerName",
+      "proposalId",
+      "proposalStatus",
+      "proposalTitle",
+      "status",
+      "unreadCount"
+    ],
+    "properties": {
+      "blockStatus": "ref:BlockStatus",
+      "createdAt": "string",
+      "id": "integer",
+      "lastMessage": "anyOf(ref:ChatLastMessageResponse|null)",
+      "lastMessageAt": "anyOf(string|null)",
+      "myRole": "ref:ChatRole",
+      "offerId": "integer",
+      "offerStatus": "ref:OfferStatus",
+      "partnerId": "string",
+      "partnerName": "string",
+      "proposalId": "integer",
+      "proposalStatus": "ref:ProposalStatus",
+      "proposalTitle": "string",
+      "status": "ref:ChatRoomStatus",
+      "statusReason": "anyOf(ref:ChatRoomStatusReason|null)",
+      "unreadCount": "integer"
+    }
+  },
+  "ChatRoomListResponse": {
+    "required": [
+      "content"
+    ],
+    "properties": {
+      "content": "array<ref:ChatRoomListItemResponse>",
+      "nextCursor": "anyOf(string|null)"
+    }
+  },
+  "ChatRoomStatus": {
+    "required": [],
+    "properties": {}
+  },
+  "ChatRoomStatusReason": {
+    "required": [],
+    "properties": {}
+  },
+  "ChatUnreadRoomResponse": {
+    "required": [
+      "roomId",
+      "unreadCount"
+    ],
+    "properties": {
+      "roomId": "integer",
+      "unreadCount": "integer"
+    }
+  },
+  "ChatUnreadSummaryResponse": {
+    "required": [
+      "rooms",
+      "totalUnreadCount"
+    ],
+    "properties": {
+      "rooms": "array<ref:ChatUnreadRoomResponse>",
+      "totalUnreadCount": "integer"
+    }
+  },
+  "DeliveryStatus": {
+    "required": [],
+    "properties": {}
   },
   "DisputeEvidenceResponse": {
     "required": [
@@ -1126,9 +1523,11 @@
   },
   "OfferCreate": {
     "required": [
+      "greeting",
       "proposalId"
     ],
     "properties": {
+      "greeting": "string",
       "proposalId": "integer"
     }
   },
@@ -1228,6 +1627,46 @@
       "runnerLevel": "integer",
       "runnerName": "string",
       "status": "ref:OfferStatus"
+    }
+  },
+  "OutboxBulkRetryResponse": {
+    "required": [
+      "consumer",
+      "retriedCount"
+    ],
+    "properties": {
+      "consumer": "string",
+      "retriedCount": "integer"
+    }
+  },
+  "OutboxDeliveryResponse": {
+    "required": [
+      "aggregateId",
+      "aggregateType",
+      "attempts",
+      "consumer",
+      "eventId",
+      "eventType",
+      "id",
+      "manualRetryCount",
+      "occurredAt",
+      "status"
+    ],
+    "properties": {
+      "aggregateId": "string",
+      "aggregateType": "string",
+      "attempts": "integer",
+      "consumer": "string",
+      "eventId": "string",
+      "eventType": "string",
+      "finishedAt": "anyOf(string|null)",
+      "id": "integer",
+      "lastError": "anyOf(string|null)",
+      "manualRetryCount": "integer",
+      "nextAttemptAt": "anyOf(string|null)",
+      "occurredAt": "string",
+      "skipReason": "anyOf(string|null)",
+      "status": "ref:DeliveryStatus"
     }
   },
   "PageResponse_AdminDisputeSummaryResponse_": {
@@ -1382,6 +1821,26 @@
     ],
     "properties": {
       "content": "array<ref:OfferResponse>",
+      "first": "boolean",
+      "last": "boolean",
+      "pageNumber": "integer",
+      "pageSize": "integer",
+      "totalElements": "integer",
+      "totalPages": "integer"
+    }
+  },
+  "PageResponse_OutboxDeliveryResponse_": {
+    "required": [
+      "content",
+      "first",
+      "last",
+      "pageNumber",
+      "pageSize",
+      "totalElements",
+      "totalPages"
+    ],
+    "properties": {
+      "content": "array<ref:OutboxDeliveryResponse>",
       "first": "boolean",
       "last": "boolean",
       "pageNumber": "integer",
@@ -1645,6 +2104,10 @@
     "properties": {
       "bankNames": "array<string>"
     }
+  },
+  "SystemChatEvent": {
+    "required": [],
+    "properties": {}
   },
   "TermsAgreementRequest": {
     "required": [

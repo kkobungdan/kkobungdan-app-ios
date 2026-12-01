@@ -1,0 +1,34 @@
+{
+  "success": true,
+  "data": {
+    "content": [
+      {
+        "id": 0,
+        "proposalId": 0,
+        "offerId": 0,
+        "proposalTitle": "string",
+        "myRole": "ORDERER",
+        "partnerId": "string",
+        "partnerName": "string",
+        "lastMessage": {
+          "id": 0,
+          "seq": 0,
+          "type": "USER",
+          "senderId": "string",
+          "content": "string",
+          "createdAt": "2026-06-12T18:00:00"
+        },
+        "lastMessageAt": "2026-06-12T18:00:00",
+        "unreadCount": 0,
+        "status": "ACTIVE",
+        "statusReason": "ORDERER_DISPUTED",
+        "proposalStatus": "HOLDING",
+        "offerStatus": "WAITING",
+        "blockStatus": "NONE",
+        "createdAt": "2026-06-12T18:00:00"
+      }
+    ],
+    "nextCursor": "string"
+  },
+  "message": "string"
+}
