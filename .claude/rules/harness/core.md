@@ -1,0 +1,1 @@
+../../../.harness/core/rules/core.md

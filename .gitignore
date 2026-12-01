@@ -38,5 +38,14 @@ fastlane/test_output/
 *.p12
 *.cer
 
-### Harness metrics (로컬 집계 원본 — 커밋하지 않음)
-.harness/metrics/out/
+
+# harness
+.harness/out/
+.claude/settings.local.json
+xcuserdata/
+.swiftpm/
+*.xcresult
+Secrets*.xcconfig
+!Secrets.example.xcconfig
+fastlane/Preview.html
+fastlane/screenshots/**/*.png

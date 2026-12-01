@@ -1,4 +1,5 @@
 ---
+description: CI/CD · 브랜치 정책 — Merge Queue · 필수 검사 · 배포 워크플로 · 서명 (위험 영역)
 paths:
   - ".github/**"
   - "Scripts/ci/**"
@@ -31,3 +32,4 @@ paths:
 - Staging 과 Release 는 **같은 Bundle ID `com.kkobungdan.Kkobungdan`** 를 쓴다. TestFlight 빌드가 기존 꼬붕단 App Store Connect 앱 레코드에 붙어야 하기 때문이다 (같은 기기 동시 설치 불가는 감수). Bundle ID · 앱 레코드 · match 프로필 · `GoogleService-Info.plist` 는 하나로 유지하고, 서버는 `Secrets.<구성>.xcconfig`, 이름은 `APP_DISPLAY_NAME`("꼬붕단 STG")으로만 나눈다. `.staging` Bundle ID 분리를 제안하지 않는다.
 - 릴리스 태그 · GitHub Release 는 자동으로 만들지 않고 (출시 후 수동), 태그를 필수로 검증하는 단계도 두지 않는다.
 - SwiftFormat · SwiftLint 버전을 올리면 `ci.yml` 과 로컬 버전을 같이 맞춘다.
+- 하네스 검사는 별도 `Harness` job 이 아니라 **`Lint` job 의 `Harness verify` 단계**다 (Required check 이름 유지). checkout 의 `submodules: true` 를 빼지 않는다.

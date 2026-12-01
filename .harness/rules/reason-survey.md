@@ -1,4 +1,5 @@
 ---
+description: 사유 입력(분쟁 · 신고 · 탈퇴) — 공통 정책 · 화면 · API
 paths:
   - "Kkobungdan/Presentation/Report/**"
   - "Kkobungdan/Presentation/Withdraw/**"

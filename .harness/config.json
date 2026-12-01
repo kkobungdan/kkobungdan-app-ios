@@ -1,0 +1,48 @@
+{
+  "pack": "ios",
+  "design_done": true,
+  "base_branch": "dev",
+  "protected_branches": ["dev", "staging", "main"],
+  "promotion": [["dev", "staging"], ["staging", "main"]],
+  "commit_types": ["release", "backmerge"],
+  "branch_prefixes": ["backmerge"],
+  "source_dirs": ["Kkobungdan/"],
+  "test_dirs": ["KkobungdanTests/"],
+  "risk_areas": [
+    "Kkobungdan/Data/Common/Network/**",
+    "Kkobungdan/Common/Token/**",
+    "Kkobungdan/Data/Common/DIContainer.swift",
+    "KkobungdanTests/Contract/**",
+    "Scripts/ci/**",
+    ".github/**",
+    "fastlane/**"
+  ],
+  "layers": [
+    {
+      "files": "Kkobungdan/Domain/**",
+      "forbid": ["SwiftUI", "UIKit"],
+      "message": "Domain 은 UI 프레임워크를 참조하지 않는다",
+      "rule": ".harness/rules/architecture.md"
+    },
+    {"files": "Kkobungdan/Data/**", "forbid": []},
+    {"files": "Kkobungdan/Presentation/**", "forbid": []}
+  ],
+  "ios": {
+    "project": "Kkobungdan.xcodeproj",
+    "scheme": "Kkobungdan",
+    "swiftlint_config": "Kkobungdan/.swiftlint.yml"
+  },
+  "protected": {
+    "file_deny": [
+      ["(^|/)GoogleService-Info\\.plist$", "Firebase 설정은 고치지 않는다"]
+    ],
+    "file_ask": [
+      ["(^|/)Scripts/ci/", "CI 스크립트 변경은 사용자 확인 필요"],
+      ["(^|/)\\.gitmodules$", "하네스 서브모듈 설정 변경은 사용자 확인 필요 (하네스 우회 방지)"]
+    ],
+    "bash_deny": [
+      ["\\bxcrun\\s+(altool|notarytool)\\b", "App Store 업로드 · 공증은 CD 가 한다"]
+    ]
+  },
+  "tdd": {"enabled": false}
+}

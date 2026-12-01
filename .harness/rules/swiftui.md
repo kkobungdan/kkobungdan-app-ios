@@ -1,4 +1,5 @@
 ---
+description: 꼬붕단 SwiftUI — 기존 스타일 · 디자인 토큰 · textStyle · 컴포넌트 · Preview 위치
 paths:
   - "Kkobungdan/Presentation/**"
   - "Kkobungdan/Common/Components/**"

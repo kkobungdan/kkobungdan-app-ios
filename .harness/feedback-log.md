@@ -1,6 +1,6 @@
 # 피드백 로그
 
-에이전트 실수 · 규칙 위반 · 규칙 오류와 재발 방지 수단. 절차는 `.harness/skills/feedback/SKILL.md`. 최신이 아래.
+에이전트 실수 · 규칙 위반 · 규칙 오류와 재발 방지 수단. 절차는 `.harness/core/skills/feedback/SKILL.md`. 최신이 아래.
 Secret · 토큰 값 · 개인정보를 적지 않는다.
 
 | # | 날짜 | 유형 | 무엇이 잘못됐나 | 원인 | 재발 방지 수단 | 확인 |

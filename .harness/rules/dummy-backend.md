@@ -1,4 +1,5 @@
 ---
+description: 더미 백엔드(DummyBackendStore) — 단일 DB · cascade 역할과 경계
 paths:
   - "Kkobungdan/Data/Common/Dummy/**"
   - "Kkobungdan/Data/**/Test*RepositoryImpl.swift"

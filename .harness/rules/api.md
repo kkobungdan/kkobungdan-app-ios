@@ -1,4 +1,5 @@
 ---
+description: API 연동 — OpenAPI 스펙 · DTO · 엔티티 매핑 · 오류 처리 · 계약 테스트
 paths:
   - "Kkobungdan/Data/**"
   - "KkobungdanTests/OpenAPIContractTests.swift"

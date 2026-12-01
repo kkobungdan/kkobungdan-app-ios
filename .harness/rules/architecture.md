@@ -1,4 +1,5 @@
 ---
+description: 아키텍처 — 계층(Presentation · Domain · Data) 의존 방향 · DI · 라우팅
 paths:
   - "Kkobungdan/Domain/**"
   - "Kkobungdan/Data/**"

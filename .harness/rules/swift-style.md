@@ -1,4 +1,5 @@
 ---
+description: 꼬붕단 Swift 컨벤션 — 포맷 설정 위치 · 테스트 들여쓰기 · 한국어 주석 · Logger
 paths:
   - "**/*.swift"
 ---
