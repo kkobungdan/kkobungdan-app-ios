@@ -18,12 +18,12 @@ struct ChatRoom: Equatable, Identifiable {
   let lastMessage: String
   let lastMessageAt: Date
   /// 대화방의 현재 상태. 서버가 내 입장(행님/꼬붕)에 맞춰 내려준다.
-  let status: ChatRoomStatus
+  let status: ChatRoomDisplayStatus
   let unreadCount: Int
 }
 
 /// 대화방 현재 상태. 화면에서는 요청·수행 기록 카드와 같은 배지로 보여준다.
-enum ChatRoomStatus: Equatable {
+enum ChatRoomDisplayStatus: Equatable {
   /// 대기중
   case waiting
   /// 진행중

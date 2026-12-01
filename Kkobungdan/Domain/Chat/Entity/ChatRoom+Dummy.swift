@@ -9,7 +9,7 @@ import Foundation
 /// 상태가 바뀌는 행동(지원·선택·완료·분쟁·취소)마다 `DummyBackendStore` 가 함께 갱신한다.
 /// 목록의 마지막 메시지는 메시지 기록의 마지막 항목이다.
 struct DummyChatRoom {
-  var status: ChatRoomStatus
+  var status: ChatRoomDisplayStatus
   var messages: [DummyChatMessage]
   var unreadCount: Int
 
@@ -60,7 +60,7 @@ extension ChatRoom {
 
     func room(
       _ offerID: Int64,
-      _ status: ChatRoomStatus,
+      _ status: ChatRoomDisplayStatus,
       unread: Int = 0,
       _ lines: [DummyLine]
     ) -> (Int64, DummyChatRoom)? {

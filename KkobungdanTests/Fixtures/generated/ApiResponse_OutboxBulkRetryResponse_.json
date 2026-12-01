@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "data": {
+    "consumer": "string",
+    "retriedCount": 0
+  },
+  "message": "string"
+}

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "OrderRun API",
-    "description": "심부름 요청, 지원, 미션, 인증을 제공하는 OrderRun 백엔드 API입니다.\n\n모든 실패 응답은 `success`/`error`/`timestamp` 봉투로 나갑니다. 클라이언트는 `error.code`로만 분기하고 `error.message`는 표시용으로만 사용합니다.\n\n아래 두 코드는 매칭되는 엔드포인트가 없을 때 발생해 개별 API 문서에 표시되지 않습니다.\n- `NOT_FOUND` (404): 존재하지 않는 경로를 호출한 경우\n- `METHOD_NOT_ALLOWED` (405): 허용되지 않은 HTTP 메서드로 호출한 경우\n- `HTTP_ERROR`: 카탈로그에 없는 HTTP 오류에 대한 방어용 값. 정상 경로에서는 발생하지 않습니다\n\n전체 코드 목록은 저장소의 `docs/api-spec/error-codes.md`를 정본으로 합니다.",
+    "description": "심부름 요청, 지원, 임무, 인증을 제공하는 OrderRun 백엔드 API입니다.\n\n모든 실패 응답은 `success`/`error`/`timestamp` 봉투로 나갑니다. 클라이언트는 `error.code`로만 분기하고 `error.message`는 표시용으로만 사용합니다.\n\n아래 두 코드는 매칭되는 엔드포인트가 없을 때 발생해 개별 API 문서에 표시되지 않습니다.\n- `NOT_FOUND` (404): 존재하지 않는 경로를 호출한 경우\n- `METHOD_NOT_ALLOWED` (405): 허용되지 않은 HTTP 메서드로 호출한 경우\n- `HTTP_ERROR`: 카탈로그에 없는 HTTP 오류에 대한 방어용 값. 정상 경로에서는 발생하지 않습니다\n\n전체 코드 목록은 저장소의 `docs/api-spec/error-codes.md`를 정본으로 합니다.",
     "version": "0.1.0"
   },
   "paths": {
@@ -1814,7 +1814,7 @@
           "사용자"
         ],
         "summary": "회원 탈퇴",
-        "description": "현재 사용자의 개인정보를 삭제합니다. 탈퇴 사유는 필수이고, 해당 사유의 `requiresDetail`이 `true`(기타)이면 상세 사유도 필수입니다. 종결되지 않은 요청, 지원, 미션 또는 환불이 있으면 탈퇴할 수 없습니다. 입금 확인 대기(`HOLDING`) 요청도 차단 대상이며, 대기 중인 지원(`WAITING`)만 탈퇴와 함께 자동 취소됩니다.",
+        "description": "현재 사용자의 개인정보를 삭제합니다. 탈퇴 사유는 필수이고, 해당 사유의 `requiresDetail`이 `true`(기타)이면 상세 사유도 필수입니다. 종결되지 않은 요청, 지원, 임무 또는 환불이 있으면 탈퇴할 수 없습니다. 입금 확인 대기(`HOLDING`) 요청도 차단 대상이며, 대기 중인 지원(`WAITING`)만 탈퇴와 함께 자동 취소됩니다.",
         "operationId": "withdraw_user_v1_user_delete",
         "requestBody": {
           "content": {
@@ -2577,7 +2577,7 @@
                     {
                       "id": 1,
                       "targetType": "ORDER",
-                      "questionText": "러너의 수행 결과에 어떤 문제가 있었나요?",
+                      "questionText": "꼬붕의 수행 결과에 어떤 문제가 있었나요?",
                       "displayOrder": 1,
                       "requiresDetail": false
                     }
@@ -4818,8 +4818,8 @@
         "tags": [
           "요청"
         ],
-        "summary": "오더러 완료 처리",
-        "description": "오더러가 완료를 확인하고 요청을 완료 상태로 변경합니다.",
+        "summary": "행님 완료 처리",
+        "description": "행님이 완료를 확인하고 요청을 완료 상태로 변경합니다.",
         "operationId": "confirm_received_v1_proposal__proposal_id__confirm_received_post",
         "security": [
           {
@@ -5108,8 +5108,8 @@
         "tags": [
           "요청"
         ],
-        "summary": "오더 분쟁 접수",
-        "description": "오더러가 요청의 분쟁을 접수합니다. 사유(`reasonQuestionId`)는 필수이며, 그 사유의 `requiresDetail`이 `true`(기타)이면 상세 사유(`detailReason`)도 필수입니다.",
+        "summary": "행님 분쟁 접수",
+        "description": "행님이 요청의 분쟁을 접수합니다. 사유(`reasonQuestionId`)는 필수이며, 그 사유의 `requiresDetail`이 `true`(기타)이면 상세 사유(`detailReason`)도 필수입니다.",
         "operationId": "raise_proposal_dispute_v1_proposal__proposal_id__dispute_post",
         "security": [
           {
@@ -5392,8 +5392,8 @@
         "tags": [
           "지원"
         ],
-        "summary": "러너 지원 등록",
-        "description": "정산 계좌가 등록된 러너가 요청에 수행 지원을 등록합니다.",
+        "summary": "꼬붕 지원 등록",
+        "description": "정산 계좌가 등록된 꼬붕이 요청에 수행 지원을 등록합니다.",
         "operationId": "create_offer_v1_offer_post",
         "security": [
           {
@@ -6043,7 +6043,7 @@
           "지원"
         ],
         "summary": "내 지원 목록 조회",
-        "description": "현재 러너가 등록한 지원 목록을 상태와 페이지 조건으로 조회합니다.",
+        "description": "현재 꼬붕이 등록한 지원 목록을 상태와 페이지 조건으로 조회합니다.",
         "operationId": "get_own_offers_v1_offer_own_get",
         "security": [
           {
@@ -6815,7 +6815,7 @@
           "지원"
         ],
         "summary": "지원 수락",
-        "description": "오더러가 지원을 수락하고 요청/지원 상태를 매칭 상태로 전환합니다.",
+        "description": "행님이 지원을 수락하고 요청/지원 상태를 매칭 상태로 전환합니다.",
         "operationId": "accept_offer_v1_offer__offer_id__accept_post",
         "security": [
           {
@@ -7074,8 +7074,8 @@
         "tags": [
           "지원"
         ],
-        "summary": "러너 완료 처리",
-        "description": "러너가 지원을 완료 상태로 변경합니다.",
+        "summary": "꼬붕 완료 처리",
+        "description": "꼬붕이 지원을 완료 상태로 변경합니다.",
         "operationId": "complete_delivery_v1_offer__offer_id__complete_delivery_post",
         "security": [
           {
@@ -7354,8 +7354,8 @@
         "tags": [
           "지원"
         ],
-        "summary": "러너 분쟁 접수",
-        "description": "러너가 수락된 지원의 분쟁을 접수합니다. 사유(`reasonQuestionId`)는 필수이며, 그 사유의 `requiresDetail`이 `true`(기타)이면 상세 사유(`detailReason`)도 필수입니다.",
+        "summary": "꼬붕 분쟁 접수",
+        "description": "꼬붕이 수락된 지원의 분쟁을 접수합니다. 사유(`reasonQuestionId`)는 필수이며, 그 사유의 `requiresDetail`이 `true`(기타)이면 상세 사유(`detailReason`)도 필수입니다.",
         "operationId": "raise_offer_dispute_v1_offer__offer_id__dispute_post",
         "security": [
           {
@@ -7616,7 +7616,7 @@
           "지원"
         ],
         "summary": "지원 취소",
-        "description": "현재 러너가 등록한 지원을 취소합니다.",
+        "description": "현재 꼬붕이 등록한 지원을 취소합니다.",
         "operationId": "cancel_offer_v1_offer__offer_id__delete",
         "security": [
           {
@@ -7770,6 +7770,1497 @@
                       "error": {
                         "code": "OFFER_NOT_CANCELLABLE",
                         "message": "취소할 수 없는 지원 상태입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-room": {
+      "get": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "채팅 목록 조회",
+        "description": "행님·꼬붕 역할과 관계없이 내가 참여한 모든 채팅방을 마지막 채팅이 최신인 순서로 조회합니다. 채팅이 없는 채팅방은 생성 시각으로 정렬합니다. 목록 조회는 읽음 처리하지 않습니다. 다음 페이지는 응답의 nextCursor를 cursor로 넘겨 조회합니다.",
+        "operationId": "list_chat_rooms_v1_chat_room_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "이전 응답의 nextCursor",
+              "title": "Cursor"
+            },
+            "description": "이전 응답의 nextCursor"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "페이지 크기",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "페이지 크기"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatRoomListResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "content": [
+                      {
+                        "id": 42,
+                        "proposalId": 1,
+                        "offerId": 10,
+                        "proposalTitle": "편의점 담배 심부름",
+                        "myRole": "ORDERER",
+                        "partnerId": "550e8400-e29b-41d4-a716-446655440001",
+                        "partnerName": "Runner One",
+                        "lastMessage": {
+                          "id": 101,
+                          "seq": 2,
+                          "type": "USER",
+                          "senderId": "550e8400-e29b-41d4-a716-446655440001",
+                          "content": "안녕하세요! 근처에 있어서 바로 갈 수 있어요.",
+                          "createdAt": "2026-06-01T12:00:00+09:00"
+                        },
+                        "lastMessageAt": "2026-06-01T12:00:00+09:00",
+                        "unreadCount": 2,
+                        "status": "ACTIVE",
+                        "statusReason": null,
+                        "proposalStatus": "OFFERED",
+                        "offerStatus": "WAITING",
+                        "blockStatus": "NONE",
+                        "createdAt": "2026-06-01T12:00:00+09:00"
+                      }
+                    ],
+                    "nextCursor": null
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-room/unread-count": {
+      "get": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "안읽음 수 조회",
+        "description": "행님·꼬붕 역할과 관계없이 내 채팅방별 안읽음 수와 전체 합계를 조회합니다. 안읽음이 있는 채팅방만 담습니다. 종료된 채팅방과 차단한 상대의 채팅방도 포함합니다. 합계는 앱 아이콘 배지 계산에 씁니다.",
+        "operationId": "get_unread_count_v1_chat_room_unread_count_get",
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatUnreadSummaryResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "totalUnreadCount": 3,
+                    "rooms": [
+                      {
+                        "roomId": 42,
+                        "unreadCount": 2
+                      },
+                      {
+                        "roomId": 43,
+                        "unreadCount": 1
+                      }
+                    ]
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/chat-room/read-all": {
+      "post": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "전체 읽음",
+        "description": "역할과 관계없이 내 모든 채팅방을 요청 시점의 마지막 채팅까지 읽음 처리합니다. 그 뒤에 저장된 채팅은 읽지 않습니다. 이미 더 뒤까지 읽은 채팅방은 그대로 두고, 상대방의 읽음 위치는 바꾸지 않습니다.",
+        "operationId": "read_all_chat_rooms_v1_chat_room_read_all_post",
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatReadAllResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "totalUnreadCount": 0
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/chat-room/{room_id}": {
+      "get": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "채팅방 상세 조회",
+        "description": "채팅방 참여자(행님, 꼬붕)가 채팅방 상태와 요청·지원 상태, 읽음 위치를 조회합니다. 참여자가 아니면 403입니다.",
+        "operationId": "get_chat_room_v1_chat_room__room_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "채팅방 ID",
+              "title": "Room Id"
+            },
+            "description": "채팅방 ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatRoomDetailResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 42,
+                    "proposalId": 1,
+                    "offerId": 10,
+                    "proposalTitle": "편의점 담배 심부름",
+                    "myRole": "ORDERER",
+                    "partnerId": "550e8400-e29b-41d4-a716-446655440001",
+                    "partnerName": "Runner One",
+                    "status": "ACTIVE",
+                    "statusReason": null,
+                    "proposalStatus": "OFFERED",
+                    "offerStatus": "WAITING",
+                    "lastSeq": 2,
+                    "myLastReadSeq": 0,
+                    "partnerLastReadSeq": 0,
+                    "version": 0,
+                    "createdAt": "2026-06-01T12:00:00+09:00"
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CHAT_ROOM_NOT_FOUND": {
+                    "summary": "CHAT_ROOM_NOT_FOUND",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_ROOM_NOT_FOUND",
+                        "message": "채팅방을 찾을 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-room/{room_id}/messages": {
+      "get": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "채팅 조회",
+        "description": "채팅을 저장 순서(seq 오름차순)로 조회합니다. 기본은 최근 30개, beforeSeq를 주면 그보다 앞선 30개, afterSeq를 주면 그 뒤의 채팅(최대 100개, 재연결 후 놓친 채팅 복구)입니다. 둘은 함께 쓸 수 없습니다. 시스템 채팅의 내용은 보는 사람에 맞는 문구입니다.",
+        "operationId": "list_chat_messages_v1_chat_room__room_id__messages_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "채팅방 ID",
+              "title": "Room Id"
+            },
+            "description": "채팅방 ID"
+          },
+          {
+            "name": "beforeSeq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "이 순번보다 앞선 채팅",
+              "title": "Beforeseq"
+            },
+            "description": "이 순번보다 앞선 채팅"
+          },
+          {
+            "name": "afterSeq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "이 순번 뒤의 채팅",
+              "title": "Afterseq"
+            },
+            "description": "이 순번 뒤의 채팅"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatMessageListResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "content": [
+                      {
+                        "id": 100,
+                        "roomId": 42,
+                        "seq": 1,
+                        "type": "SYSTEM",
+                        "senderId": null,
+                        "content": "회원님의 요청에 새로운 꼬붕이 생겼어요. 확인해보세요!",
+                        "systemTitle": "누군가 지원했어요! 👀",
+                        "systemEvent": "OFFER_CREATED",
+                        "createdAt": "2026-06-01T12:00:00+09:00"
+                      },
+                      {
+                        "id": 101,
+                        "roomId": 42,
+                        "seq": 2,
+                        "type": "USER",
+                        "senderId": "550e8400-e29b-41d4-a716-446655440001",
+                        "content": "안녕하세요! 근처에 있어서 바로 갈 수 있어요.",
+                        "systemTitle": null,
+                        "systemEvent": null,
+                        "createdAt": "2026-06-01T12:00:00+09:00"
+                      }
+                    ],
+                    "hasPrevious": false
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CHAT_ROOM_NOT_FOUND": {
+                    "summary": "CHAT_ROOM_NOT_FOUND",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_ROOM_NOT_FOUND",
+                        "message": "채팅방을 찾을 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "채팅 전송",
+        "description": "ACTIVE 채팅방에 텍스트 채팅을 보냅니다. 같은 clientMessageId로 다시 보내면 처음 저장된 채팅으로 응답하고 한 번만 저장합니다. 같은 clientMessageId로 내용이나 채팅방이 다르면 409입니다. INACTIVE·CLOSED 채팅방이나 차단 중이면 409 CHAT_ROOM_NOT_SENDABLE입니다.",
+        "operationId": "send_chat_message_v1_chat_room__room_id__messages_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "채팅방 ID",
+              "title": "Room Id"
+            },
+            "description": "채팅방 ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatMessageSendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatMessageResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 102,
+                    "roomId": 42,
+                    "seq": 3,
+                    "type": "USER",
+                    "senderId": "550e8400-e29b-41d4-a716-446655440000",
+                    "content": "지금 어디세요?",
+                    "systemTitle": null,
+                    "systemEvent": null,
+                    "createdAt": "2026-06-01T12:00:00+09:00"
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CHAT_ROOM_NOT_FOUND": {
+                    "summary": "CHAT_ROOM_NOT_FOUND",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_ROOM_NOT_FOUND",
+                        "message": "채팅방을 찾을 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CHAT_MESSAGE_ID_CONFLICT": {
+                    "summary": "CHAT_MESSAGE_ID_CONFLICT",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_MESSAGE_ID_CONFLICT",
+                        "message": "이미 다른 내용으로 보낸 채팅입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "CHAT_ROOM_NOT_SENDABLE": {
+                    "summary": "CHAT_ROOM_NOT_SENDABLE",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_ROOM_NOT_SENDABLE",
+                        "message": "채팅을 보낼 수 없는 채팅방입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-room/{room_id}/read": {
+      "post": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "읽음 처리",
+        "description": "채팅방에 들어갔거나 보고 있는 중에 받은 채팅을 seq까지 읽음 처리합니다. 읽음 위치는 뒤로만 움직여서, 이미 읽은 위치와 같거나 앞선 seq도 성공으로 응답하고 위치를 유지합니다. 채팅방에 없는 seq는 400 CHAT_READ_SEQ_INVALID입니다. 채팅방 상태나 차단과 관계없이 읽을 수 있습니다.",
+        "operationId": "read_chat_room_v1_chat_room__room_id__read_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "채팅방 ID",
+              "title": "Room Id"
+            },
+            "description": "채팅방 ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatReadResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "roomId": 42,
+                    "lastReadSeq": 5,
+                    "unreadCount": 0
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CHAT_READ_SEQ_INVALID": {
+                    "summary": "CHAT_READ_SEQ_INVALID",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_READ_SEQ_INVALID",
+                        "message": "채팅방에 없는 채팅입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CHAT_ROOM_NOT_FOUND": {
+                    "summary": "CHAT_ROOM_NOT_FOUND",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_ROOM_NOT_FOUND",
+                        "message": "채팅방을 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -10026,7 +11517,7 @@
           "관리자"
         ],
         "summary": "입금 확인 (관리자 전용)",
-        "description": "관리자가 오더러의 입금을 확인하여 요청을 POSTED 상태로 전환합니다.",
+        "description": "관리자가 행님의 입금을 확인하여 요청을 POSTED 상태로 전환합니다.",
         "operationId": "confirm_payment_v1_admin_proposal__proposal_id__confirm_payment_post",
         "security": [
           {
@@ -10461,8 +11952,8 @@
         "tags": [
           "관리자"
         ],
-        "summary": "미션 목록 조회 (관리자 전용)",
-        "description": "관리자가 미션을 상태로 필터링해 조회합니다. `status=STARTED&status=DISPUTED`처럼 반복 지정할 수 있습니다.",
+        "summary": "임무 목록 조회 (관리자 전용)",
+        "description": "관리자가 임무를 상태로 필터링해 조회합니다. `status=STARTED&status=DISPUTED`처럼 반복 지정할 수 있습니다.",
         "operationId": "list_missions_v1_admin_missions_get",
         "security": [
           {
@@ -10486,10 +11977,10 @@
                   "type": "null"
                 }
               ],
-              "description": "미션 상태 필터. `status=A&status=B`처럼 반복 지정합니다.",
+              "description": "임무 상태 필터. `status=A&status=B`처럼 반복 지정합니다.",
               "title": "Status"
             },
-            "description": "미션 상태 필터. `status=A&status=B`처럼 반복 지정합니다."
+            "description": "임무 상태 필터. `status=A&status=B`처럼 반복 지정합니다."
           },
           {
             "name": "page",
@@ -10876,8 +12367,8 @@
         "tags": [
           "관리자"
         ],
-        "summary": "미션 상세 조회 (관리자 전용)",
-        "description": "관리자가 미션 한 건의 상태와 지급·환불 여부를 조회합니다.",
+        "summary": "임무 상세 조회 (관리자 전용)",
+        "description": "관리자가 임무 한 건의 상태와 지급·환불 여부를 조회합니다.",
         "operationId": "get_mission_v1_admin_missions__mission_id__get",
         "security": [
           {
@@ -11185,7 +12676,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_FOUND",
-                        "message": "미션을 찾을 수 없습니다.",
+                        "message": "임무를 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -11230,8 +12721,8 @@
         "tags": [
           "관리자"
         ],
-        "summary": "미션 분쟁 판정 (관리자 전용)",
-        "description": "관리자가 분쟁 중인 미션을 완료 또는 실패로 판정하고 요청과 지원을 함께 종결합니다. 완료는 꼬붕 수행비 지급 대상, 실패는 행님 환불 대상이 됩니다.",
+        "summary": "임무 분쟁 판정 (관리자 전용)",
+        "description": "관리자가 분쟁 중인 임무를 완료 또는 실패로 판정하고 요청과 지원을 함께 종결합니다. 완료는 꼬붕 수행비 지급 대상, 실패는 행님 환불 대상이 됩니다.",
         "operationId": "resolve_mission_v1_admin_missions__mission_id__resolve_post",
         "security": [
           {
@@ -11299,7 +12790,7 @@
                         "payoutMemo": null,
                         "createdAt": "2026-06-01T12:00:00+09:00"
                       },
-                      "message": "미션 분쟁이 해결되었습니다."
+                      "message": "임무 분쟁이 해결되었습니다."
                     }
                   },
                   "failed": {
@@ -11333,7 +12824,7 @@
                         "payoutMemo": null,
                         "createdAt": "2026-06-01T12:00:00+09:00"
                       },
-                      "message": "미션 분쟁이 해결되었습니다."
+                      "message": "임무 분쟁이 해결되었습니다."
                     }
                   }
                 }
@@ -11447,7 +12938,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_FOUND",
-                        "message": "미션을 찾을 수 없습니다.",
+                        "message": "임무를 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -11495,7 +12986,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_RESOLVABLE",
-                        "message": "분쟁 중인 미션만 판정할 수 있습니다.",
+                        "message": "분쟁 중인 임무만 판정할 수 있습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -11565,7 +13056,7 @@
           "관리자"
         ],
         "summary": "수행비 지급 기록 (관리자 전용)",
-        "description": "관리자가 꼬붕에게 수행비를 이체한 사실을 기록해 미션을 입금 완료로 전환합니다. 지급액은 요청의 수행비 전액이며 요청 본문으로 받지 않습니다.",
+        "description": "관리자가 꼬붕에게 수행비를 이체한 사실을 기록해 임무를 입금 완료로 전환합니다. 지급액은 요청의 수행비 전액이며 요청 본문으로 받지 않습니다.",
         "operationId": "record_mission_settlement_v1_admin_missions__mission_id__settlement_post",
         "security": [
           {
@@ -11749,7 +13240,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_FOUND",
-                        "message": "미션을 찾을 수 없습니다.",
+                        "message": "임무를 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -11773,7 +13264,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_SETTLEABLE",
-                        "message": "수행비를 지급할 수 없는 미션 상태입니다.",
+                        "message": "수행비를 지급할 수 없는 임무 상태입니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -12234,7 +13725,7 @@
           "관리자"
         ],
         "summary": "요청 상세 조회 (관리자 전용)",
-        "description": "관리자가 요청 한 건의 상세와 선택된 지원·미션·입금 계좌 정보를 조회합니다.",
+        "description": "관리자가 요청 한 건의 상세와 선택된 지원·임무·입금 계좌 정보를 조회합니다.",
         "operationId": "get_admin_proposal_v1_admin_proposal__proposal_id__get",
         "security": [
           {
@@ -12446,7 +13937,7 @@
           "관리자"
         ],
         "summary": "요청 취소 (관리자 전용)",
-        "description": "관리자가 요청을 취소하고 연결된 지원을 함께 취소합니다. 진행 중인 미션이 있으면 환불 대상인 실패로 종결합니다.",
+        "description": "관리자가 요청을 취소하고 연결된 지원을 함께 취소합니다. 진행 중인 임무가 있으면 환불 대상인 실패로 종결합니다.",
         "operationId": "cancel_admin_proposal_v1_admin_proposal__proposal_id__cancel_post",
         "security": [
           {
@@ -13490,7 +14981,7 @@
           "관리자"
         ],
         "summary": "분쟁 판정 (관리자 전용)",
-        "description": "관리자가 분쟁을 판정하고 요청·지원·미션을 함께 종결합니다. `COMPLETED`는 꼬붕 수행비 지급 대상, `FAILED`는 행님 환불 대상이 됩니다.",
+        "description": "관리자가 분쟁을 판정하고 요청·지원·임무를 함께 종결합니다. `COMPLETED`는 꼬붕 수행비 지급 대상, `FAILED`는 행님 환불 대상이 됩니다.",
         "operationId": "resolve_admin_dispute_v1_admin_dispute__dispute_id__resolve_post",
         "security": [
           {
@@ -13697,7 +15188,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_FOUND",
-                        "message": "미션을 찾을 수 없습니다.",
+                        "message": "임무를 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -13733,7 +15224,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_RESOLVABLE",
-                        "message": "분쟁 중인 미션만 판정할 수 있습니다.",
+                        "message": "분쟁 중인 임무만 판정할 수 있습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -15056,7 +16547,7 @@
           "관리자"
         ],
         "summary": "수행비 지급 목록 조회 (관리자 전용)",
-        "description": "지급 대상 미션을 조회합니다. 식별자는 미션 ID이며 상태는 미션의 지급 기록에서 파생합니다.",
+        "description": "지급 대상 임무를 조회합니다. 식별자는 임무 ID이며 상태는 임무의 지급 기록에서 파생합니다.",
         "operationId": "list_admin_payouts_v1_admin_payout_get",
         "security": [
           {
@@ -15476,7 +16967,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_FOUND",
-                        "message": "미션을 찾을 수 없습니다.",
+                        "message": "임무를 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -15693,7 +17184,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_FOUND",
-                        "message": "미션을 찾을 수 없습니다.",
+                        "message": "임무를 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -15717,7 +17208,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_SETTLEABLE",
-                        "message": "수행비를 지급할 수 없는 미션 상태입니다.",
+                        "message": "수행비를 지급할 수 없는 임무 상태입니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -15958,7 +17449,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_FOUND",
-                        "message": "미션을 찾을 수 없습니다.",
+                        "message": "임무를 찾을 수 없습니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -15982,7 +17473,7 @@
                       "success": false,
                       "error": {
                         "code": "MISSION_NOT_SETTLEABLE",
-                        "message": "수행비를 지급할 수 없는 미션 상태입니다.",
+                        "message": "수행비를 지급할 수 없는 임무 상태입니다.",
                         "details": null
                       },
                       "timestamp": "2026-06-01T12:00:00+09:00"
@@ -16052,7 +17543,7 @@
           "관리자"
         ],
         "summary": "사용자 목록 조회 (관리자 전용)",
-        "description": "가입한 앱 사용자를 최신 가입순으로 조회합니다. 관리자 콘솔 계정은 목록에 포함하지 않습니다. `missionCount`는 성공 완료한 러너 지원 수입니다.",
+        "description": "가입한 앱 사용자를 최신 가입순으로 조회합니다. 관리자 콘솔 계정은 목록에 포함하지 않습니다. `missionCount`는 성공 완료한 꼬붕 지원 수입니다.",
         "operationId": "list_admin_users_v1_admin_user_get",
         "security": [
           {
@@ -16256,6 +17747,1239 @@
         }
       }
     },
+    "/v1/admin/outbox/deliveries": {
+      "get": {
+        "tags": [
+          "관리자"
+        ],
+        "summary": "이벤트 전달 목록 조회 (관리자 전용)",
+        "description": "전달 대상별 처리 기록을 조회합니다. 기본은 DEAD(끝내 실패한 전달)입니다. 기간은 끝난 시각(finishedAt) 기준입니다.",
+        "operationId": "list_outbox_deliveries_v1_admin_outbox_deliveries_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/DeliveryStatus",
+              "description": "전달 상태",
+              "default": "DEAD"
+            },
+            "description": "전달 상태"
+          },
+          {
+            "name": "consumer",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "전달 대상 이름 (예: chat.push)",
+              "title": "Consumer"
+            },
+            "description": "전달 대상 이름 (예: chat.push)"
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "끝난 시각 시작(포함)",
+              "title": "From"
+            },
+            "description": "끝난 시각 시작(포함)"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "끝난 시각 끝(미포함)",
+              "title": "To"
+            },
+            "description": "끝난 시각 끝(미포함)"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "페이지 번호 (0부터)",
+              "default": 0,
+              "title": "Page"
+            },
+            "description": "페이지 번호 (0부터)"
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "description": "페이지 크기",
+              "default": 20,
+              "title": "Size"
+            },
+            "description": "페이지 크기"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_OutboxDeliveryResponse__"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "content": [
+                      {
+                        "id": 7,
+                        "eventId": "8f0c7d6e-0000-4000-8000-000000000001",
+                        "eventType": "chat.message.created",
+                        "aggregateType": "chat_room",
+                        "aggregateId": "42",
+                        "consumer": "chat.push",
+                        "status": "DEAD",
+                        "attempts": 6,
+                        "lastError": "RuntimeError: FCM 발송 실패",
+                        "skipReason": null,
+                        "manualRetryCount": 0,
+                        "occurredAt": "2026-06-01T12:00:00+09:00",
+                        "nextAttemptAt": null,
+                        "finishedAt": "2026-06-01T12:10:00+09:00"
+                      }
+                    ],
+                    "totalElements": 1,
+                    "totalPages": 1,
+                    "pageNumber": 0,
+                    "pageSize": 20,
+                    "first": true,
+                    "last": true
+                  },
+                  "message": null
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/outbox/deliveries/retry": {
+      "post": {
+        "tags": [
+          "관리자"
+        ],
+        "summary": "전달 대상의 DEAD 전달 일괄 재처리 (관리자 전용)",
+        "description": "전달 대상(consumer)의 DEAD 전달을 모두 다시 처리하도록 바꿉니다. 재처리도 유효 시간이 지났으면 건너뜁니다.",
+        "operationId": "retry_consumer_deliveries_v1_admin_outbox_deliveries_retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "consumer",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 50,
+              "description": "전달 대상 이름",
+              "title": "Consumer"
+            },
+            "description": "전달 대상 이름"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OutboxBulkRetryResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "consumer": "chat.push",
+                    "retriedCount": 3
+                  },
+                  "message": "전달을 다시 처리하도록 바꿨습니다."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/outbox/deliveries/{delivery_id}/retry": {
+      "post": {
+        "tags": [
+          "관리자"
+        ],
+        "summary": "DEAD 전달 재처리 (관리자 전용)",
+        "description": "DEAD 전달 하나를 다시 처리하도록 바꿉니다. 재시도 횟수를 새로 세고 재처리 횟수와 요청한 관리자를 남깁니다. DEAD가 아니면 409입니다.",
+        "operationId": "retry_delivery_v1_admin_outbox_deliveries__delivery_id__retry_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "delivery_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "전달 기록 ID",
+              "title": "Delivery Id"
+            },
+            "description": "전달 기록 ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OutboxDeliveryResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": 7,
+                    "eventId": "8f0c7d6e-0000-4000-8000-000000000001",
+                    "eventType": "chat.message.created",
+                    "aggregateType": "chat_room",
+                    "aggregateId": "42",
+                    "consumer": "chat.push",
+                    "status": "PENDING",
+                    "attempts": 0,
+                    "lastError": "RuntimeError: FCM 발송 실패",
+                    "skipReason": null,
+                    "manualRetryCount": 1,
+                    "occurredAt": "2026-06-01T12:00:00+09:00",
+                    "nextAttemptAt": null,
+                    "finishedAt": null
+                  },
+                  "message": "전달을 다시 처리하도록 바꿨습니다."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "OUTBOX_DELIVERY_NOT_FOUND": {
+                    "summary": "OUTBOX_DELIVERY_NOT_FOUND",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "OUTBOX_DELIVERY_NOT_FOUND",
+                        "message": "전달 기록을 찾을 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "OUTBOX_DELIVERY_NOT_RETRYABLE": {
+                    "summary": "OUTBOX_DELIVERY_NOT_RETRYABLE",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "OUTBOX_DELIVERY_NOT_RETRYABLE",
+                        "message": "DEAD 상태인 전달만 다시 처리할 수 있습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/chat-room": {
+      "get": {
+        "tags": [
+          "관리자"
+        ],
+        "summary": "요청의 채팅방 조회 (관리자 전용)",
+        "description": "요청 하나에 지원한 꼬붕마다 있는 채팅방을 조회합니다. 참여자 양쪽의 읽음 위치를 함께 보여주며, 조회는 읽음 상태를 바꾸지 않습니다.",
+        "operationId": "list_admin_chat_rooms_v1_admin_chat_room_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "proposalId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "요청 ID",
+              "title": "Proposalid"
+            },
+            "description": "요청 ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_AdminChatRoomResponse__"
+                },
+                "example": {
+                  "success": true,
+                  "data": [
+                    {
+                      "id": 42,
+                      "proposalId": 1,
+                      "offerId": 10,
+                      "ordererId": "6f1c7c8e-0000-4000-8000-000000000001",
+                      "ordererName": "김행님",
+                      "runnerId": "550e8400-e29b-41d4-a716-446655440001",
+                      "runnerName": "Runner One",
+                      "status": "ACTIVE",
+                      "statusReason": null,
+                      "offerStatus": "ACCEPTED",
+                      "lastSeq": 4,
+                      "lastMessageAt": "2026-06-01T12:00:00+09:00",
+                      "ordererLastReadSeq": 4,
+                      "runnerLastReadSeq": 3,
+                      "createdAt": "2026-06-01T12:00:00+09:00"
+                    }
+                  ],
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/chat-room/{room_id}/messages": {
+      "get": {
+        "tags": [
+          "관리자"
+        ],
+        "summary": "채팅 조회 (관리자 전용)",
+        "description": "채팅방의 채팅을 저장 순서로 조회합니다. 페이지 규칙은 참여자 조회와 같습니다(기본 최근 30개, beforeSeq, afterSeq). 시스템 채팅은 행님에게 보이는 문구(content)와 꼬붕에게 보이는 문구(runnerContent)를 함께 보여줍니다. 관리자는 채팅을 보낼 수 없고, 조회는 참여자의 읽음 상태를 바꾸지 않습니다.",
+        "operationId": "list_admin_chat_messages_v1_admin_chat_room__room_id__messages_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "description": "채팅방 ID",
+              "title": "Room Id"
+            },
+            "description": "채팅방 ID"
+          },
+          {
+            "name": "beforeSeq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "이 순번보다 앞선 채팅",
+              "title": "Beforeseq"
+            },
+            "description": "이 순번보다 앞선 채팅"
+          },
+          {
+            "name": "afterSeq",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "이 순번 뒤의 채팅",
+              "title": "Afterseq"
+            },
+            "description": "이 순번 뒤의 채팅"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "성공 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminChatMessageListResponse_"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "content": [
+                      {
+                        "id": 100,
+                        "roomId": 42,
+                        "seq": 1,
+                        "type": "SYSTEM",
+                        "senderId": null,
+                        "senderRole": null,
+                        "content": "회원님의 요청에 새로운 꼬붕이 생겼어요. 확인해보세요!",
+                        "runnerContent": "지원이 정상적으로 접수됐어요. 행님의 선택을 기다려주세요.",
+                        "systemEvent": "OFFER_CREATED",
+                        "createdAt": "2026-06-01T12:00:00+09:00"
+                      },
+                      {
+                        "id": 101,
+                        "roomId": 42,
+                        "seq": 2,
+                        "type": "USER",
+                        "senderId": "550e8400-e29b-41d4-a716-446655440001",
+                        "senderRole": "RUNNER",
+                        "content": "안녕하세요! 근처에 있어서 바로 갈 수 있어요.",
+                        "runnerContent": null,
+                        "systemEvent": null,
+                        "createdAt": "2026-06-01T12:00:00+09:00"
+                      }
+                    ],
+                    "hasPrevious": false
+                  },
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "INVALID_TOKEN": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "유효하지 않은 토큰입니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "MISSING_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보를 확인할 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_TOKEN_TYPE": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "토큰 종류가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  },
+                  "INVALID_AUTHENTICATION_CREDENTIALS": {
+                    "summary": "INVALID_TOKEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INVALID_TOKEN",
+                        "message": "인증 정보가 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "FORBIDDEN": {
+                    "summary": "FORBIDDEN",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "FORBIDDEN",
+                        "message": "권한이 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "summary": "VALIDATION_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "VALIDATION_ERROR",
+                        "message": "요청 값이 올바르지 않습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "examples": {
+                  "CHAT_ROOM_NOT_FOUND": {
+                    "summary": "CHAT_ROOM_NOT_FOUND",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "CHAT_ROOM_NOT_FOUND",
+                        "message": "채팅방을 찾을 수 없습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "실패 응답",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "INTERNAL_SERVER_ERROR": {
+                    "summary": "INTERNAL_SERVER_ERROR",
+                    "value": {
+                      "success": false,
+                      "error": {
+                        "code": "INTERNAL_SERVER_ERROR",
+                        "message": "서버 내부 오류가 발생했습니다.",
+                        "details": null
+                      },
+                      "timestamp": "2026-06-01T12:00:00+09:00"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/": {
       "get": {
         "summary": "Root",
@@ -16355,6 +19079,207 @@
   },
   "components": {
     "schemas": {
+      "AdminChatMessageListResponse": {
+        "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/AdminChatMessageResponse"
+            },
+            "type": "array",
+            "title": "Content"
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "title": "Hasprevious"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content",
+          "hasPrevious"
+        ],
+        "title": "AdminChatMessageListResponse"
+      },
+      "AdminChatMessageResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "roomId": {
+            "type": "integer",
+            "title": "Roomid"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChatMessageType"
+          },
+          "senderId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Senderid"
+          },
+          "senderRole": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatRole"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "일반 채팅을 보낸 사람의 역할"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "description": "일반 채팅 내용. 시스템 채팅이면 행님에게 보이는 문구"
+          },
+          "runnerContent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Runnercontent",
+            "description": "시스템 채팅의 꼬붕에게 보이는 문구"
+          },
+          "systemEvent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SystemChatEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "roomId",
+          "seq",
+          "type",
+          "content",
+          "createdAt"
+        ],
+        "title": "AdminChatMessageResponse"
+      },
+      "AdminChatRoomResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "proposalId": {
+            "type": "integer",
+            "title": "Proposalid"
+          },
+          "offerId": {
+            "type": "integer",
+            "title": "Offerid"
+          },
+          "ordererId": {
+            "type": "string",
+            "title": "Ordererid"
+          },
+          "ordererName": {
+            "type": "string",
+            "title": "Orderername",
+            "description": "탈퇴했으면 '탈퇴한 사용자'"
+          },
+          "runnerId": {
+            "type": "string",
+            "title": "Runnerid"
+          },
+          "runnerName": {
+            "type": "string",
+            "title": "Runnername",
+            "description": "탈퇴했으면 '탈퇴한 사용자'"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChatRoomStatus"
+          },
+          "statusReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatRoomStatusReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offerStatus": {
+            "$ref": "#/components/schemas/OfferStatus"
+          },
+          "lastSeq": {
+            "type": "integer",
+            "title": "Lastseq"
+          },
+          "lastMessageAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastmessageat"
+          },
+          "ordererLastReadSeq": {
+            "type": "integer",
+            "title": "Ordererlastreadseq"
+          },
+          "runnerLastReadSeq": {
+            "type": "integer",
+            "title": "Runnerlastreadseq"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "proposalId",
+          "offerId",
+          "ordererId",
+          "ordererName",
+          "runnerId",
+          "runnerName",
+          "status",
+          "offerStatus",
+          "lastSeq",
+          "ordererLastReadSeq",
+          "runnerLastReadSeq",
+          "createdAt"
+        ],
+        "title": "AdminChatRoomResponse",
+        "description": "관리자 웹 채팅방. 참여자 양쪽의 읽음 위치를 함께 보여준다(관리자 조회는 바꾸지 않는다)."
+      },
       "AdminConfirmPaymentRequest": {
         "properties": {
           "openChatUrl": {
@@ -16500,7 +19425,7 @@
         "properties": {
           "outcome": {
             "$ref": "#/components/schemas/MissionResolution",
-            "description": "판정 결과. COMPLETED는 미션 완료(꼬붕 수행비 지급 대상), FAILED는 미션 실패(행님 환불 대상)다."
+            "description": "판정 결과. COMPLETED는 임무 완료(꼬붕 수행비 지급 대상), FAILED는 임무 실패(행님 환불 대상)다."
           },
           "adminNote": {
             "anyOf": [
@@ -17508,7 +20433,7 @@
           "missionCount": {
             "type": "integer",
             "title": "Missioncount",
-            "description": "임무 수행 횟수. 성공 완료한 러너 지원 수(users.level)와 같은 값이다."
+            "description": "임무 수행 횟수. 성공 완료한 꼬붕 지원 수(users.level)와 같은 값이다."
           }
         },
         "type": "object",
@@ -17520,6 +20445,51 @@
         ],
         "title": "AdminUserSummaryResponse",
         "description": "관리자 사용자 목록 항목. 관리자 계정은 목록에 넣지 않는다."
+      },
+      "ApiResponse_AdminChatMessageListResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminChatMessageListResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[AdminChatMessageListResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
       },
       "ApiResponse_AdminDisputeDetailResponse_": {
         "properties": {
@@ -17899,6 +20869,321 @@
         },
         "type": "object",
         "title": "ApiResponse[AuthVerificationSendResponse]"
+      },
+      "ApiResponse_ChatMessageListResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageListResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[ChatMessageListResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_ChatMessageResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatMessageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[ChatMessageResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_ChatReadAllResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatReadAllResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[ChatReadAllResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_ChatReadResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatReadResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[ChatReadResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_ChatRoomDetailResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatRoomDetailResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[ChatRoomDetailResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_ChatRoomListResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatRoomListResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[ChatRoomListResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_ChatUnreadSummaryResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatUnreadSummaryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[ChatUnreadSummaryResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
       },
       "ApiResponse_DisputeEvidenceResponse_": {
         "properties": {
@@ -18305,6 +21590,96 @@
           "success": true
         }
       },
+      "ApiResponse_OutboxBulkRetryResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutboxBulkRetryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[OutboxBulkRetryResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_OutboxDeliveryResponse_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OutboxDeliveryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[OutboxDeliveryResponse]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
       "ApiResponse_PageResponse_AdminDisputeSummaryResponse__": {
         "properties": {
           "success": {
@@ -18656,6 +22031,51 @@
           "success"
         ],
         "title": "ApiResponse[PageResponse[OfferResponse]]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_PageResponse_OutboxDeliveryResponse__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_OutboxDeliveryResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[PageResponse[OutboxDeliveryResponse]]",
         "example": {
           "data": {
             "id": 1,
@@ -19116,6 +22536,55 @@
           "success"
         ],
         "title": "ApiResponse[dict[str, str]]",
+        "example": {
+          "data": {
+            "id": 1,
+            "name": "example"
+          },
+          "message": "Success",
+          "success": true
+        }
+      },
+      "ApiResponse_list_AdminChatRoomResponse__": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "description": "성공 여부"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/AdminChatRoomResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data",
+            "description": "응답 데이터"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "description": "응답 메시지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "success"
+        ],
+        "title": "ApiResponse[list[AdminChatRoomResponse]]",
         "example": {
           "data": {
             "id": 1,
@@ -19586,6 +23055,567 @@
           "phone": "01012345678"
         }
       },
+      "BlockStatus": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "BLOCKED_BY_ME",
+          "BLOCKED_BY_PARTNER"
+        ],
+        "title": "BlockStatus"
+      },
+      "ChatLastMessageResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChatMessageType"
+          },
+          "senderId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Senderid"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "content",
+          "createdAt"
+        ],
+        "title": "ChatLastMessageResponse",
+        "description": "채팅 목록에 보여줄 마지막 채팅. 시스템 채팅이면 보는 사람에 맞는 문구다."
+      },
+      "ChatMessageListResponse": {
+        "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessageResponse"
+            },
+            "type": "array",
+            "title": "Content"
+          },
+          "hasPrevious": {
+            "type": "boolean",
+            "title": "Hasprevious",
+            "description": "더 이전 채팅이 있는지"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content",
+          "hasPrevious"
+        ],
+        "title": "ChatMessageListResponse",
+        "description": "채팅 목록. 저장 순서(seq 오름차순)로 담는다."
+      },
+      "ChatMessageResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id",
+            "description": "채팅 ID. 앱의 중복 제거 기준"
+          },
+          "roomId": {
+            "type": "integer",
+            "title": "Roomid"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "채팅방 안의 저장 순서"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ChatMessageType"
+          },
+          "senderId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Senderid",
+            "description": "보낸 사람. 시스템 채팅은 null"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "systemTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Systemtitle",
+            "description": "수신자별 시스템 안내 제목. 별도 제목이 없거나 일반 채팅이면 null"
+          },
+          "systemEvent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SystemChatEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "roomId",
+          "seq",
+          "type",
+          "content",
+          "createdAt"
+        ],
+        "title": "ChatMessageResponse",
+        "description": "채팅 1개. 시스템 채팅의 content는 보는 사람에 맞는 문구다."
+      },
+      "ChatMessageSendRequest": {
+        "properties": {
+          "clientMessageId": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Clientmessageid",
+            "description": "앱이 채팅마다 만드는 전송 ID. 재시도할 때 같은 값을 보내면 한 번만 저장된다",
+            "examples": [
+              "9b2f3c1e-7a51-4c6d-9d1e-1f0a2b3c4d5e"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "title": "Content",
+            "description": "채팅 내용. 공백만 있으면 안 되고 화면 글자 기준 500자 이하",
+            "examples": [
+              "지금 어디세요?"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "clientMessageId",
+          "content"
+        ],
+        "title": "ChatMessageSendRequest",
+        "description": "채팅 전송. 시스템 채팅은 서버만 만들므로 채팅 유형 필드는 받지 않는다(CHAT-REQ-020)."
+      },
+      "ChatMessageType": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "SYSTEM"
+        ],
+        "title": "ChatMessageType"
+      },
+      "ChatReadAllResponse": {
+        "properties": {
+          "totalUnreadCount": {
+            "type": "integer",
+            "title": "Totalunreadcount",
+            "description": "처리 뒤 남은 안읽음 합계"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totalUnreadCount"
+        ],
+        "title": "ChatReadAllResponse"
+      },
+      "ChatReadRequest": {
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Seq",
+            "description": "읽은 마지막 채팅의 순번"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "seq"
+        ],
+        "title": "ChatReadRequest"
+      },
+      "ChatReadResponse": {
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "title": "Roomid"
+          },
+          "lastReadSeq": {
+            "type": "integer",
+            "title": "Lastreadseq",
+            "description": "처리 뒤 내 읽음 위치. 뒤로만 움직인다"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "title": "Unreadcount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "roomId",
+          "lastReadSeq",
+          "unreadCount"
+        ],
+        "title": "ChatReadResponse"
+      },
+      "ChatRole": {
+        "type": "string",
+        "enum": [
+          "ORDERER",
+          "RUNNER"
+        ],
+        "title": "ChatRole",
+        "description": "채팅방 안에서의 역할. 같은 사용자도 채팅방마다 역할이 다를 수 있다."
+      },
+      "ChatRoomDetailResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "proposalId": {
+            "type": "integer",
+            "title": "Proposalid"
+          },
+          "offerId": {
+            "type": "integer",
+            "title": "Offerid"
+          },
+          "proposalTitle": {
+            "type": "string",
+            "title": "Proposaltitle",
+            "description": "요청 제목"
+          },
+          "myRole": {
+            "$ref": "#/components/schemas/ChatRole",
+            "description": "이 채팅방에서 나의 역할"
+          },
+          "partnerId": {
+            "type": "string",
+            "title": "Partnerid"
+          },
+          "partnerName": {
+            "type": "string",
+            "title": "Partnername",
+            "description": "상대 이름. 탈퇴했으면 '탈퇴한 사용자'"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChatRoomStatus",
+            "description": "채팅 전송 가능 여부를 나타내는 채팅방 상태"
+          },
+          "statusReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatRoomStatusReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposalStatus": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          },
+          "offerStatus": {
+            "$ref": "#/components/schemas/OfferStatus"
+          },
+          "lastSeq": {
+            "type": "integer",
+            "title": "Lastseq",
+            "description": "마지막 채팅 순번"
+          },
+          "myLastReadSeq": {
+            "type": "integer",
+            "title": "Mylastreadseq"
+          },
+          "partnerLastReadSeq": {
+            "type": "integer",
+            "title": "Partnerlastreadseq"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "채팅방 상태·읽음 위치가 바뀔 때마다 1 증가. 실시간 이벤트와 순서를 맞출 때 쓴다"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "proposalId",
+          "offerId",
+          "proposalTitle",
+          "myRole",
+          "partnerId",
+          "partnerName",
+          "status",
+          "proposalStatus",
+          "offerStatus",
+          "lastSeq",
+          "myLastReadSeq",
+          "partnerLastReadSeq",
+          "version",
+          "createdAt"
+        ],
+        "title": "ChatRoomDetailResponse",
+        "description": "채팅방 상세. 상태 배지와 버튼은 요청·지원 상태로 그린다(CHAT-REQ-007)."
+      },
+      "ChatRoomListItemResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "proposalId": {
+            "type": "integer",
+            "title": "Proposalid"
+          },
+          "offerId": {
+            "type": "integer",
+            "title": "Offerid"
+          },
+          "proposalTitle": {
+            "type": "string",
+            "title": "Proposaltitle"
+          },
+          "myRole": {
+            "$ref": "#/components/schemas/ChatRole"
+          },
+          "partnerId": {
+            "type": "string",
+            "title": "Partnerid"
+          },
+          "partnerName": {
+            "type": "string",
+            "title": "Partnername"
+          },
+          "lastMessage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatLastMessageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastMessageAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastmessageat"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "title": "Unreadcount"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChatRoomStatus"
+          },
+          "statusReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatRoomStatusReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposalStatus": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          },
+          "offerStatus": {
+            "$ref": "#/components/schemas/OfferStatus"
+          },
+          "blockStatus": {
+            "$ref": "#/components/schemas/BlockStatus",
+            "description": "차단 여부. 차단 구현 전에는 항상 NONE"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "proposalId",
+          "offerId",
+          "proposalTitle",
+          "myRole",
+          "partnerId",
+          "partnerName",
+          "unreadCount",
+          "status",
+          "proposalStatus",
+          "offerStatus",
+          "blockStatus",
+          "createdAt"
+        ],
+        "title": "ChatRoomListItemResponse",
+        "description": "채팅 목록 한 줄 (CHAT-REQ-014)."
+      },
+      "ChatRoomListResponse": {
+        "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/ChatRoomListItemResponse"
+            },
+            "type": "array",
+            "title": "Content"
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextcursor",
+            "description": "다음 페이지 커서. 마지막 페이지면 null"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "ChatRoomListResponse"
+      },
+      "ChatRoomStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "INACTIVE",
+          "CLOSED"
+        ],
+        "title": "ChatRoomStatus",
+        "description": "채팅 전송 가능 여부. 임무 단계는 요청·지원 상태가 표현한다."
+      },
+      "ChatRoomStatusReason": {
+        "type": "string",
+        "enum": [
+          "ORDERER_DISPUTED",
+          "RUNNER_DISPUTED",
+          "NOT_SELECTED",
+          "OFFER_CANCELLED",
+          "PROPOSAL_CANCELLED",
+          "ADMIN_CANCELLED",
+          "ALL_CONFIRMED",
+          "DISPUTE_COMPLETED",
+          "DISPUTE_FAILED"
+        ],
+        "title": "ChatRoomStatusReason",
+        "description": "같은 상태 안에서 앱에 보여줄 이유 (chat-requirements.md 상태 이유 표)."
+      },
+      "ChatUnreadRoomResponse": {
+        "properties": {
+          "roomId": {
+            "type": "integer",
+            "title": "Roomid"
+          },
+          "unreadCount": {
+            "type": "integer",
+            "title": "Unreadcount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "roomId",
+          "unreadCount"
+        ],
+        "title": "ChatUnreadRoomResponse"
+      },
+      "ChatUnreadSummaryResponse": {
+        "properties": {
+          "totalUnreadCount": {
+            "type": "integer",
+            "title": "Totalunreadcount",
+            "description": "전체 채팅방 안읽음 합계"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/ChatUnreadRoomResponse"
+            },
+            "type": "array",
+            "title": "Rooms",
+            "description": "안읽음이 있는 채팅방만"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totalUnreadCount",
+          "rooms"
+        ],
+        "title": "ChatUnreadSummaryResponse"
+      },
+      "DeliveryStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "PROCESSING",
+          "SUCCEEDED",
+          "FAILED",
+          "SKIPPED",
+          "DEAD"
+        ],
+        "title": "DeliveryStatus",
+        "description": "전달 대상 하나가 이벤트 하나를 처리한 상태."
+      },
       "DisputeEvidenceResponse": {
         "properties": {
           "id": {
@@ -19730,6 +23760,12 @@
         "enum": [
           "ADMIN_CREDENTIALS_INVALID",
           "ADMIN_LOGIN_LOCKED",
+          "CHAT_MESSAGE_ID_CONFLICT",
+          "CHAT_READ_SEQ_INVALID",
+          "CHAT_ROOM_NOT_SENDABLE",
+          "CHAT_ROOM_NOT_FOUND",
+          "OUTBOX_DELIVERY_NOT_FOUND",
+          "OUTBOX_DELIVERY_NOT_RETRYABLE",
           "DISPUTE_ALREADY_REVIEWED",
           "DISPUTE_EVIDENCE_NOT_FOUND",
           "DUPLICATE_OFFER",
@@ -20461,6 +24497,9 @@
           "proposal_new",
           "proposal_matched",
           "proposal_cancelled",
+          "proposal_cancelled_by_user",
+          "proposal_cancelled_by_admin",
+          "refund_completed",
           "offer_new",
           "offer_accepted",
           "offer_rejected",
@@ -20551,12 +24590,21 @@
             "type": "integer",
             "exclusiveMinimum": 0.0,
             "title": "Proposalid"
+          },
+          "greeting": {
+            "type": "string",
+            "title": "Greeting",
+            "description": "꼬붕의 첫 인사. 지원과 함께 채팅방에 꼬붕의 일반 채팅으로 저장된다. 공백만 있으면 안 되고 화면 글자 기준 500자 이하",
+            "examples": [
+              "안녕하세요! 근처에 있어서 바로 갈 수 있어요."
+            ]
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "proposalId"
+          "proposalId",
+          "greeting"
         ],
         "title": "OfferCreate",
         "description": "Request body for creating an offer."
@@ -20942,6 +24990,132 @@
         ],
         "title": "OfferSummaryResponse",
         "description": "Offer response for proposal-scoped lookup."
+      },
+      "OutboxBulkRetryResponse": {
+        "properties": {
+          "consumer": {
+            "type": "string",
+            "title": "Consumer"
+          },
+          "retriedCount": {
+            "type": "integer",
+            "title": "Retriedcount",
+            "description": "다시 처리하도록 바꾼 DEAD 전달 수"
+          }
+        },
+        "type": "object",
+        "required": [
+          "consumer",
+          "retriedCount"
+        ],
+        "title": "OutboxBulkRetryResponse"
+      },
+      "OutboxDeliveryResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "eventId": {
+            "type": "string",
+            "title": "Eventid"
+          },
+          "eventType": {
+            "type": "string",
+            "title": "Eventtype"
+          },
+          "aggregateType": {
+            "type": "string",
+            "title": "Aggregatetype"
+          },
+          "aggregateId": {
+            "type": "string",
+            "title": "Aggregateid"
+          },
+          "consumer": {
+            "type": "string",
+            "title": "Consumer",
+            "description": "전달 대상 이름 (예: chat.push)"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeliveryStatus"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts",
+            "description": "이번 회차의 시도 횟수. 수동 재처리 때 0으로 되돌린다"
+          },
+          "lastError": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lasterror"
+          },
+          "skipReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skipreason"
+          },
+          "manualRetryCount": {
+            "type": "integer",
+            "title": "Manualretrycount"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurredat"
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextattemptat"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "eventId",
+          "eventType",
+          "aggregateType",
+          "aggregateId",
+          "consumer",
+          "status",
+          "attempts",
+          "manualRetryCount",
+          "occurredAt"
+        ],
+        "title": "OutboxDeliveryResponse",
+        "description": "전달 대상별 처리 기록 1건."
       },
       "PageResponse_AdminDisputeSummaryResponse_": {
         "properties": {
@@ -21366,6 +25540,59 @@
           "last"
         ],
         "title": "PageResponse[OfferResponse]"
+      },
+      "PageResponse_OutboxDeliveryResponse_": {
+        "properties": {
+          "content": {
+            "items": {
+              "$ref": "#/components/schemas/OutboxDeliveryResponse"
+            },
+            "type": "array",
+            "title": "Content",
+            "description": "현재 페이지 항목"
+          },
+          "totalElements": {
+            "type": "integer",
+            "title": "Totalelements",
+            "description": "전체 항목 수"
+          },
+          "totalPages": {
+            "type": "integer",
+            "title": "Totalpages",
+            "description": "전체 페이지 수"
+          },
+          "pageNumber": {
+            "type": "integer",
+            "title": "Pagenumber",
+            "description": "현재 페이지 번호"
+          },
+          "pageSize": {
+            "type": "integer",
+            "title": "Pagesize",
+            "description": "페이지 크기"
+          },
+          "first": {
+            "type": "boolean",
+            "title": "First",
+            "description": "첫 페이지 여부"
+          },
+          "last": {
+            "type": "boolean",
+            "title": "Last",
+            "description": "마지막 페이지 여부"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content",
+          "totalElements",
+          "totalPages",
+          "pageNumber",
+          "pageSize",
+          "first",
+          "last"
+        ],
+        "title": "PageResponse[OutboxDeliveryResponse]"
       },
       "PageResponse_ProposalOwnResponse_": {
         "properties": {
@@ -22078,6 +26305,27 @@
         ],
         "title": "SettlementBankNamesResponse"
       },
+      "SystemChatEvent": {
+        "type": "string",
+        "enum": [
+          "OFFER_CREATED",
+          "MATCHED",
+          "NOT_SELECTED",
+          "OFFER_CANCELLED",
+          "RUNNER_COMPLETED",
+          "ORDERER_CONFIRMED",
+          "ALL_CONFIRMED",
+          "DISPUTE_RAISED",
+          "DISPUTE_COMPLETED",
+          "DISPUTE_FAILED",
+          "PROPOSAL_CANCELLED",
+          "ADMIN_CANCELLED_AFTER_MATCH",
+          "PAYOUT_COMPLETED",
+          "REFUND_COMPLETED"
+        ],
+        "title": "SystemChatEvent",
+        "description": "시스템 채팅을 만든 사건 (CHAT-REQ-021). 문구는 조회할 때 보는 사람에 맞춰 만든다."
+      },
       "TermsAgreementRequest": {
         "properties": {
           "termsOfService": {
@@ -22215,7 +26463,7 @@
           "level": {
             "type": "integer",
             "title": "Level",
-            "description": "성공 완료한 러너 Offer 수 기반 레벨"
+            "description": "성공 완료한 꼬붕 Offer 수 기반 레벨"
           }
         },
         "type": "object",

@@ -531,7 +531,7 @@ extension DummyBackendStore {
   /// 특정 요청의 내 대화방(관련 대화). 대화방이 있으면 상태와 무관하게 전부 내려준다(숨기지 않는다).
   /// 서버처럼 미션이 된 대화(진행중·완료·분쟁중)를 먼저 정렬한다.
   func fetchChatRooms(proposalID: Int64) -> [ChatRoom] {
-    let missionStatuses: [ChatRoomStatus] = [.inProgress, .completed, .disputed]
+    let missionStatuses: [ChatRoomDisplayStatus] = [.inProgress, .completed, .disputed]
     return fetchAllChatRooms()
       .filter { $0.proposalID == proposalID }
       .sorted { lhs, rhs in
@@ -635,7 +635,7 @@ extension DummyBackendStore {
 
   /// 상태 전이에 맞춰 대화방 상태를 바꾸고, 안내가 있으면 시스템 메시지로 남긴다.
   /// 대화방이 없으면 새로 만든다(지원 시 생성).
-  private func updateChatRoom(offerID: Int64, status: ChatRoomStatus, systemMessage: String?) {
+  private func updateChatRoom(offerID: Int64, status: ChatRoomDisplayStatus, systemMessage: String?) {
     var room = chatRoomByOfferID[offerID] ?? DummyChatRoom(status: status, messages: [], unreadCount: 0)
     room.status = status
     if let systemMessage {

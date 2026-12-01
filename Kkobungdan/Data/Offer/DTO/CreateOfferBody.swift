@@ -11,8 +11,11 @@ import Foundation
 
 struct CreateOfferBody: Encodable {
   let proposalID: Int64
+  /// 꼬붕의 첫 인사. 서버가 대화방에 꼬붕의 일반 채팅으로 저장한다. 공백만 불가 · 화면 글자 기준 500자 이하.
+  let greeting: String
 
   enum CodingKeys: String, CodingKey {
     case proposalID = "proposalId"
+    case greeting
   }
 }

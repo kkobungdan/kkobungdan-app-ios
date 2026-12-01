@@ -1,0 +1,23 @@
+{
+  "success": true,
+  "data": [
+    {
+      "id": 0,
+      "proposalId": 0,
+      "offerId": 0,
+      "ordererId": "string",
+      "ordererName": "string",
+      "runnerId": "string",
+      "runnerName": "string",
+      "status": "ACTIVE",
+      "statusReason": "ORDERER_DISPUTED",
+      "offerStatus": "WAITING",
+      "lastSeq": 0,
+      "lastMessageAt": "2026-06-12T18:00:00",
+      "ordererLastReadSeq": 0,
+      "runnerLastReadSeq": 0,
+      "createdAt": "2026-06-12T18:00:00"
+    }
+  ],
+  "message": "string"
+}

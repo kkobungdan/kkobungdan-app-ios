@@ -1,0 +1,17 @@
+{
+  "content": [
+    {
+      "id": 0,
+      "roomId": 0,
+      "seq": 0,
+      "type": "USER",
+      "senderId": "string",
+      "senderRole": "ORDERER",
+      "content": "string",
+      "runnerContent": "string",
+      "systemEvent": "OFFER_CREATED",
+      "createdAt": "2026-06-12T18:00:00"
+    }
+  ],
+  "hasPrevious": true
+}

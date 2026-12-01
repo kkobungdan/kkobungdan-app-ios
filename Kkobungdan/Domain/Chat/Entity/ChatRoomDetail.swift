@@ -19,17 +19,17 @@ struct ChatRoomDetail: Equatable {
   /// 이 대화방에서 나의 입장
   let myRole: ChatRole
   /// 대화방의 현재 상태. 서버가 내 입장(행님/꼬붕)에 맞춰 내려준다.
-  let status: ChatRoomStatus
+  let status: ChatRoomDisplayStatus
   /// 진행중 미션에서 내가 이미 '임무 수행 완료'를 눌렀는지. 양측이 모두 누르면 미션 완료.
   let didICompleteMission: Bool
 }
 
 /// 대화방에서 나의 입장.
-enum ChatRole: Equatable {
+enum ChatRole: String, CaseIterable {
   /// 행님 (요청자)
-  case orderer
+  case orderer = "ORDERER"
   /// 꼬붕 (지원자)
-  case runner
+  case runner = "RUNNER"
 }
 
 extension ChatRoomDetail {
