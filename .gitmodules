@@ -1,0 +1,4 @@
+[submodule ".harness/core"]
+	path = .harness/core
+	url = https://github.com/irismake/harness-template
+	branch = release
