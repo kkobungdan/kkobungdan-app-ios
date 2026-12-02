@@ -7,7 +7,6 @@
 
 import Foundation
 import OSLog
-import UserNotifications
 
 private let homeLogger = Logger(subsystem: "com.kkobungdan.Kkobungdan", category: "Home")
 
@@ -18,6 +17,8 @@ final class HomeViewModel: LoadableViewModel {
   var errorMessage: String?
   /// 헤더 알림 버튼 뱃지에 쓰는 전체 안읽음 개수. (알림 목록은 페이지 단위라 stats API 로 별도 조회)
   var unreadNotificationCount: Int = 0
+  /// 서버에서 한 번 이상 받은 미읽음 알림 수. 아직 못 받았으면 nil — 앱 아이콘 배지는 이 값으로만 맞춘다.
+  private(set) var loadedUnreadNotificationCount: Int?
 
   private let fetchProposalsUseCase: FetchProposalsUseCase
   private let fetchNotificationStatsUseCase: FetchNotificationStatsUseCase
@@ -39,17 +40,13 @@ final class HomeViewModel: LoadableViewModel {
     await refreshUnreadNotificationCount()
   }
 
-  /// 서버 통계를 헤더 알림 뱃지와 앱 아이콘 뱃지에 함께 반영한다. 실패해도 화면 에러로 노출하지 않는다.
+  /// 서버 통계를 헤더 알림 뱃지에 반영한다. 실패해도 화면 에러로 노출하지 않는다.
+  /// 앱 아이콘 배지는 채팅 안읽음과 합쳐 `MainTabView` 의 `AppIconBadgeUpdater` 가 넣는다.
   @MainActor
   func refreshUnreadNotificationCount() async {
     do {
-      let unread = try await fetchNotificationStatsUseCase.execute().unread
-      unreadNotificationCount = unread
-      do {
-        try await UNUserNotificationCenter.current().setBadgeCount(unread)
-      } catch {
-        homeLogger.error("앱 아이콘 뱃지 갱신 실패: \(error)")
-      }
+      unreadNotificationCount = try await fetchNotificationStatsUseCase.execute().unread
+      loadedUnreadNotificationCount = unreadNotificationCount
     } catch {
       homeLogger.error("안읽음 알림 개수 갱신 실패: \(error)")
     }

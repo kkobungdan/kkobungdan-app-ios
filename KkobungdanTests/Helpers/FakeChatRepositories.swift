@@ -20,6 +20,8 @@ final class FakeChatRepository: ChatRepositoryProtocol, @unchecked Sendable {
     private var heldRoomPage: CheckedContinuation<Void, Never>?
 
     var unreadTotal = 0
+    /// nil 이 아니면 안읽음 수 조회가 이 오류로 실패한다.
+    var unreadError: Error?
     var markAllResult = 0
     private(set) var markAllAsReadCount = 0
 
@@ -68,7 +70,12 @@ final class FakeChatRepository: ChatRepositoryProtocol, @unchecked Sendable {
         return markAllResult
     }
 
-    func fetchUnreadCount() async throws -> Int { unreadTotal }
+    func fetchUnreadCount() async throws -> Int {
+        if let unreadError {
+            throw unreadError
+        }
+        return unreadTotal
+    }
 
     func fetchChatRoom(roomID _: Int64) async throws -> ChatRoomDetail {
         fetchDetailCount += 1

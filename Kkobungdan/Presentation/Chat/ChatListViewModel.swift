@@ -35,6 +35,8 @@ final class ChatListViewModel: LoadableViewModel {
   /// 전체 안읽음 메시지 수 (서버 unread-count). 헤더 개수 · 탭바 뱃지에 쓴다. 목록 합산이 아니다
   /// (불러오지 않은 페이지 · 종료된 방도 포함).
   var unreadCount: Int = 0
+  /// 서버에서 한 번 이상 받은 안읽음 수. 아직 못 받았으면 nil — 앱 아이콘 배지는 이 값으로만 맞춘다.
+  private(set) var loadedUnreadCount: Int?
 
   /// 다음 페이지 커서. nil 이면 마지막 페이지까지 불러왔다.
   private var nextCursor: String?
@@ -104,6 +106,7 @@ final class ChatListViewModel: LoadableViewModel {
   func refreshUnreadCount() async {
     do {
       unreadCount = try await fetchChatUnreadCountUseCase.execute()
+      loadedUnreadCount = unreadCount
     } catch {
       if !error.isCancellation {
         chatListLogger.warning("채팅 안읽음 수 조회 실패: \(error)")
@@ -116,6 +119,7 @@ final class ChatListViewModel: LoadableViewModel {
   func markAllAsRead() async {
     do {
       unreadCount = try await markAllChatRoomsReadUseCase.execute()
+      loadedUnreadCount = unreadCount
       try await reloadFirstPage()
     } catch {
       guard !error.isCancellation else {
