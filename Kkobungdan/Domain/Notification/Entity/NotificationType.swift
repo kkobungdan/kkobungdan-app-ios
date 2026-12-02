@@ -17,6 +17,12 @@ enum NotificationType: String, Decodable, CaseIterable {
   case proposalNew = "proposal_new"
   case proposalMatched = "proposal_matched"
   case proposalCancelled = "proposal_cancelled"
+  /// 지원 전 행님 취소
+  case proposalCancelledByUser = "proposal_cancelled_by_user"
+  /// 지원 전 관리자 취소
+  case proposalCancelledByAdmin = "proposal_cancelled_by_admin"
+  /// 지원 전 환불 완료
+  case refundCompleted = "refund_completed"
   case offerNew = "offer_new"
   case offerAccepted = "offer_accepted"
   case offerRejected = "offer_rejected"

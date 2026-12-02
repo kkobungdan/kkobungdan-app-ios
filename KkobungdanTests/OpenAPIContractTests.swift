@@ -140,13 +140,7 @@ final class OpenAPIContractTests: XCTestCase {
     private static let enumContracts: [EnumContract] = [
         // __unknown__ — 서버 미발송. 스펙 밖 값 하나로 알림 목록 전체가 깨지지 않게 두는 클라이언트 센티널.
         EnumContract("NotificationStatus", NotificationStatus.self, knownExtraValues: ["__unknown__"]),
-        EnumContract(
-            "NotificationType",
-            NotificationType.self,
-            // TODO: 알림 화면 반영 — docs/TechDebt.md "알림 타입 3종 미반영". 지금은 .unknown 으로 받는다.
-            knownMissingValues: ["proposal_cancelled_by_user", "proposal_cancelled_by_admin", "refund_completed"],
-            knownExtraValues: ["__unknown__"]
-        ),
+        EnumContract("NotificationType", NotificationType.self, knownExtraValues: ["__unknown__"]),
         EnumContract("OfferStatus", OfferStatus.self),
         EnumContract("ProposalStatus", ProposalStatus.self),
         EnumContract("DisputeSurveyTargetType", DisputeSurveyTargetType.self),
