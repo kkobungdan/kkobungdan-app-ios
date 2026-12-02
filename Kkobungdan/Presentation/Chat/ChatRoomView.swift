@@ -13,7 +13,12 @@ struct ChatRoomView: View {
   @State private var isAcceptModalPresented: Bool = false
   @State private var isCompleteModalPresented: Bool = false
   @State private var isMenuPresented: Bool = false
+  /// 재전송 · 삭제 메뉴를 연 실패 메시지
+  @State private var failedMessageForMenu: PendingChatMessage?
   @FocusState private var isInputFocused: Bool
+  @Environment(\.scenePhase) private var scenePhase
+  /// 한 번이라도 맨 위 근처를 벗어났는지. 진입 직후 첫 레이아웃이 잠깐 맨 위에 그려져도 이전 메시지를 부르지 않게 한다.
+  @State private var hasLeftTop = false
   var onBack: () -> Void = {}
   /// 요청 요약 바·'임무 보기' → 내 입장의 상세 화면(행님: 내 요청 상세, 꼬붕: 내 지원 상세).
   var onOpenMission: (ChatRoomDetail) -> Void = { _ in }
@@ -58,6 +63,24 @@ struct ChatRoomView: View {
               isCompleteModalPresented = false
             }
           }
+        )
+      }
+
+      if let failed = failedMessageForMenu {
+        ActionListSheet(
+          title: "메시지를 보내지 못했어요",
+          subtitle: failed.text,
+          items: [
+            ActionListSheetItem(title: "다시 보내기") {
+              failedMessageForMenu = nil
+              Task { await viewModel.retry(clientMessageID: failed.clientMessageID) }
+            },
+            ActionListSheetItem(title: "삭제", isDestructive: true) {
+              failedMessageForMenu = nil
+              viewModel.deletePending(clientMessageID: failed.clientMessageID)
+            }
+          ],
+          onClose: { failedMessageForMenu = nil }
         )
       }
 
@@ -127,6 +150,12 @@ struct ChatRoomView: View {
     .background(Color.gray000)
     .task {
       await viewModel.load()
+    }
+    // 폴링 없이 앱으로 돌아올 때 새 메시지를 받는다.
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active {
+        Task { await viewModel.refreshNewMessages() }
+      }
     }
     .alert("지원을 취소할까요?", isPresented: $isCancelConfirmPresented) {
       Button("취소", role: .cancel) {}
@@ -226,10 +255,18 @@ struct ChatRoomView: View {
   private var messageList: some View {
     ScrollViewReader { proxy in
       ScrollView {
-        LazyVStack(spacing: 0) {
+        // 실제 높이로 배치한다 — LazyVStack 은 안 그려진 줄의 높이를 추정해 맨 아래 시작 위치가 어긋난다.
+        // 메시지는 페이지(30개) 단위로만 늘어나 한 번에 그려도 부담이 작다.
+        VStack(spacing: 0) {
           if viewModel.room == nil, viewModel.isLoading {
             ProgressView()
               .padding(.top, 40)
+          }
+
+          // 이전 메시지가 더 있다는 표시. 불러오기는 스크롤 위치(onScrollGeometryChange)가 정한다.
+          if viewModel.hasPrevious {
+            ProgressView()
+              .padding(.vertical, 12)
           }
 
           ForEach(Array(viewModel.items.enumerated()), id: \.element.id) { index, item in
@@ -244,24 +281,67 @@ struct ChatRoomView: View {
               messageRow(message)
                 .padding(.top, topSpacing(for: message, at: index))
                 .id(item.id)
+            case let .pending(pending):
+              pendingRow(pending)
+                .padding(.top, 20)
+                .id(item.id)
             }
           }
+
+          // 목록 아래 여백. 맨 아래로 내릴 때는 마지막 메시지가 아니라 여기까지 내린다 (여백만큼 더 내려가지 않게).
+          Color.clear
+            .frame(height: 16)
+            .id(Self.bottomID)
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 16)
       }
       .scrollDismissesKeyboard(.interactively)
       .frame(maxHeight: .infinity)
-      // 대화는 위에서부터 쌓인다. 넘치면 처음 진입 시 마지막 메시지로, 새 메시지는 애니메이션으로 내린다.
-      .onChange(of: viewModel.messages.last?.id) { oldID, lastID in
-        guard let lastID else {
+      // 대화는 위에서부터 쌓이고(짧으면 위 정렬), 넘치면 처음부터 맨 아래에서 시작한다.
+      // 내용 크기가 바뀌면 아래 기준으로 위치를 지킨다 — 이전 메시지를 위에 붙여도 보던 메시지가 그대로 보인다.
+      .defaultScrollAnchor(.bottom, for: .initialOffset)
+      .defaultScrollAnchor(.bottom, for: .sizeChanges)
+      // 맨 위 근처에 닿는 순간에만 이전 메시지를 부른다 (붙이면 위치가 지켜져 다시 닿기 전까지 부르지 않는다).
+      .onScrollGeometryChange(for: Bool.self) { geometry in
+        geometry.contentSize.height > geometry.containerSize.height
+          && geometry.contentOffset.y + geometry.contentInsets.top < Self.loadPreviousThreshold
+      } action: { _, isNearTop in
+        guard isNearTop else {
+          hasLeftTop = true
+          return
+        }
+        guard hasLeftTop else {
+          return
+        }
+        Task { await viewModel.loadPreviousIfNeeded() }
+      }
+      // 메시지 영역 높이가 바뀌면(대화방을 불러와 요약 · 액션 바 · 입력창이 생기거나 바뀔 때) 직전에 맨 아래를 보고
+      // 있었다면 다시 맨 아래로 맞춘다 — 위치는 그대로 두면 아래 메시지가 늘어난 바 높이만큼 잘려 보인다.
+      .onScrollGeometryChange(for: MessageListViewport.self) { geometry in
+        MessageListViewport(
+          containerHeight: geometry.containerSize.height,
+          distanceFromBottom: geometry.contentSize.height - geometry.contentOffset.y - geometry.containerSize.height
+            + geometry.contentInsets.bottom
+        )
+      } action: { old, new in
+        guard old.containerHeight != new.containerHeight,
+              old.distanceFromBottom < Self.stickToBottomDistance,
+              !viewModel.items.isEmpty
+        else {
+          return
+        }
+        proxy.scrollTo(Self.bottomID, anchor: .bottom)
+      }
+      // 새 메시지(보내는 중인 것 포함)가 맨 아래에 붙으면 내린다. 처음 불러올 때는 애니메이션 없이.
+      .onChange(of: viewModel.items.last?.id) { oldID, lastID in
+        guard lastID != nil else {
           return
         }
         if oldID == nil {
-          proxy.scrollTo("message-\(lastID)", anchor: .bottom)
+          proxy.scrollTo(Self.bottomID, anchor: .bottom)
         } else {
           withAnimation {
-            proxy.scrollTo("message-\(lastID)", anchor: .bottom)
+            proxy.scrollTo(Self.bottomID, anchor: .bottom)
           }
         }
       }
@@ -311,6 +391,35 @@ struct ChatRoomView: View {
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+
+  /// 맨 위에서 이 거리 안에 들어오면 이전 메시지를 부른다.
+  private static let loadPreviousThreshold: CGFloat = 80
+  /// 목록 맨 아래(여백 포함) 스크롤 대상
+  private static let bottomID = "message-list-bottom"
+  /// 맨 아래에서 이 거리 안이면 '맨 아래를 보고 있다'고 본다.
+  private static let stickToBottomDistance: CGFloat = 40
+
+  /// 저장 전 내 메시지. 보내는 중이면 흐리게, 실패하면 경고 아이콘(누르면 다시 보내기 · 삭제).
+  private func pendingRow(_ pending: PendingChatMessage) -> some View {
+    HStack(alignment: .bottom, spacing: 6) {
+      Spacer(minLength: 0)
+
+      if pending.state == .failed {
+        Button {
+          failedMessageForMenu = pending
+        } label: {
+          Image("icon_warning")
+            .resizable()
+            .frame(width: 20, height: 20)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("보내지 못한 메시지 — 다시 보내기 또는 삭제")
+      }
+
+      bubble(pending.text, isMine: true)
+        .opacity(pending.state == .sending ? 0.5 : 1)
     }
   }
 
@@ -407,6 +516,12 @@ struct ChatRoomView: View {
       .foregroundColor(.gray900)
       .lineLimit(1 ... 4)
       .focused($isInputFocused)
+      // 화면 글자 기준 500자까지만 입력된다 (ContentTextField 와 같은 방식)
+      .onChange(of: viewModel.draft) { _, new in
+        if new.count > ChatRoomViewModel.maxMessageLength {
+          viewModel.draft = String(new.prefix(ChatRoomViewModel.maxMessageLength))
+        }
+      }
       .padding(.horizontal, 12)
       .padding(.vertical, 10)
       .frame(minHeight: 64, alignment: .topLeading)
@@ -476,6 +591,12 @@ private struct CappedWidthLayout: SwiftUI.Layout {
   private func cappedProposal(_ proposal: ProposedViewSize) -> ProposedViewSize {
     ProposedViewSize(width: min(proposal.width ?? maxWidth, maxWidth), height: proposal.height)
   }
+}
+
+/// 메시지 목록의 보이는 영역 — 높이 변화와 맨 아래까지 남은 거리.
+private struct MessageListViewport: Equatable {
+  let containerHeight: CGFloat
+  let distanceFromBottom: CGFloat
 }
 
 #Preview("꼬붕 · 대기중") {

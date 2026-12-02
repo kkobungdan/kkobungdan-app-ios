@@ -52,7 +52,7 @@ struct ChatRoomDetailResponseDTO: Decodable {
 
 extension ChatRoomDetailResponseDTO {
   func toDomain() -> ChatRoomDetail {
-    // TODO: partnerID, statusReason, lastSeq, myLastReadSeq, partnerLastReadSeq, version, createdAt — UI 반영 시 엔티티에 추가
+    // TODO: partnerID, statusReason, lastSeq, partnerLastReadSeq, version, createdAt — UI 반영 시 엔티티에 추가
     ChatRoomDetail(
       id: id,
       proposalID: proposalID,
@@ -62,7 +62,8 @@ extension ChatRoomDetailResponseDTO {
       partnerName: partnerName,
       status: ChatRoomStatus(rawValue: status) ?? .closed,
       proposalStatus: ProposalStatus(rawValue: proposalStatus) ?? .cancelled,
-      offerStatus: OfferStatus(rawValue: offerStatus) ?? .cancelled
+      offerStatus: OfferStatus(rawValue: offerStatus) ?? .cancelled,
+      myLastReadSeq: myLastReadSeq
     )
   }
 }

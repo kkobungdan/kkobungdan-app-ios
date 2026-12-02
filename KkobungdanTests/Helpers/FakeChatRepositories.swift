@@ -10,30 +10,98 @@
 import Foundation
 
 final class FakeChatRepository: ChatRepositoryProtocol, @unchecked Sendable {
+    /// 커서별 목록 페이지. 없으면 `rooms` 를 한 페이지로 돌려준다.
     var rooms: [ChatRoom] = []
-    var detail: ChatRoomDetail?
-    var messages: [ChatMessage] = []
-    private(set) var sentClientMessageIDs: [String] = []
+    var roomPages: [String: ChatRoomPage] = [:]
+    var firstRoomPage: ChatRoomPage?
+    private(set) var requestedCursors: [String?] = []
+    /// 이 커서의 목록 요청은 `releaseHeldRoomPage()` 를 부를 때까지 응답하지 않는다 (겹침 테스트용).
+    var holdCursor: String?
+    private var heldRoomPage: CheckedContinuation<Void, Never>?
+
+    var unreadTotal = 0
+    var markAllResult = 0
     private(set) var markAllAsReadCount = 0
 
-    func fetchChatRooms() async throws -> [ChatRoom] { rooms }
+    var detail: ChatRoomDetail?
+    private(set) var fetchDetailCount = 0
+
+    /// `.latest` 응답
+    var latestPage = ChatMessagePage(messages: [], hasPrevious: false)
+    /// `.before(seq)` 응답
+    var beforePages: [Int64: ChatMessagePage] = [:]
+    /// `.after(seq)` 응답 (seq 와 무관하게 이 메시지들)
+    var afterMessages: [ChatMessage] = []
+    private(set) var queries: [ChatMessageQuery] = []
+    private(set) var readSeqs: [Int64] = []
+    /// 읽음 요청 결과 큐. 비었으면 성공.
+    var readErrors: [Error] = []
+
+    /// 전송 결과 큐. 비었으면 성공 (보낸 내용 · 다음 seq 로 응답).
+    var sendErrors: [Error] = []
+    /// 성공 응답에 쓸 메시지 (id · seq 지정용). nil 이면 자동.
+    var sendResponse: ChatMessage?
+    private(set) var sentClientMessageIDs: [String] = []
+
+    func releaseHeldRoomPage() {
+        heldRoomPage?.resume()
+        heldRoomPage = nil
+    }
+
+    func fetchChatRooms(cursor: String?) async throws -> ChatRoomPage {
+        requestedCursors.append(cursor)
+        if let holdCursor, cursor == holdCursor {
+            await withCheckedContinuation { heldRoomPage = $0 }
+        }
+        if let cursor {
+            return roomPages[cursor] ?? ChatRoomPage(rooms: [], nextCursor: nil)
+        }
+        return firstRoomPage ?? ChatRoomPage(rooms: rooms, nextCursor: nil)
+    }
 
     func fetchChatRooms(proposalID: Int64) async throws -> [ChatRoom] {
         rooms.filter { $0.proposalID == proposalID }
     }
 
-    func markAllAsRead() async throws { markAllAsReadCount += 1 }
+    func markAllAsRead() async throws -> Int {
+        markAllAsReadCount += 1
+        return markAllResult
+    }
+
+    func fetchUnreadCount() async throws -> Int { unreadTotal }
 
     func fetchChatRoom(roomID _: Int64) async throws -> ChatRoomDetail {
+        fetchDetailCount += 1
         guard let detail else { throw RepositoryError.notFound }
         return detail
     }
 
-    func fetchMessages(roomID _: Int64) async throws -> [ChatMessage] { messages }
+    func fetchMessages(roomID _: Int64, query: ChatMessageQuery) async throws -> ChatMessagePage {
+        queries.append(query)
+        switch query {
+        case .latest: return latestPage
+        case let .before(seq): return beforePages[seq] ?? ChatMessagePage(messages: [], hasPrevious: false)
+        case .after: return ChatMessagePage(messages: afterMessages, hasPrevious: true)
+        }
+    }
+
+    func markRead(roomID _: Int64, seq: Int64) async throws {
+        readSeqs.append(seq)
+        if !readErrors.isEmpty {
+            throw readErrors.removeFirst()
+        }
+    }
 
     func sendMessage(roomID _: Int64, clientMessageID: String, text: String) async throws -> ChatMessage {
         sentClientMessageIDs.append(clientMessageID)
-        return ChatMessage(id: Int64(sentClientMessageIDs.count), sender: .me, text: text, sentAt: Date())
+        if !sendErrors.isEmpty {
+            throw sendErrors.removeFirst()
+        }
+        if let sendResponse {
+            return sendResponse
+        }
+        let seq = Int64(1000 + sentClientMessageIDs.count)
+        return ChatMessage(id: seq, seq: seq, sender: .me, text: text, sentAt: Date())
     }
 }
 

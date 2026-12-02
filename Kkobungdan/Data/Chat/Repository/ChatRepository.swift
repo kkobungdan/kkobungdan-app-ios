@@ -17,23 +17,29 @@ final class ChatRepository: ChatRepositoryProtocol {
     self.myUserID = myUserID
   }
 
-  func fetchChatRooms() async throws -> [ChatRoom] {
-    let dto: ChatRoomListResponseDTO = try await client.get(
-      "/v1/chat-room",
-      params: ["size": ChatAPIConstants.roomPageSize]
-    )
-    // TODO: PR3 — nextCursor 로 다음 페이지
-    return dto.content.map { $0.toDomain() }
+  func fetchChatRooms(cursor: String?) async throws -> ChatRoomPage {
+    var params: [String: Any] = ["size": ChatAPIConstants.roomPageSize]
+    if let cursor {
+      params["cursor"] = cursor
+    }
+    let dto: ChatRoomListResponseDTO = try await client.get("/v1/chat-room", params: params)
+    return ChatRoomPage(rooms: dto.content.map { $0.toDomain() }, nextCursor: dto.nextCursor)
   }
 
   /// 서버에 참여자용 요청 필터가 없어 목록 첫 페이지에서 같은 요청의 대화방만 고른다 (상태로 거르지 않는다).
   func fetchChatRooms(proposalID: Int64) async throws -> [ChatRoom] {
-    try await fetchChatRooms().filter { $0.proposalID == proposalID }
+    try await fetchChatRooms(cursor: nil).rooms.filter { $0.proposalID == proposalID }
   }
 
-  func markAllAsRead() async throws {
-    // TODO: PR3 — 응답의 totalUnreadCount 로 배지 갱신
-    let _: ChatReadAllResponseDTO = try await client.post("/v1/chat-room/read-all")
+  func markAllAsRead() async throws -> Int {
+    let dto: ChatReadAllResponseDTO = try await client.post("/v1/chat-room/read-all")
+    return dto.totalUnreadCount
+  }
+
+  func fetchUnreadCount() async throws -> Int {
+    // TODO: rooms(대화방별 안읽음) — 목록 밖 대화방 배지가 필요해지면 엔티티에 추가
+    let dto: ChatUnreadSummaryResponseDTO = try await client.get("/v1/chat-room/unread-count")
+    return dto.totalUnreadCount
   }
 
   func fetchChatRoom(roomID: Int64) async throws -> ChatRoomDetail {
@@ -41,10 +47,38 @@ final class ChatRepository: ChatRepositoryProtocol {
     return dto.toDomain()
   }
 
-  func fetchMessages(roomID: Int64) async throws -> [ChatMessage] {
-    let dto: ChatMessageListResponseDTO = try await client.get("/v1/chat-room/\(roomID)/messages")
-    let myUserID = myUserID()
-    return dto.content.map { $0.toDomain(myUserID: myUserID) }
+  /// `.after` 는 서버가 한 번에 `afterPageSize` 개까지만 주므로, 꽉 차 있으면 마지막 seq 뒤를 이어 받는다.
+  func fetchMessages(roomID: Int64, query: ChatMessageQuery) async throws -> ChatMessagePage {
+    switch query {
+    case .latest:
+      return try await messagePage(roomID: roomID, params: [:])
+    case let .before(seq):
+      return try await messagePage(roomID: roomID, params: ["beforeSeq": seq])
+    case let .after(seq):
+      var messages: [ChatMessage] = []
+      var afterSeq = seq
+      var hasPrevious = false
+      while true {
+        let page = try await messagePage(roomID: roomID, params: ["afterSeq": afterSeq])
+        if messages.isEmpty {
+          hasPrevious = page.hasPrevious
+        }
+        messages += page.messages
+        guard page.messages.count >= ChatAPIConstants.afterPageSize, let last = page.messages.last?.seq else {
+          break
+        }
+        afterSeq = last
+      }
+      return ChatMessagePage(messages: messages, hasPrevious: hasPrevious)
+    }
+  }
+
+  func markRead(roomID: Int64, seq: Int64) async throws {
+    // TODO: 응답의 unreadCount — 대화방별 배지가 필요해지면 반영
+    let _: ChatReadResponseDTO = try await client.post(
+      "/v1/chat-room/\(roomID)/read",
+      body: ChatReadRequest(seq: seq)
+    )
   }
 
   func sendMessage(roomID: Int64, clientMessageID: String, text: String) async throws -> ChatMessage {
@@ -53,5 +87,11 @@ final class ChatRepository: ChatRepositoryProtocol {
       body: ChatMessageSendRequest(clientMessageID: clientMessageID, content: text)
     )
     return dto.toDomain(myUserID: myUserID())
+  }
+
+  private func messagePage(roomID: Int64, params: [String: Any]) async throws -> ChatMessagePage {
+    let dto: ChatMessageListResponseDTO = try await client.get("/v1/chat-room/\(roomID)/messages", params: params)
+    let myUserID = myUserID()
+    return ChatMessagePage(messages: dto.content.map { $0.toDomain(myUserID: myUserID) }, hasPrevious: dto.hasPrevious)
   }
 }

@@ -43,15 +43,33 @@ enum ChatRoomBottomAction: Equatable {
   }
 }
 
-/// 메시지 목록의 한 줄 — 날짜 구분선 또는 메시지.
+/// 아직 서버에 저장되지 않은 내 메시지. 전송 ID 를 고정해 두고, 실패하면 같은 ID 로 다시 보낸다 (서버 멱등).
+struct PendingChatMessage: Equatable, Identifiable {
+  enum State: Equatable {
+    case sending
+    case failed
+  }
+
+  var clientMessageID: String
+  let text: String
+  var state: State
+
+  var id: String {
+    clientMessageID
+  }
+}
+
+/// 메시지 목록의 한 줄 — 날짜 구분선 · 메시지 · 아직 저장되지 않은 내 메시지.
 enum ChatRoomItem: Identifiable, Equatable {
   case date(Date)
   case message(ChatMessage)
+  case pending(PendingChatMessage)
 
   var id: String {
     switch self {
     case let .date(date): return "date-\(date.timeIntervalSince1970)"
     case let .message(message): return "message-\(message.id)"
+    case let .pending(pending): return "pending-\(pending.id)"
     }
   }
 }
@@ -64,7 +82,17 @@ final class ChatRoomViewModel: LoadableViewModel {
   /// 요약 줄의 수행비 · 마감. 서버 대화방 상세에 없어 요청 상세를 따로 불러온다. 못 불러오면 nil (요약 줄만 숨김).
   // TODO: 서버 대화방 상세에 수행비 · 마감 필드가 생기면 교체
   var summary: ProposalDetail?
+  /// 서버에 저장된 메시지 (seq 순)
   var messages: [ChatMessage] = []
+  /// 보내는 중 · 실패한 내 메시지. 목록 맨 아래에 보인다.
+  var pendingMessages: [PendingChatMessage] = []
+  /// 더 앞선 메시지가 있는지 (위로 스크롤하면 불러온다)
+  var hasPrevious: Bool = false
+  /// 이 seq 까지는 읽음 요청을 보냈다 (서버 기록 포함). 같거나 앞선 seq 로는 다시 보내지 않는다.
+  private var lastReadRequestedSeq: Int64 = 0
+  private var isLoadingPrevious = false
+  /// 진행 중인 새 메시지 재조회. 겹쳐 불리면 이 작업을 함께 기다린다 (concurrency.md inflight 패턴).
+  private var refreshTask: Task<Void, Never>?
   var draft: String = ""
   var isLoading: Bool = false
   var isSending: Bool = false
@@ -74,6 +102,7 @@ final class ChatRoomViewModel: LoadableViewModel {
   private let fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase
   private let fetchChatMessagesUseCase: FetchChatMessagesUseCase
   private let sendChatMessageUseCase: SendChatMessageUseCase
+  private let markChatRoomReadUseCase: MarkChatRoomReadUseCase
   private let fetchProposalDetailUseCase: FetchProposalDetailUseCase
   private let cancelOfferUseCase: CancelOfferUseCase
   private let acceptOfferUseCase: AcceptOfferUseCase
@@ -85,6 +114,7 @@ final class ChatRoomViewModel: LoadableViewModel {
     fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase,
     fetchChatMessagesUseCase: FetchChatMessagesUseCase,
     sendChatMessageUseCase: SendChatMessageUseCase,
+    markChatRoomReadUseCase: MarkChatRoomReadUseCase,
     fetchProposalDetailUseCase: FetchProposalDetailUseCase,
     cancelOfferUseCase: CancelOfferUseCase,
     acceptOfferUseCase: AcceptOfferUseCase,
@@ -95,6 +125,7 @@ final class ChatRoomViewModel: LoadableViewModel {
     self.fetchChatRoomDetailUseCase = fetchChatRoomDetailUseCase
     self.fetchChatMessagesUseCase = fetchChatMessagesUseCase
     self.sendChatMessageUseCase = sendChatMessageUseCase
+    self.markChatRoomReadUseCase = markChatRoomReadUseCase
     self.fetchProposalDetailUseCase = fetchProposalDetailUseCase
     self.cancelOfferUseCase = cancelOfferUseCase
     self.acceptOfferUseCase = acceptOfferUseCase
@@ -134,11 +165,13 @@ final class ChatRoomViewModel: LoadableViewModel {
     room?.canSendMessage ?? false
   }
 
+  /// 보낼 수 있는 입력: 공백 · 줄바꿈만이 아니고 화면 글자 기준 500자 이하 (서버 CHAT-REQ-003).
   var canSubmitDraft: Bool {
     canSendMessage && !isSending && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      && draft.count <= Self.maxMessageLength
   }
 
-  /// 메시지 사이에 날짜가 바뀌면 날짜 구분선을 끼워 넣는다.
+  /// 메시지 사이에 날짜가 바뀌면 날짜 구분선을 끼워 넣는다. 저장 전 내 메시지는 맨 아래에 붙인다.
   var items: [ChatRoomItem] {
     var result: [ChatRoomItem] = []
     var previous: Date?
@@ -149,6 +182,7 @@ final class ChatRoomViewModel: LoadableViewModel {
       result.append(.message(message))
       previous = message.sentAt
     }
+    result += pendingMessages.map { .pending($0) }
     return result
   }
 
@@ -158,13 +192,16 @@ final class ChatRoomViewModel: LoadableViewModel {
   func load() async {
     await withLoading(fallback: "채팅을 불러오지 못했어요.") {
       async let roomTask = fetchChatRoomDetailUseCase.execute(roomID: roomID)
-      async let messagesTask = fetchChatMessagesUseCase.execute(roomID: roomID)
-      let (room, messages) = try await (roomTask, messagesTask)
+      async let messagesTask = fetchChatMessagesUseCase.execute(roomID: roomID, query: .latest)
+      let (room, page) = try await (roomTask, messagesTask)
       self.room = room
-      self.messages = messages
+      messages = page.messages
+      hasPrevious = page.hasPrevious
+      lastReadRequestedSeq = max(lastReadRequestedSeq, room.myLastReadSeq)
     }
     if let room {
       await loadSummary(proposalID: room.proposalID)
+      await markReadIfNeeded()
     }
   }
 
@@ -181,12 +218,131 @@ final class ChatRoomViewModel: LoadableViewModel {
     }
   }
 
+  // MARK: - Paging · Read
+
+  /// 맨 위 메시지가 보이면 부른다. 가장 앞 seq 보다 이전 메시지를 앞에 붙인다.
+  @MainActor
+  func loadPreviousIfNeeded() async {
+    guard hasPrevious, !isLoadingPrevious, let first = messages.first else {
+      return
+    }
+    isLoadingPrevious = true
+    do {
+      let page = try await fetchChatMessagesUseCase.execute(roomID: roomID, query: .before(seq: first.seq))
+      merge(page.messages)
+      hasPrevious = page.hasPrevious
+    } catch {
+      if !error.isCancellation {
+        errorMessage = error.userMessage(fallback: "이전 메시지를 불러오지 못했어요.")
+      }
+    }
+    isLoadingPrevious = false
+  }
+
+  /// 마지막 메시지 뒤의 새 메시지를 받아 붙이고 읽음 처리한다. 포그라운드 복귀 · 전송 뒤에 부른다 (폴링 없음).
+  /// 겹쳐 불리면 진행 중인 재조회를 함께 기다린다.
+  @MainActor
+  func refreshNewMessages() async {
+    if let refreshTask {
+      await refreshTask.value
+      return
+    }
+    let task = Task { await fetchNewMessages() }
+    refreshTask = task
+    await task.value
+    refreshTask = nil
+  }
+
+  @MainActor
+  private func fetchNewMessages() async {
+    let afterSeq = messages.last?.seq ?? 0
+    do {
+      let page = try await fetchChatMessagesUseCase.execute(roomID: roomID, query: .after(seq: afterSeq))
+      merge(page.messages)
+      await markReadIfNeeded()
+    } catch {
+      if !error.isCancellation {
+        let roomID = roomID
+        chatRoomLogger.warning("새 메시지 재조회 실패: room=\(roomID) \(error)")
+      }
+    }
+  }
+
+  /// 받은 메시지를 id 로 중복 없이 합치고 seq 순으로 정렬한다. 어떤 응답이 먼저 와도 결과가 같다.
+  @MainActor
+  private func merge(_ received: [ChatMessage]) {
+    guard !received.isEmpty else {
+      return
+    }
+    var byID = Dictionary(messages.map { ($0.id, $0) }, uniquingKeysWith: { _, new in new })
+    for message in received {
+      byID[message.id] = message
+    }
+    messages = byID.values.sorted { $0.seq < $1.seq }
+  }
+
+  /// 마지막 메시지까지 읽음 처리한다. 이미 요청한 seq 이하면 보내지 않는다 (서버 읽음 위치는 뒤로만 간다).
+  /// 요청 전에 값을 먼저 올려 겹친 호출이 같은 seq 를 다시 보내지 않게 하고, 실패하면 되돌려 다음 기회에 다시 보낸다.
+  @MainActor
+  private func markReadIfNeeded() async {
+    guard let target = messages.last?.seq, target > lastReadRequestedSeq else {
+      return
+    }
+    let previous = lastReadRequestedSeq
+    lastReadRequestedSeq = target
+    do {
+      try await markChatRoomReadUseCase.execute(roomID: roomID, seq: target)
+    } catch {
+      if lastReadRequestedSeq == target {
+        lastReadRequestedSeq = previous
+      }
+      if !error.isCancellation {
+        let roomID = roomID
+        chatRoomLogger.warning("읽음 처리 실패: room=\(roomID) seq=\(target) \(error)")
+      }
+    }
+  }
+
   // MARK: - Send
 
+  /// 화면 글자 기준 최대 길이 (서버 CHAT-REQ-003)
+  static let maxMessageLength = 500
+
+  /// 입력을 저장 전 메시지로 옮기고 보낸다. 전송 ID 는 메시지마다 새로 만들고, 실패하면 그대로 남겨 재시도에 쓴다.
   @MainActor
   func send() async {
     let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard canSubmitDraft else {
+      return
+    }
+    let pending = PendingChatMessage(clientMessageID: UUID().uuidString, text: text, state: .sending)
+    pendingMessages.append(pending)
+    draft = ""
+    await deliver(clientMessageID: pending.clientMessageID)
+  }
+
+  /// 실패한 메시지를 같은 전송 ID 로 다시 보낸다. 서버가 한 번만 저장하므로 중복되지 않는다.
+  @MainActor
+  func retry(clientMessageID: String) async {
+    guard !isSending,
+          let index = pendingMessages.firstIndex(where: { $0.clientMessageID == clientMessageID }),
+          pendingMessages[index].state == .failed
+    else {
+      return
+    }
+    pendingMessages[index].state = .sending
+    await deliver(clientMessageID: clientMessageID)
+  }
+
+  /// 실패한 메시지를 지운다 (서버에는 저장되지 않았다).
+  @MainActor
+  func deletePending(clientMessageID: String) {
+    pendingMessages.removeAll { $0.clientMessageID == clientMessageID && $0.state == .failed }
+  }
+
+  @MainActor
+  private func deliver(clientMessageID: String) async {
+    guard let pending = pendingMessages.first(where: { $0.clientMessageID == clientMessageID }) else {
       return
     }
     isSending = true
@@ -194,18 +350,58 @@ final class ChatRoomViewModel: LoadableViewModel {
     do {
       let message = try await sendChatMessageUseCase.execute(
         roomID: roomID,
-        // TODO: PR3 — 실패한 메시지를 재시도할 때 같은 ID 를 다시 쓴다 (서버 멱등)
-        clientMessageID: UUID().uuidString,
-        text: text
+        clientMessageID: clientMessageID,
+        text: pending.text
       )
-      messages.append(message)
-      draft = ""
+      pendingMessages.removeAll { $0.clientMessageID == clientMessageID }
+      merge([message])
+      // 서버는 전송한 채팅까지 읽음으로 본다 (CHAT-REQ-010)
+      lastReadRequestedSeq = max(lastReadRequestedSeq, message.seq)
+      isSending = false
+      await refreshNewMessages()
+      return
     } catch {
-      if !error.isCancellation {
-        errorMessage = error.userMessage(fallback: "메시지를 보내지 못했어요.")
+      let roomClosed = handleSendFailure(error, clientMessageID: clientMessageID)
+      isSending = false
+      if roomClosed {
+        await reloadRoom()
       }
     }
-    isSending = false
+  }
+
+  /// 전송 실패 처리. 보낼 수 없는 방이면 메시지를 지우고 대화방을 다시 불러오고(입력 닫힘),
+  /// 전송 ID 충돌이면 새 ID 로 바꿔 실패로 둔다. 그 외에는 같은 ID 로 재시도할 수 있게 실패로 둔다.
+  /// 대화방을 다시 불러와야 하면(보낼 수 없는 방) true.
+  @MainActor
+  private func handleSendFailure(_ error: Error, clientMessageID: String) -> Bool {
+    guard let index = pendingMessages.firstIndex(where: { $0.clientMessageID == clientMessageID }) else {
+      return false
+    }
+    if error.isServerError(.chatRoomNotSendable) {
+      pendingMessages.remove(at: index)
+      errorMessage = error.userMessage(fallback: "채팅을 보낼 수 없는 대화방이에요.")
+      return true
+    }
+    if error.isServerError(.chatMessageIDConflict) {
+      pendingMessages[index].clientMessageID = UUID().uuidString
+    }
+    pendingMessages[index].state = .failed
+    if !error.isCancellation {
+      errorMessage = error.userMessage(fallback: "메시지를 보내지 못했어요.")
+    }
+    return false
+  }
+
+  @MainActor
+  private func reloadRoom() async {
+    do {
+      room = try await fetchChatRoomDetailUseCase.execute(roomID: roomID)
+    } catch {
+      if !error.isCancellation {
+        let roomID = roomID
+        chatRoomLogger.warning("대화방 다시 불러오기 실패: room=\(roomID) \(error)")
+      }
+    }
   }
 
   // MARK: - Actions
@@ -249,6 +445,7 @@ final class ChatRoomViewModel: LoadableViewModel {
   }
 
   /// 상태를 바꾸는 행동 후, 서버가 남긴 안내 메시지와 새 상태를 다시 받아온다.
+  /// 메시지는 갈아 끼우지 않고 새 메시지만 붙인다 — 위로 올려 불러온 기록이 사라지지 않게.
   @MainActor
   private func performAction(fallback: String, operation: () async throws -> Void) async {
     guard !isPerformingAction else {
@@ -259,7 +456,8 @@ final class ChatRoomViewModel: LoadableViewModel {
     do {
       try await operation()
       NotificationCenter.default.post(name: .proposalListNeedsRefresh, object: nil)
-      await load()
+      await reloadRoom()
+      await refreshNewMessages()
     } catch {
       if !error.isCancellation {
         errorMessage = error.userMessage(fallback: fallback)
@@ -284,6 +482,7 @@ extension ChatRoomViewModel {
       fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase(repository: DIContainer.chatRepository),
       fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: DIContainer.chatRepository),
       sendChatMessageUseCase: SendChatMessageUseCase(repository: DIContainer.chatRepository),
+      markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: DIContainer.chatRepository),
       fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: DIContainer.proposalRepository),
       cancelOfferUseCase: CancelOfferUseCase(repository: DIContainer.offerRepository),
       acceptOfferUseCase: AcceptOfferUseCase(repository: DIContainer.offerRepository),
@@ -300,16 +499,17 @@ extension ChatRoomViewModel {
       partnerName: myRole == .runner ? "성수동 행님" : "카야잼",
       status: status,
       proposalStatus: proposalStatus,
-      offerStatus: offerStatus
+      offerStatus: offerStatus,
+      myLastReadSeq: 3
     )
     viewModel.summary = ProposalDetail(
       id: 1, title: "성수 베이커리 소금빵 웨이팅", content: "", deadline: now.addingTimeInterval(86400),
       errandFee: 10000, status: proposalStatus, ordererID: "", ordererName: "", ordererLevel: 0
     )
     viewModel.messages = [
-      ChatMessage(id: 1, sender: .system, text: "지원으로 채팅이 시작되었어요.", sentAt: now.addingTimeInterval(-600)),
-      ChatMessage(id: 2, sender: .counterpart, text: "안녕하세요! 요청하신 시간에 도착할 수 있어요. 만날 장소를 알려주세요.", sentAt: now.addingTimeInterval(-300)),
-      ChatMessage(id: 3, sender: .me, text: "안녕하세요! 오후 3시에 도착할 수 있어요.", sentAt: now.addingTimeInterval(-120))
+      ChatMessage(id: 1, seq: 1, sender: .system, text: "지원으로 채팅이 시작되었어요.", sentAt: now.addingTimeInterval(-600)),
+      ChatMessage(id: 2, seq: 2, sender: .counterpart, text: "안녕하세요! 요청하신 시간에 도착할 수 있어요. 만날 장소를 알려주세요.", sentAt: now.addingTimeInterval(-300)),
+      ChatMessage(id: 3, seq: 3, sender: .me, text: "안녕하세요! 오후 3시에 도착할 수 있어요.", sentAt: now.addingTimeInterval(-120))
     ]
     return viewModel
   }
