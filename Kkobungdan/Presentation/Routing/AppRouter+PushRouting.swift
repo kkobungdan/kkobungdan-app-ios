@@ -23,6 +23,12 @@ extension AppRouter {
     case .offerSubmitted, .offerAccepted:
       // 수신: 지원자 본인 — 내 지원 상세로
       showMyOffer(proposalID: payload.proposalID, offerID: payload.offerID)
+    case .paymentCompleted, .proposalCancelledByUser, .proposalCancelledByAdmin, .refundCompleted:
+      // 수신: 요청자 (지원 전) — 내 요청 상세로
+      showMyProposal(proposalID: payload.proposalID)
+    case .paymentReminder, .proposalCancelled:
+      // 수신: 요청자 (입금 독촉 · 24시간 미입금 자동 취소) — 홈으로
+      showHome()
     case .offerRejected:
       // 수신: 탈락 지원자 — payload 의 offer_id 가 "선택된 지원자"의 것이라
       // 내 지원 상세를 특정할 수 없다. 수행 기록의 '취소' 카테고리(REJECTED 포함)로 이동.
@@ -57,12 +63,24 @@ extension AppRouter {
     activityPath = [.myProposalDetail(proposalID: proposalID)]
   }
 
+  /// `offerID` 가 없으면(과거 이력 호환 필드라 빠질 수 있다) 지원 상세를 특정할 수 없어 수행 기록으로 보낸다.
   @MainActor
-  private func showMyOffer(proposalID: Int64, offerID: Int64) {
+  private func showMyOffer(proposalID: Int64, offerID: Int64?) {
+    guard let offerID else {
+      pushRoutingLogger.warning("지원 푸시에 offer_id 없음, 수행 기록으로 대체: proposal=\(proposalID)")
+      showActivityRoot(segment: .runner, filter: .all)
+      return
+    }
     selectedTab = .activity
     activitySegment = .runner
     activityFilter = .all
     activityPath = [.offerDetail(proposalID: proposalID, offerID: offerID)]
+  }
+
+  @MainActor
+  private func showHome() {
+    selectedTab = .home
+    homePath = []
   }
 
   @MainActor

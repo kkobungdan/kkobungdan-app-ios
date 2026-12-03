@@ -10,6 +10,8 @@ import Foundation
 /// 예: `"notification_type": "offer_accepted", "data": "{\"offer_id\": \"45\", \"proposal_id\": \"10\"}"`
 /// 푸시(APNs userInfo)는 최상위에 병합돼 온다: `{"notification_type": "offer_accepted", "offer_id": "45", "proposal_id": "10"}`
 /// `offer_id`·`proposal_id` 는 문자열로 오며, `int64(_:)` 가 String/NSNumber 를 모두 파싱한다.
+/// 서버 FCM 계약(kkobungdan-be `docs/api-spec/notification-fcm-payload.md`): 지원 전 자동 알림은
+/// `notification_type` + `proposal_id` 만 보낸다. `offer_id` 는 과거 이력 호환용이라 없을 수 있다.
 struct PushPayload: Equatable {
   /// 정책 문서 "이벤트별 data payload" 의 `notification_type` 과 1:1.
   /// 알림 목록 API 의 `NotificationType`(서버 enum 15종) 과 달리, 푸시로 발송되는 이벤트만 담는다.
@@ -28,10 +30,23 @@ struct PushPayload: Equatable {
     case executionCompleted = "execution_completed"
     /// 분쟁 접수 (수신: 상대방 — 요청자/지원자 양방향 동일 타입)
     case disputeRaised = "dispute_raised"
+    /// 입금 확인 · 게시물 등록 완료 (수신: 요청자) → 요청 상세
+    case paymentCompleted = "payment_completed"
+    /// 입금 독촉 (수신: 요청자) → 홈
+    case paymentReminder = "payment_reminder"
+    /// 24시간 미입금 자동 취소 (수신: 요청자) → 홈
+    case proposalCancelled = "proposal_cancelled"
+    /// 지원 전 행님 취소 (수신: 요청자) → 요청 상세
+    case proposalCancelledByUser = "proposal_cancelled_by_user"
+    /// 지원 전 관리자 취소 (수신: 요청자) → 요청 상세
+    case proposalCancelledByAdmin = "proposal_cancelled_by_admin"
+    /// 지원 전 환불 완료 (수신: 요청자) → 요청 상세
+    case refundCompleted = "refund_completed"
   }
 
   let type: EventType
-  let offerID: Int64
+  /// 지원 전 알림에는 없다.
+  let offerID: Int64?
   let proposalID: Int64
 }
 
@@ -41,12 +56,11 @@ extension PushPayload {
     guard
       let type = EventType(rawValue: notificationType),
       let object = Self.dataObject(from: data),
-      let offerID = Self.int64(object["offer_id"]),
       let proposalID = Self.int64(object["proposal_id"])
     else {
       return nil
     }
-    self.init(type: type, offerID: offerID, proposalID: proposalID)
+    self.init(type: type, offerID: Self.int64(object["offer_id"]), proposalID: proposalID)
   }
 
   /// APNs `userInfo`(FCM data 필드가 최상위에 병합돼 들어온다)에서 파싱한다. 계약과 어긋나면 nil.
@@ -60,19 +74,15 @@ extension PushPayload {
 
     if
       let object = Self.dataObject(from: userInfo["data"] as? String),
-      let offerID = Self.int64(object["offer_id"]),
       let proposalID = Self.int64(object["proposal_id"]) {
-      self.init(type: type, offerID: offerID, proposalID: proposalID)
+      self.init(type: type, offerID: Self.int64(object["offer_id"]), proposalID: proposalID)
       return
     }
 
-    guard
-      let offerID = Self.int64(userInfo["offer_id"]),
-      let proposalID = Self.int64(userInfo["proposal_id"])
-    else {
+    guard let proposalID = Self.int64(userInfo["proposal_id"]) else {
       return nil
     }
-    self.init(type: type, offerID: offerID, proposalID: proposalID)
+    self.init(type: type, offerID: Self.int64(userInfo["offer_id"]), proposalID: proposalID)
   }
 
   private static func dataObject(from data: String?) -> [String: Any]? {

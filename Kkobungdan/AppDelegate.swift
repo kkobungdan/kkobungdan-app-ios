@@ -113,7 +113,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
       }
     } else if let payload = PushPayload(userInfo: userInfo) {
       pushLogger.info(
-        "푸시 탭: \(payload.type.rawValue) proposal=\(payload.proposalID) offer=\(payload.offerID)"
+        "푸시 탭: \(payload.type.rawValue) proposal=\(payload.proposalID) offer=\(payload.offerID.map(String.init) ?? "nil")"
       )
       Task { @MainActor in
         PushRouteStore.shared.pending = payload
