@@ -12,7 +12,7 @@ struct FetchChatMessagesUseCase {
     self.repository = repository
   }
 
-  func execute(roomID: Int64) async throws -> [ChatMessage] {
-    try await repository.fetchMessages(roomID: roomID)
+  func execute(roomID: Int64, query: ChatMessageQuery) async throws -> ChatMessagePage {
+    try await repository.fetchMessages(roomID: roomID, query: query)
   }
 }

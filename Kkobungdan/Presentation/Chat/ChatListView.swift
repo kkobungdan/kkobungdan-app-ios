@@ -55,6 +55,10 @@ struct ChatListView: View {
                 ChatRoomRow(room: room)
               }
               .buttonStyle(.plain)
+              // 마지막 방이 보이면 다음 페이지를 붙인다 (VM 이 마지막 방 · 다음 커서 · 로드 중 여부를 본다)
+              .task {
+                await viewModel.loadMoreIfNeeded(currentRoomID: room.id)
+              }
             }
           }
         }

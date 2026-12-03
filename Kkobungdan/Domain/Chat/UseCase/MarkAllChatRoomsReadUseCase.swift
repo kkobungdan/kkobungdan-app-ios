@@ -12,7 +12,8 @@ struct MarkAllChatRoomsReadUseCase {
     self.repository = repository
   }
 
-  func execute() async throws {
+  /// 남은 안읽음 합계를 돌려준다.
+  func execute() async throws -> Int {
     try await repository.markAllAsRead()
   }
 }

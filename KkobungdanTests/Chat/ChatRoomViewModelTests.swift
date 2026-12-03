@@ -4,6 +4,8 @@
 //
 //  채팅방 하단 안내 · 버튼 · 입력창 규칙(decisions/0001-chat-display-state.md)과
 //  대화방 ID ≠ 지원 ID (액션은 offerID 로 호출) · 요약(수행비 · 마감) 추가 조회를 고정한다.
+//  메시지: 이전 페이지(beforeSeq) · 새 메시지(afterSeq) 병합, 읽음(뒤로만 · 중복 없음),
+//  전송 멱등(실패 메시지는 같은 전송 ID 로 재시도) · 500자 제한.
 //
 
 @testable import Kkobungdan
@@ -33,12 +35,26 @@ final class ChatRoomViewModelTests: XCTestCase {
         myRole: ChatRole,
         status: ChatRoomStatus = .active,
         proposalStatus: ProposalStatus = .matched,
-        offerStatus: OfferStatus
+        offerStatus: OfferStatus,
+        myLastReadSeq: Int64 = 0
     ) -> ChatRoomDetail {
         ChatRoomDetail(
             id: 25, proposalID: 10, offerID: 45, proposalTitle: "약 수령", myRole: myRole,
-            partnerName: "카야잼", status: status, proposalStatus: proposalStatus, offerStatus: offerStatus
+            partnerName: "카야잼", status: status, proposalStatus: proposalStatus, offerStatus: offerStatus,
+            myLastReadSeq: myLastReadSeq
         )
+    }
+
+    private func message(_ seq: Int64, _ sender: ChatMessageSender = .counterpart) -> ChatMessage {
+        ChatMessage(id: seq, seq: seq, sender: sender, text: "메시지 \(seq)", sentAt: Date(timeIntervalSince1970: Double(seq)))
+    }
+
+    private func messages(_ seqs: ClosedRange<Int64>) -> [ChatMessage] {
+        seqs.map { message($0) }
+    }
+
+    private var active: ChatRoomDetail {
+        detail(myRole: .runner, offerStatus: .accepted)
     }
 
     private func loadedViewModel(_ detail: ChatRoomDetail) async -> ChatRoomViewModel {
@@ -48,6 +64,7 @@ final class ChatRoomViewModelTests: XCTestCase {
             fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase(repository: chat),
             fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: chat),
             sendChatMessageUseCase: SendChatMessageUseCase(repository: chat),
+            markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: chat),
             fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: proposal),
             cancelOfferUseCase: CancelOfferUseCase(repository: offer),
             acceptOfferUseCase: AcceptOfferUseCase(repository: offer),
@@ -185,5 +202,191 @@ final class ChatRoomViewModelTests: XCTestCase {
         XCTAssertEqual(chat.sentClientMessageIDs.count, 2)
         XCTAssertFalse(chat.sentClientMessageIDs.contains(""))
         XCTAssertNotEqual(chat.sentClientMessageIDs[0], chat.sentClientMessageIDs[1])
+    }
+
+    // MARK: - 읽음
+
+    func test_진입하면_마지막_seq_로_읽음_처리한다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+
+        _ = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, myLastReadSeq: 1))
+
+        XCTAssertEqual(chat.readSeqs, [3])
+    }
+
+    func test_이미_읽은_seq_이하면_읽음_요청을_보내지_않는다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+
+        _ = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, myLastReadSeq: 3))
+
+        XCTAssertEqual(chat.readSeqs, [])
+    }
+
+    func test_새_메시지_재조회가_겹쳐도_한_번만_부르고_더_큰_seq_만_읽는다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, myLastReadSeq: 3))
+        chat.afterMessages = messages(4 ... 5)
+
+        async let first: Void = viewModel.refreshNewMessages()
+        async let second: Void = viewModel.refreshNewMessages()
+        _ = await (first, second)
+
+        XCTAssertEqual(chat.queries.filter { $0 == .after(seq: 3) }.count, 1)
+        XCTAssertEqual(chat.readSeqs, [5])
+    }
+
+    func test_읽음_요청이_실패하면_다음_기회에_같은_seq_로_다시_보낸다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+        chat.readErrors = [RepositoryError.network]
+        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, myLastReadSeq: 1))
+
+        await viewModel.refreshNewMessages()
+
+        XCTAssertEqual(chat.readSeqs, [3, 3])
+    }
+
+    // MARK: - 페이지
+
+    func test_위로_스크롤하면_가장_앞_seq_로_이전_메시지를_앞에_붙인다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(31 ... 60), hasPrevious: true)
+        chat.beforePages[31] = ChatMessagePage(messages: messages(1 ... 30), hasPrevious: false)
+        let viewModel = await loadedViewModel(active)
+
+        await viewModel.loadPreviousIfNeeded()
+
+        XCTAssertEqual(viewModel.messages.map(\.seq), Array(1 ... 60))
+        XCTAssertFalse(viewModel.hasPrevious)
+    }
+
+    func test_액션_뒤에는_불러온_기록을_유지하고_새_메시지만_붙인다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(31 ... 60), hasPrevious: true)
+        chat.beforePages[31] = ChatMessagePage(messages: messages(1 ... 30), hasPrevious: false)
+        let viewModel = await loadedViewModel(detail(myRole: .runner, proposalStatus: .offered, offerStatus: .waiting))
+        await viewModel.loadPreviousIfNeeded()
+        chat.afterMessages = [message(61, .system)]
+
+        await viewModel.cancelOffer()
+
+        XCTAssertEqual(viewModel.messages.map(\.seq), Array(1 ... 61))
+        XCTAssertFalse(viewModel.hasPrevious)
+        XCTAssertEqual(chat.queries.filter { $0 == .latest }.count, 1, "액션 뒤에 최근 페이지로 갈아 끼우지 않는다")
+        XCTAssertEqual(chat.queries.last, .after(seq: 60))
+    }
+
+    func test_hasPrevious_가_false_면_이전_메시지를_부르지_않는다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+        let viewModel = await loadedViewModel(active)
+
+        await viewModel.loadPreviousIfNeeded()
+
+        XCTAssertEqual(chat.queries, [.latest])
+    }
+
+    func test_포그라운드로_오면_마지막_seq_뒤를_불러_중복없이_붙인다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+        let viewModel = await loadedViewModel(active)
+        chat.afterMessages = messages(3 ... 4)
+
+        await viewModel.refreshNewMessages()
+
+        XCTAssertEqual(chat.queries.last, .after(seq: 3))
+        XCTAssertEqual(viewModel.messages.map(\.seq), [1, 2, 3, 4])
+    }
+
+    // MARK: - 전송 멱등
+
+    func test_전송이_실패하면_failed_로_남고_재시도는_같은_ID_로_보낸다() async throws {
+        let viewModel = await loadedViewModel(active)
+        chat.sendErrors = [RepositoryError.network]
+
+        viewModel.draft = "안녕"
+        await viewModel.send()
+        let failed = try XCTUnwrap(viewModel.pendingMessages.first)
+        XCTAssertEqual(failed.state, .failed)
+        XCTAssertEqual(viewModel.draft, "")
+
+        await viewModel.retry(clientMessageID: failed.clientMessageID)
+
+        XCTAssertEqual(chat.sentClientMessageIDs, [failed.clientMessageID, failed.clientMessageID])
+        XCTAssertTrue(viewModel.pendingMessages.isEmpty)
+        XCTAssertEqual(viewModel.messages.last?.text, "안녕")
+    }
+
+    func test_재시도를_연타해도_한_번만_보낸다() async throws {
+        let viewModel = await loadedViewModel(active)
+        chat.sendErrors = [RepositoryError.network]
+        viewModel.draft = "안녕"
+        await viewModel.send()
+        let id = try XCTUnwrap(viewModel.pendingMessages.first?.clientMessageID)
+
+        async let first: Void = viewModel.retry(clientMessageID: id)
+        async let second: Void = viewModel.retry(clientMessageID: id)
+        _ = await (first, second)
+
+        XCTAssertEqual(chat.sentClientMessageIDs.count, 2, "실패 1번 + 재시도 1번")
+    }
+
+    func test_실패한_메시지는_지울_수_있다() async throws {
+        let viewModel = await loadedViewModel(active)
+        chat.sendErrors = [RepositoryError.network]
+        viewModel.draft = "안녕"
+        await viewModel.send()
+        let id = try XCTUnwrap(viewModel.pendingMessages.first?.clientMessageID)
+
+        viewModel.deletePending(clientMessageID: id)
+
+        XCTAssertTrue(viewModel.pendingMessages.isEmpty)
+    }
+
+    func test_전송_응답과_재조회가_겹쳐도_메시지는_한_번만_보인다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+        let viewModel = await loadedViewModel(active)
+        let sent = ChatMessage(id: 4, seq: 4, sender: .me, text: "안녕", sentAt: Date())
+        chat.sendResponse = sent
+        chat.afterMessages = [sent]
+
+        viewModel.draft = "안녕"
+        await viewModel.send()
+
+        XCTAssertEqual(viewModel.messages.filter { $0.id == 4 }.count, 1)
+        XCTAssertTrue(viewModel.pendingMessages.isEmpty)
+    }
+
+    func test_보낼_수_없는_대화방이면_대화방을_다시_불러와_입력을_막는다() async {
+        let viewModel = await loadedViewModel(active)
+        chat.sendErrors = [RepositoryError.server(code: .chatRoomNotSendable, message: "채팅을 보낼 수 없는 채팅방입니다.")]
+        chat.detail = detail(myRole: .runner, status: .inactive, offerStatus: .disputed)
+
+        viewModel.draft = "안녕"
+        await viewModel.send()
+
+        XCTAssertTrue(viewModel.pendingMessages.isEmpty)
+        XCTAssertFalse(viewModel.canSendMessage)
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func test_ID_충돌이면_새_ID_로_바꿔_failed_로_둔다() async throws {
+        let viewModel = await loadedViewModel(active)
+        chat.sendErrors = [RepositoryError.server(code: .chatMessageIDConflict, message: "이미 다른 내용으로 보낸 채팅입니다.")]
+
+        viewModel.draft = "안녕"
+        await viewModel.send()
+
+        let pending = try XCTUnwrap(viewModel.pendingMessages.first)
+        XCTAssertEqual(pending.state, .failed)
+        XCTAssertNotEqual(pending.clientMessageID, chat.sentClientMessageIDs.first)
+    }
+
+    // MARK: - 입력 제한
+
+    func test_500자를_넘거나_공백뿐이면_보낼_수_없다() async {
+        let viewModel = await loadedViewModel(active)
+
+        viewModel.draft = String(repeating: "가", count: ChatRoomViewModel.maxMessageLength)
+        XCTAssertTrue(viewModel.canSubmitDraft)
+        viewModel.draft = String(repeating: "가", count: ChatRoomViewModel.maxMessageLength + 1)
+        XCTAssertFalse(viewModel.canSubmitDraft)
+        viewModel.draft = "  \n "
+        XCTAssertFalse(viewModel.canSubmitDraft)
     }
 }

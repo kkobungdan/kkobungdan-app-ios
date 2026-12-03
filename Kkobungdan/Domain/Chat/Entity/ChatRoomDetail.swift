@@ -21,6 +21,8 @@ struct ChatRoomDetail: Equatable {
   let status: ChatRoomStatus
   let proposalStatus: ProposalStatus
   let offerStatus: OfferStatus
+  /// 서버에 기록된 내 읽음 위치. 이 seq 이하로는 읽음 요청을 보내지 않는다.
+  let myLastReadSeq: Int64
 }
 
 /// 대화방에서 나의 입장.

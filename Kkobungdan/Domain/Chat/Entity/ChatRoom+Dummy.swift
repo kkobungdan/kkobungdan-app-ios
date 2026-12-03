@@ -7,7 +7,7 @@ import Foundation
 
 /// 더미 서버가 저장하는 대화방. 대화방 상태(전송 가능 여부 + 이유)는 요청 · 지원 상태와 별개로 저장하고,
 /// 상태가 바뀌는 행동(지원 · 선택 · 완료 · 분쟁 · 취소)마다 `DummyBackendStore` 가 서버 규칙(CHAT-REQ-007)대로 함께 갱신한다.
-/// 목록의 마지막 메시지는 메시지 기록의 마지막 항목이다.
+/// 목록의 마지막 메시지는 메시지 기록의 마지막 항목이다. 읽음 위치는 참여자별로 따로 둔다 (CHAT-REQ-010).
 struct DummyChatRoom {
   /// 대화방 ID. 지원 ID 와 따로 발급한다.
   let id: Int64
@@ -15,7 +15,8 @@ struct DummyChatRoom {
   var status: ChatRoomStatus
   var statusReason: ChatRoomStatusReason?
   var messages: [DummyChatMessage]
-  var unreadCount: Int
+  /// 참여자 userID → 마지막으로 읽은 seq. 없으면 0.
+  var lastReadSeqByUserID: [String: Int64]
 
   var lastMessage: String? {
     messages.last?.text
@@ -24,11 +25,25 @@ struct DummyChatRoom {
   var lastMessageAt: Date? {
     messages.last?.sentAt
   }
+
+  var lastSeq: Int64 {
+    messages.last?.seq ?? 0
+  }
+
+  /// 이 참여자의 안읽음 수 — 읽음 위치 뒤의 상대 일반 메시지 · 시스템 메시지 (내가 보낸 건 빼고, CHAT-REQ-011)
+  func unreadCount(for userID: String) -> Int {
+    let lastRead = lastReadSeqByUserID[userID] ?? 0
+    return messages.filter { $0.seq > lastRead && $0.senderID != userID }.count
+  }
 }
 
 /// 더미 서버가 저장하는 메시지. `senderID` 가 nil 이면 시스템 메시지.
 struct DummyChatMessage {
   let id: Int64
+  /// 대화방 안 순번 (1부터)
+  let seq: Int64
+  /// 앱이 보낸 전송 ID. 같은 ID 로 다시 오면 한 번만 저장한다 (시드 · 시스템 메시지는 nil).
+  var clientMessageID: String?
   let senderID: String?
   let text: String
   let sentAt: Date
@@ -77,9 +92,11 @@ extension ChatRoom {
       }
       let ordererID = Proposal.dummyOrdererIDByProposalID[offer.proposalID] ?? ""
       var nextID = offerID * 100
+      var nextSeq: Int64 = 0
       func message(_ senderID: String?, _ text: String, _ sentAt: Date) -> DummyChatMessage {
         nextID += 1
-        return DummyChatMessage(id: nextID, senderID: senderID, text: text, sentAt: sentAt)
+        nextSeq += 1
+        return DummyChatMessage(id: nextID, seq: nextSeq, senderID: senderID, text: text, sentAt: sentAt)
       }
       var messages = [message(nil, DummyChatSystemText.started, offer.createdAt)]
       for line in lines {
@@ -93,8 +110,13 @@ extension ChatRoom {
         }
       }
       let roomID = offerID + dummyRoomIDOffset
+      // 상대는 모두 읽었고, 나는 마지막 `unread` 개를 아직 안 읽었다.
+      let lastSeq = messages.last?.seq ?? 0
+      var lastRead: [String: Int64] = [offer.runnerID: lastSeq, ordererID: lastSeq]
+      lastRead[DummySession.currentUserID] = lastSeq - Int64(unread)
       return (roomID, DummyChatRoom(
-        id: roomID, offerID: offerID, status: status, statusReason: reason, messages: messages, unreadCount: unread
+        id: roomID, offerID: offerID, status: status, statusReason: reason,
+        messages: messages, lastReadSeqByUserID: lastRead
       ))
     }
 

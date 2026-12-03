@@ -63,7 +63,7 @@ final class ChatRepositoryTests: XCTestCase {
     func test_채팅_목록은_GET_chat_room_을_정한_페이지_크기로_부른다() async throws {
         StubURLProtocol.enqueueSuccess(data: #"{"content": [], "nextCursor": null}"#)
 
-        _ = try await makeRepository().fetchChatRooms()
+        _ = try await makeRepository().fetchChatRooms(cursor: nil)
 
         let request = try XCTUnwrap(StubURLProtocol.requests.first)
         XCTAssertEqual(request.httpMethod, "GET")
@@ -71,12 +71,23 @@ final class ChatRepositoryTests: XCTestCase {
         let size = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?
             .queryItems?.first { $0.name == "size" }?.value
         XCTAssertEqual(size, "\(ChatAPIConstants.roomPageSize)")
+        XCTAssertNil(query(request, "cursor"), "첫 페이지는 cursor 를 보내지 않는다")
+    }
+
+    func test_채팅_목록은_cursor_를_넘기고_nextCursor_를_돌려준다() async throws {
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON())], "nextCursor": "c-2"}"#)
+
+        let page = try await makeRepository().fetchChatRooms(cursor: "c-1")
+
+        XCTAssertEqual(query(try XCTUnwrap(StubURLProtocol.requests.first), "cursor"), "c-1")
+        XCTAssertEqual(page.rooms.map(\.id), [25])
+        XCTAssertEqual(page.nextCursor, "c-2")
     }
 
     func test_채팅_목록_항목을_대화방_ID와_지원_ID를_나눠_엔티티로_바꾼다() async throws {
         StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON())], "nextCursor": null}"#)
 
-        let rooms = try await makeRepository().fetchChatRooms()
+        let rooms = try await makeRepository().fetchChatRooms(cursor: nil).rooms
 
         let room = try XCTUnwrap(rooms.first)
         XCTAssertEqual(room.id, 25)
@@ -98,7 +109,7 @@ final class ChatRepositoryTests: XCTestCase {
             data: #"{"content": [\#(roomJSON(lastMessage: nil, lastMessageAt: nil))], "nextCursor": null}"#
         )
 
-        let room = try await XCTUnwrapAsync(await makeRepository().fetchChatRooms().first)
+        let room = try await XCTUnwrapAsync(await makeRepository().fetchChatRooms(cursor: nil).rooms.first)
 
         XCTAssertNil(room.lastMessage)
         XCTAssertNil(room.lastMessageAt)
@@ -109,7 +120,7 @@ final class ChatRepositoryTests: XCTestCase {
             data: #"{"content": [\#(roomJSON(status: "ARCHIVED"))], "nextCursor": null}"#
         )
 
-        let rooms = try await makeRepository().fetchChatRooms()
+        let rooms = try await makeRepository().fetchChatRooms(cursor: nil).rooms
 
         XCTAssertEqual(rooms.count, 1)
         XCTAssertEqual(rooms.first?.status, .closed)
@@ -128,6 +139,13 @@ final class ChatRepositoryTests: XCTestCase {
         XCTAssertEqual(rooms.map(\.id), [3, 1])
     }
 
+    func test_페이지_크기는_서버_값과_같다() {
+        // 서버 고정값 (openapi: 목록 size 최대 50 · 최근/이전 30 · afterSeq 100)
+        XCTAssertEqual(ChatAPIConstants.roomPageSize, 50)
+        XCTAssertEqual(ChatAPIConstants.messagePageSize, 30)
+        XCTAssertEqual(ChatAPIConstants.afterPageSize, 100)
+    }
+
     // MARK: - 상세
 
     func test_대화방_상세는_GET_chat_room_id_로_부른다() async throws {
@@ -140,6 +158,8 @@ final class ChatRepositoryTests: XCTestCase {
         """)
 
         let detail = try await makeRepository().fetchChatRoom(roomID: 25)
+
+        XCTAssertEqual(detail.myLastReadSeq, 7)
 
         XCTAssertEqual(StubURLProtocol.requests.first?.url?.path, "/v1/chat-room/25")
         XCTAssertEqual(detail.id, 25)
@@ -161,11 +181,46 @@ final class ChatRepositoryTests: XCTestCase {
         ].joined(separator: ",")
         StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(content)], "hasPrevious": false}"#)
 
-        let messages = try await makeRepository().fetchMessages(roomID: 25)
+        let page = try await makeRepository().fetchMessages(roomID: 25, query: .latest)
+        let messages = page.messages
 
-        XCTAssertEqual(StubURLProtocol.requests.first?.url?.path, "/v1/chat-room/25/messages")
+        let request = try XCTUnwrap(StubURLProtocol.requests.first)
+        XCTAssertEqual(request.url?.path, "/v1/chat-room/25/messages")
+        XCTAssertNil(request.url?.query, "최근 메시지는 쿼리 없이 부른다")
+        XCTAssertEqual(messages.map(\.seq), [1, 2, 3])
+        XCTAssertFalse(page.hasPrevious)
         XCTAssertEqual(messages.map(\.sender), [.system, .counterpart, .me])
         XCTAssertEqual(messages.map(\.text), ["지원으로 채팅이 시작되었어요.", "안녕하세요", "네 반가워요"])
+    }
+
+    func test_이전_메시지는_beforeSeq_로_부르고_hasPrevious_를_돌려준다() async throws {
+        StubURLProtocol.enqueueSuccess(
+            data: #"{"content": [\#(messageJSON(id: 4, senderID: "u-2", content: "이전"))], "hasPrevious": true}"#
+        )
+
+        let page = try await makeRepository().fetchMessages(roomID: 25, query: .before(seq: 5))
+
+        XCTAssertEqual(query(try XCTUnwrap(StubURLProtocol.requests.first), "beforeSeq"), "5")
+        XCTAssertEqual(page.messages.map(\.seq), [4])
+        XCTAssertTrue(page.hasPrevious)
+    }
+
+    func test_afterSeq_결과가_한_번에_받는_최대_개수면_이어서_부른다() async throws {
+        let full = (1 ... Int64(ChatAPIConstants.afterPageSize))
+            .map { messageJSON(id: 10 + $0, senderID: "u-2", content: "m\($0)") }
+            .joined(separator: ",")
+        let lastSeq = 10 + Int64(ChatAPIConstants.afterPageSize)
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(full)], "hasPrevious": true}"#)
+        StubURLProtocol.enqueueSuccess(
+            data: #"{"content": [\#(messageJSON(id: lastSeq + 1, senderID: "u-2", content: "끝"))], "hasPrevious": true}"#
+        )
+
+        let page = try await makeRepository().fetchMessages(roomID: 25, query: .after(seq: 10))
+
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+        XCTAssertEqual(query(StubURLProtocol.requests[0], "afterSeq"), "10")
+        XCTAssertEqual(query(StubURLProtocol.requests[1], "afterSeq"), "\(lastSeq)")
+        XCTAssertEqual(page.messages.count, ChatAPIConstants.afterPageSize + 1)
     }
 
     func test_메시지_전송은_전송_ID와_내용을_POST_하고_보낸_메시지를_돌려준다() async throws {
@@ -186,14 +241,42 @@ final class ChatRepositoryTests: XCTestCase {
 
     // MARK: - 읽음
 
-    func test_전체_읽음은_POST_read_all_로_부른다() async throws {
-        StubURLProtocol.enqueueSuccess(data: #"{"totalUnreadCount": 0}"#)
+    func test_전체_읽음은_POST_read_all_로_부르고_응답의_합계를_돌려준다() async throws {
+        StubURLProtocol.enqueueSuccess(data: #"{"totalUnreadCount": 4}"#)
 
-        try await makeRepository().markAllAsRead()
+        let total = try await makeRepository().markAllAsRead()
 
         let request = try XCTUnwrap(StubURLProtocol.requests.first)
         XCTAssertEqual(request.httpMethod, "POST")
         XCTAssertEqual(request.url?.path, "/v1/chat-room/read-all")
+        XCTAssertEqual(total, 4)
+    }
+
+    func test_읽음은_POST_read_에_seq_를_보낸다() async throws {
+        StubURLProtocol.enqueueSuccess(data: #"{"roomId": 25, "lastReadSeq": 9, "unreadCount": 0}"#)
+
+        try await makeRepository().markRead(roomID: 25, seq: 9)
+
+        let request = try XCTUnwrap(StubURLProtocol.requests.first)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.path, "/v1/chat-room/25/read")
+        let body = try XCTUnwrap(StubURLProtocol.body(of: request))
+        XCTAssertEqual(try JSONSerialization.jsonObject(with: body) as? [String: Int], ["seq": 9])
+    }
+
+    func test_안읽음_수는_GET_unread_count_의_합계다() async throws {
+        StubURLProtocol.enqueueSuccess(
+            data: #"{"totalUnreadCount": 5, "rooms": [{"roomId": 25, "unreadCount": 5}]}"#
+        )
+
+        let total = try await makeRepository().fetchUnreadCount()
+
+        XCTAssertEqual(StubURLProtocol.requests.first?.url?.path, "/v1/chat-room/unread-count")
+        XCTAssertEqual(total, 5)
+    }
+
+    private func query(_ request: URLRequest, _ name: String) -> String? {
+        URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == name }?.value
     }
 }
 

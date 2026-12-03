@@ -38,7 +38,7 @@ struct ChatMessageResponseDTO: Decodable {
 extension ChatMessageResponseDTO {
   /// 보낸 사람: 시스템이거나 senderID 가 없으면 system, 내 userID 와 같으면 me, 그 외 counterpart.
   func toDomain(myUserID: String?) -> ChatMessage {
-    // TODO: roomID, seq, systemTitle, systemEvent — 읽음 처리 · 이전 메시지 · 시스템 카드 반영 시 엔티티에 추가
+    // TODO: roomID, systemTitle, systemEvent — 시스템 카드 반영 시 엔티티에 추가
     let sender: ChatMessageSender
     if ChatMessageType(rawValue: type) == .system || senderID == nil {
       sender = .system
@@ -47,6 +47,6 @@ extension ChatMessageResponseDTO {
     } else {
       sender = .counterpart
     }
-    return ChatMessage(id: id, sender: sender, text: content, sentAt: DateFormatters.parse(createdAt))
+    return ChatMessage(id: id, seq: seq, sender: sender, text: content, sentAt: DateFormatters.parse(createdAt))
   }
 }

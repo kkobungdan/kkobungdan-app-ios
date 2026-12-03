@@ -3,9 +3,13 @@
 //  Kkobungdan
 //
 //  채팅 탭 루트 VM. 탭바 채팅 뱃지(안읽음 수)도 이 VM 이 제공한다.
+//  목록은 서버 순서 그대로 첫 페이지부터, 마지막 방이 보이면 nextCursor 로 다음 페이지를 붙인다.
 //
 
 import Foundation
+import OSLog
+
+private let chatListLogger = Logger(subsystem: "com.kkobungdan.Kkobungdan", category: "Chat")
 
 enum ChatListFilter: CaseIterable {
   case all
@@ -28,14 +32,27 @@ final class ChatListViewModel: LoadableViewModel {
   var isLoading: Bool = false
   var errorMessage: String?
 
+  /// 전체 안읽음 메시지 수 (서버 unread-count). 헤더 개수 · 탭바 뱃지에 쓴다. 목록 합산이 아니다
+  /// (불러오지 않은 페이지 · 종료된 방도 포함).
+  var unreadCount: Int = 0
+
+  /// 다음 페이지 커서. nil 이면 마지막 페이지까지 불러왔다.
+  private var nextCursor: String?
+  private var isLoadingMore = false
+  /// 새로고침마다 바뀐다. 새로고침 전에 나간 다음 페이지 응답을 버리는 데 쓴다.
+  private var loadGeneration = 0
+
   private let fetchChatRoomsUseCase: FetchChatRoomsUseCase
+  private let fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase
   private let markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase
 
   init(
     fetchChatRoomsUseCase: FetchChatRoomsUseCase,
+    fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase,
     markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase
   ) {
     self.fetchChatRoomsUseCase = fetchChatRoomsUseCase
+    self.fetchChatUnreadCountUseCase = fetchChatUnreadCountUseCase
     self.markAllChatRoomsReadUseCase = markAllChatRoomsReadUseCase
   }
 
@@ -48,29 +65,73 @@ final class ChatListViewModel: LoadableViewModel {
     }
   }
 
-  /// 전체 안읽음 메시지 수. 헤더 개수·탭바 뱃지에 쓴다.
-  var unreadCount: Int {
-    rooms.reduce(0) { $0 + $1.unreadCount }
-  }
-
   @MainActor
   func load() async {
     await withLoading(fallback: "채팅 목록을 불러오지 못했어요.") {
-      rooms = try await fetchChatRoomsUseCase.execute()
+      try await reloadFirstPage()
+    }
+    await refreshUnreadCount()
+  }
+
+  /// 목록의 방이 화면에 보일 때 부른다. 마지막 방이고 다음 페이지가 있으면 이어 붙인다 (이미 있는 방은 한 번만).
+  @MainActor
+  func loadMoreIfNeeded(currentRoomID: Int64) async {
+    guard currentRoomID == rooms.last?.id, let cursor = nextCursor, !isLoadingMore else {
+      return
+    }
+    isLoadingMore = true
+    let generation = loadGeneration
+    do {
+      let page = try await fetchChatRoomsUseCase.execute(cursor: cursor)
+      guard generation == loadGeneration else {
+        return
+      }
+      let known = Set(rooms.map(\.id))
+      rooms += page.rooms.filter { !known.contains($0.id) }
+      nextCursor = page.nextCursor
+    } catch {
+      if generation == loadGeneration, !error.isCancellation {
+        errorMessage = error.userMessage(fallback: "채팅 목록을 더 불러오지 못했어요.")
+      }
+    }
+    if generation == loadGeneration {
+      isLoadingMore = false
     }
   }
 
+  /// 탭 배지 · 헤더의 안읽음 합계. 실패해도 목록은 그대로 두고 이전 값을 유지한다.
+  @MainActor
+  func refreshUnreadCount() async {
+    do {
+      unreadCount = try await fetchChatUnreadCountUseCase.execute()
+    } catch {
+      if !error.isCancellation {
+        chatListLogger.warning("채팅 안읽음 수 조회 실패: \(error)")
+      }
+    }
+  }
+
+  /// 전체 읽음 — 응답의 남은 합계로 배지를 바꾸고 목록을 첫 페이지부터 다시 받는다.
   @MainActor
   func markAllAsRead() async {
     do {
-      try await markAllChatRoomsReadUseCase.execute()
-      rooms = try await fetchChatRoomsUseCase.execute()
+      unreadCount = try await markAllChatRoomsReadUseCase.execute()
+      try await reloadFirstPage()
     } catch {
       guard !error.isCancellation else {
         return
       }
       errorMessage = error.userMessage(fallback: "읽음 처리하지 못했어요.")
     }
+  }
+
+  @MainActor
+  private func reloadFirstPage() async throws {
+    loadGeneration += 1
+    isLoadingMore = false
+    let page = try await fetchChatRoomsUseCase.execute(cursor: nil)
+    rooms = page.rooms
+    nextCursor = page.nextCursor
   }
 }
 
@@ -81,6 +142,7 @@ extension ChatListViewModel {
   static func preview() -> ChatListViewModel {
     let viewModel = ChatListViewModel(
       fetchChatRoomsUseCase: FetchChatRoomsUseCase(repository: DIContainer.chatRepository),
+      fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase(repository: DIContainer.chatRepository),
       markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: DIContainer.chatRepository)
     )
     viewModel.rooms = [

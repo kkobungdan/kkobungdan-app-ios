@@ -36,6 +36,7 @@ struct MainTabView: View {
       ),
       chatListViewModel: ChatListViewModel(
         fetchChatRoomsUseCase: FetchChatRoomsUseCase(repository: DIContainer.chatRepository),
+        fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase(repository: DIContainer.chatRepository),
         markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: DIContainer.chatRepository)
       ),
       profileViewModel: ProfileViewModel(

@@ -15,9 +15,9 @@ final class TestChatRepositoryImpl: ChatRepositoryProtocol {
     self.store = store
   }
 
-  func fetchChatRooms() async throws -> [ChatRoom] {
+  func fetchChatRooms(cursor: String?) async throws -> ChatRoomPage {
     try await Task.sleep(nanoseconds: Self.simulatedLatency)
-    return await store.fetchChatRooms()
+    return await store.fetchChatRooms(cursor: cursor)
   }
 
   func fetchChatRooms(proposalID: Int64) async throws -> [ChatRoom] {
@@ -25,9 +25,14 @@ final class TestChatRepositoryImpl: ChatRepositoryProtocol {
     return await store.fetchChatRooms(proposalID: proposalID)
   }
 
-  func markAllAsRead() async throws {
+  func markAllAsRead() async throws -> Int {
     try await Task.sleep(nanoseconds: Self.simulatedLatency)
-    await store.markAllChatRoomsAsRead()
+    return await store.markAllChatRoomsAsRead()
+  }
+
+  func fetchUnreadCount() async throws -> Int {
+    try await Task.sleep(nanoseconds: Self.simulatedLatency)
+    return await store.fetchChatUnreadCount()
   }
 
   func fetchChatRoom(roomID: Int64) async throws -> ChatRoomDetail {
@@ -35,9 +40,14 @@ final class TestChatRepositoryImpl: ChatRepositoryProtocol {
     return try await store.fetchChatRoom(roomID: roomID)
   }
 
-  func fetchMessages(roomID: Int64) async throws -> [ChatMessage] {
+  func fetchMessages(roomID: Int64, query: ChatMessageQuery) async throws -> ChatMessagePage {
     try await Task.sleep(nanoseconds: Self.simulatedLatency)
-    return try await store.fetchChatMessages(roomID: roomID)
+    return try await store.fetchChatMessages(roomID: roomID, query: query)
+  }
+
+  func markRead(roomID: Int64, seq: Int64) async throws {
+    try await Task.sleep(nanoseconds: Self.simulatedLatency)
+    try await store.markChatRead(roomID: roomID, seq: seq)
   }
 
   func sendMessage(roomID: Int64, clientMessageID: String, text: String) async throws -> ChatMessage {
