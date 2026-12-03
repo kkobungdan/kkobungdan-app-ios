@@ -12,8 +12,8 @@ struct OfferListView: View {
   var onBack: () -> Void = {}
   var onAccepted: () -> Void = {}
   var onSelectRunner: (_ proposalID: Int64, _ offerID: Int64) -> Void = { _, _ in }
-  /// 지원자 카드의 '대화 보기' → 해당 지원자와의 채팅 상세.
-  var onOpenChat: (Offer) -> Void = { _ in }
+  /// 지원자 카드의 '대화 보기' → 해당 지원자와의 채팅 상세. nil 이면 버튼을 숨긴다.
+  var onOpenChat: ((Offer) -> Void)?
 
   @State private var isSelectModalPresented: Bool = false
   @State private var selectedRunner: Offer?
@@ -23,7 +23,7 @@ struct OfferListView: View {
     onBack: @escaping () -> Void = {},
     onAccepted: @escaping () -> Void = {},
     onSelectRunner: @escaping (_ proposalID: Int64, _ offerID: Int64) -> Void = { _, _ in },
-    onOpenChat: @escaping (Offer) -> Void = { _ in }
+    onOpenChat: ((Offer) -> Void)? = nil
   ) {
     _viewModel = State(initialValue: viewModel)
     self.onBack = onBack
@@ -91,9 +91,7 @@ struct OfferListView: View {
         nickname: runner.runnerName,
         level: runner.runnerLevel,
         appliedAt: DisplayFormatter.appliedAtString(runner.createdAt),
-        onOpenChat: {
-          onOpenChat(runner)
-        }
+        onOpenChat: onOpenChat.map { open in { open(runner) } }
       )
     }
   }

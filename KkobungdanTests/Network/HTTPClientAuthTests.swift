@@ -194,41 +194,6 @@ final class HTTPClientAuthTests: XCTestCase {
 
 // MARK: - Stubs
 
-/// 큐에 넣어둔 응답을 요청 순서대로 돌려주고, 나간 요청을 기록한다.
-private final class StubURLProtocol: URLProtocol {
-    private static var responses: [(status: Int, body: String)] = []
-    private(set) static var requests: [URLRequest] = []
-
-    static func enqueue(_ status: Int, _ body: String) {
-        responses.append((status, body))
-    }
-
-    static func reset() {
-        responses = []
-        requests = []
-    }
-
-    override class func canInit(with _: URLRequest) -> Bool { true }
-    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-
-    override func startLoading() {
-        Self.requests.append(request)
-        guard !Self.responses.isEmpty else {
-            client?.urlProtocol(self, didFailWithError: URLError(.badServerResponse))
-            return
-        }
-        let next = Self.responses.removeFirst()
-        let response = HTTPURLResponse(
-            url: request.url!, statusCode: next.status, httpVersion: nil, headerFields: nil
-        )!
-        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data(next.body.utf8))
-        client?.urlProtocolDidFinishLoading(self)
-    }
-
-    override func stopLoading() {}
-}
-
 /// 갱신 호출 횟수와 결과만 통제한다. 나머지 메서드는 이 테스트에서 호출되지 않는다.
 private final class SpyAuthRepository: AuthRepositoryProtocol, @unchecked Sendable {
     private(set) var refreshCallCount = 0

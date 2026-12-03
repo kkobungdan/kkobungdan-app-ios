@@ -50,3 +50,24 @@ struct ChatRoomListItemResponseDTO: Decodable {
     case createdAt
   }
 }
+
+extension ChatRoomListItemResponseDTO {
+  /// 모르는 enum 값 하나로 목록 전체가 깨지지 않게 기본값으로 받는다 (대화방 상태는 전송 불가 쪽).
+  func toDomain() -> ChatRoom {
+    // TODO: partnerID, statusReason, blockStatus, createdAt, lastMessage.id · seq · type · senderID — UI 반영 시 엔티티에 추가
+    ChatRoom(
+      id: id,
+      proposalID: proposalID,
+      offerID: offerID,
+      proposalTitle: proposalTitle,
+      myRole: ChatRole(rawValue: myRole) ?? .runner,
+      partnerName: partnerName,
+      lastMessage: lastMessage?.content,
+      lastMessageAt: lastMessageAt.map(DateFormatters.parse),
+      unreadCount: unreadCount,
+      status: ChatRoomStatus(rawValue: status) ?? .closed,
+      proposalStatus: ProposalStatus(rawValue: proposalStatus) ?? .cancelled,
+      offerStatus: OfferStatus(rawValue: offerStatus) ?? .cancelled
+    )
+  }
+}

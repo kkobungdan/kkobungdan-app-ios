@@ -43,7 +43,8 @@ final class ChatListViewModel: LoadableViewModel {
     switch filter {
     case .all: return rooms
     case .unread: return rooms.filter { $0.unreadCount > 0 }
-    case .inProgress: return rooms.filter { $0.status == .inProgress }
+    // 진행중 = 채팅을 보낼 수 있는 대화방 (decisions/0001-chat-display-state.md)
+    case .inProgress: return rooms.filter { $0.status == .active }
     }
   }
 
@@ -84,19 +85,20 @@ extension ChatListViewModel {
     )
     viewModel.rooms = [
       ChatRoom(
-        id: 20, proposalID: 3, counterpartName: "성실한치타", proposalTitle: "약국에서 약 수령",
-        lastMessage: "안녕하세요! 요청하신 시간에 도착할 수 있어요.", lastMessageAt: Date(),
-        status: .waiting, unreadCount: 1
+        id: 520, proposalID: 3, offerID: 20, proposalTitle: "약국에서 약 수령", myRole: .orderer,
+        partnerName: "성실한치타", lastMessage: "안녕하세요! 요청하신 시간에 도착할 수 있어요.", lastMessageAt: Date(),
+        unreadCount: 1, status: .active, proposalStatus: .offered, offerStatus: .waiting
       ),
       ChatRoom(
-        id: 30, proposalID: 4, counterpartName: "이웃주민1", proposalTitle: "택배 맡기기",
-        lastMessage: "내일 오전 10시에 편의점 앞에서 만나요.", lastMessageAt: Date().addingTimeInterval(-3600),
-        status: .inProgress, unreadCount: 0
+        id: 530, proposalID: 4, offerID: 30, proposalTitle: "택배 맡기기", myRole: .runner,
+        partnerName: "이웃주민1", lastMessage: "내일 오전 10시에 편의점 앞에서 만나요.",
+        lastMessageAt: Date().addingTimeInterval(-3600),
+        unreadCount: 0, status: .active, proposalStatus: .matched, offerStatus: .accepted
       ),
       ChatRoom(
-        id: 82, proposalID: 12, counterpartName: "이웃주민4", proposalTitle: "세탁소 픽업",
-        lastMessage: "환불이 완료됐어요.", lastMessageAt: Date().addingTimeInterval(-86400),
-        status: .cancelled, unreadCount: 0
+        id: 582, proposalID: 12, offerID: 82, proposalTitle: "세탁소 픽업", myRole: .runner,
+        partnerName: "이웃주민4", lastMessage: "환불이 완료됐어요.", lastMessageAt: Date().addingTimeInterval(-86400),
+        unreadCount: 0, status: .closed, proposalStatus: .refunded, offerStatus: .cancelled
       )
     ]
     return viewModel

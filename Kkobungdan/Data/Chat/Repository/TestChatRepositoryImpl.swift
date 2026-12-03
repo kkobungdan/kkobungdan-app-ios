@@ -15,9 +15,9 @@ final class TestChatRepositoryImpl: ChatRepositoryProtocol {
     self.store = store
   }
 
-  func fetchAllChatRooms() async throws -> [ChatRoom] {
+  func fetchChatRooms() async throws -> [ChatRoom] {
     try await Task.sleep(nanoseconds: Self.simulatedLatency)
-    return await store.fetchAllChatRooms()
+    return await store.fetchChatRooms()
   }
 
   func fetchChatRooms(proposalID: Int64) async throws -> [ChatRoom] {
@@ -40,8 +40,8 @@ final class TestChatRepositoryImpl: ChatRepositoryProtocol {
     return try await store.fetchChatMessages(roomID: roomID)
   }
 
-  func sendMessage(roomID: Int64, text: String) async throws -> ChatMessage {
+  func sendMessage(roomID: Int64, clientMessageID: String, text: String) async throws -> ChatMessage {
     try await Task.sleep(nanoseconds: Self.simulatedLatency)
-    return try await store.sendChatMessage(roomID: roomID, text: text)
+    return try await store.sendChatMessage(roomID: roomID, clientMessageID: clientMessageID, text: text)
   }
 }

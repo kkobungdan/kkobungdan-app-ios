@@ -34,6 +34,12 @@ enum ActivityStatusBadge {
     badges(status: proposal.status, myOfferStatus: myOfferStatus)
   }
 
+  /// 채팅 목록 · 상세 · 관련 대화 배지. 서버가 준 요청 · 지원 상태로 수행 기록 카드와 같은 규칙을 쓴다
+  /// (decisions/0001-chat-display-state.md). 지원 상태가 있으므로 지원 상태 배지 하나다.
+  static func chatBadge(proposalStatus: ProposalStatus, offerStatus: OfferStatus) -> BadgeItem {
+    badges(status: proposalStatus, myOfferStatus: offerStatus).first ?? cancelledBadge
+  }
+
   private static func badges(
     status: ProposalStatus,
     myOfferStatus: OfferStatus? = nil

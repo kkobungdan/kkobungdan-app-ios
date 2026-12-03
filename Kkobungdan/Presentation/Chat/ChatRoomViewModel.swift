@@ -2,11 +2,16 @@
 //  ChatRoomViewModel.swift
 //  Kkobungdan
 //
-//  채팅 상세 VM. 대화방 상태·내 입장(행님/꼬붕)으로 하단 액션 바와 입력 가능 여부를 정한다.
-//  지원 취소·매칭·임무 수행 완료는 상세 화면과 같은 유스케이스를 쓰고, 안내 문구는 서버 시스템 메시지로 받는다.
+//  채팅 상세 VM. 하단 액션 바는 서버가 준 요청 · 지원 상태와 내 입장(행님/꼬붕)으로,
+//  입력 가능 여부는 대화방 상태(ACTIVE)로 정한다 (decisions/0001-chat-display-state.md).
+//  지원 취소 · 매칭 · 임무 수행 완료는 상세 화면과 같은 유스케이스를 쓰고(대화방의 지원 ID 로 호출),
+//  안내 문구는 서버 시스템 메시지로 받는다.
 //
 
 import Foundation
+import OSLog
+
+private let chatRoomLogger = Logger(subsystem: "com.kkobungdan.Kkobungdan", category: "Chat")
 
 /// 채팅 상세 하단 액션 바(입력창 위 보라색 바).
 enum ChatRoomBottomAction: Equatable {
@@ -56,6 +61,9 @@ final class ChatRoomViewModel: LoadableViewModel {
   let roomID: Int64
 
   var room: ChatRoomDetail?
+  /// 요약 줄의 수행비 · 마감. 서버 대화방 상세에 없어 요청 상세를 따로 불러온다. 못 불러오면 nil (요약 줄만 숨김).
+  // TODO: 서버 대화방 상세에 수행비 · 마감 필드가 생기면 교체
+  var summary: ProposalDetail?
   var messages: [ChatMessage] = []
   var draft: String = ""
   var isLoading: Bool = false
@@ -66,6 +74,7 @@ final class ChatRoomViewModel: LoadableViewModel {
   private let fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase
   private let fetchChatMessagesUseCase: FetchChatMessagesUseCase
   private let sendChatMessageUseCase: SendChatMessageUseCase
+  private let fetchProposalDetailUseCase: FetchProposalDetailUseCase
   private let cancelOfferUseCase: CancelOfferUseCase
   private let acceptOfferUseCase: AcceptOfferUseCase
   private let completeDeliveryUseCase: CompleteDeliveryUseCase
@@ -76,6 +85,7 @@ final class ChatRoomViewModel: LoadableViewModel {
     fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase,
     fetchChatMessagesUseCase: FetchChatMessagesUseCase,
     sendChatMessageUseCase: SendChatMessageUseCase,
+    fetchProposalDetailUseCase: FetchProposalDetailUseCase,
     cancelOfferUseCase: CancelOfferUseCase,
     acceptOfferUseCase: AcceptOfferUseCase,
     completeDeliveryUseCase: CompleteDeliveryUseCase,
@@ -85,6 +95,7 @@ final class ChatRoomViewModel: LoadableViewModel {
     self.fetchChatRoomDetailUseCase = fetchChatRoomDetailUseCase
     self.fetchChatMessagesUseCase = fetchChatMessagesUseCase
     self.sendChatMessageUseCase = sendChatMessageUseCase
+    self.fetchProposalDetailUseCase = fetchProposalDetailUseCase
     self.cancelOfferUseCase = cancelOfferUseCase
     self.acceptOfferUseCase = acceptOfferUseCase
     self.completeDeliveryUseCase = completeDeliveryUseCase
@@ -93,20 +104,29 @@ final class ChatRoomViewModel: LoadableViewModel {
 
   // MARK: - Derived
 
+  /// 하단 안내 · 버튼. decisions/0001-chat-display-state.md 의 표를 따른다.
   var bottomAction: ChatRoomBottomAction? {
     guard let room else {
       return nil
     }
-    switch room.status {
+    switch room.offerStatus {
     case .waiting:
       return room.myRole == .runner ? .cancelOffer : .acceptOffer
-    case .inProgress:
-      // 양측이 모두 눌러야 완료 — 이미 누른 쪽은 상대를 기다리는 안내(시스템 메시지)만 본다.
-      return room.didICompleteMission ? nil : .completeMission
-    case .completed:
+    case .accepted, .runnerCompleted:
+      // 양측이 모두 눌러야 완료 — 이미 누른 쪽만 버튼을 숨기고 상대를 기다리는 안내(시스템 메시지)를 본다.
+      return didICompleteMission(room) ? nil : .completeMission
+    case .allCompleted:
       return .viewMission
-    case .cancelled, .disputed:
+    case .disputed, .rejected, .cancelled:
       return nil
+    }
+  }
+
+  /// 내 완료 여부: 꼬붕은 지원 RUNNER_COMPLETED, 행님은 요청 ORDER_COMPLETED.
+  private func didICompleteMission(_ room: ChatRoomDetail) -> Bool {
+    switch room.myRole {
+    case .runner: return room.offerStatus == .runnerCompleted
+    case .orderer: return room.proposalStatus == .orderCompleted
     }
   }
 
@@ -143,6 +163,22 @@ final class ChatRoomViewModel: LoadableViewModel {
       self.room = room
       self.messages = messages
     }
+    if let room {
+      await loadSummary(proposalID: room.proposalID)
+    }
+  }
+
+  /// 요약 줄(수행비 · 마감)용 요청 상세. 실패해도 채팅은 그대로 보여 주고 요약 줄만 숨긴다.
+  @MainActor
+  private func loadSummary(proposalID: Int64) async {
+    do {
+      summary = try await fetchProposalDetailUseCase.execute(id: proposalID)
+    } catch {
+      summary = nil
+      if !error.isCancellation {
+        chatRoomLogger.warning("채팅 요약용 요청 상세 조회 실패: proposal=\(proposalID) \(error)")
+      }
+    }
   }
 
   // MARK: - Send
@@ -156,7 +192,12 @@ final class ChatRoomViewModel: LoadableViewModel {
     isSending = true
     errorMessage = nil
     do {
-      let message = try await sendChatMessageUseCase.execute(roomID: roomID, text: text)
+      let message = try await sendChatMessageUseCase.execute(
+        roomID: roomID,
+        // TODO: PR3 — 실패한 메시지를 재시도할 때 같은 ID 를 다시 쓴다 (서버 멱등)
+        clientMessageID: UUID().uuidString,
+        text: text
+      )
       messages.append(message)
       draft = ""
     } catch {
@@ -172,16 +213,22 @@ final class ChatRoomViewModel: LoadableViewModel {
   /// 꼬붕이 대기중 지원을 취소한다. 대화방은 남고 '지원 취소' 안내와 함께 종료된다.
   @MainActor
   func cancelOffer() async {
+    guard let room else {
+      return
+    }
     await performAction(fallback: "지원을 취소하지 못했어요.") {
-      try await cancelOfferUseCase.execute(offerID: roomID)
+      try await cancelOfferUseCase.execute(offerID: room.offerID)
     }
   }
 
   /// 행님이 이 대화방의 꼬붕과 매칭한다. `POST /v1/offer/{offerId}/accept`
   @MainActor
   func acceptOffer() async {
+    guard let room else {
+      return
+    }
     await performAction(fallback: "매칭하지 못했어요. 잠시 후 다시 시도해주세요.") {
-      _ = try await acceptOfferUseCase.execute(offerID: roomID)
+      _ = try await acceptOfferUseCase.execute(offerID: room.offerID)
     }
   }
 
@@ -194,7 +241,7 @@ final class ChatRoomViewModel: LoadableViewModel {
     await performAction(fallback: "임무 완료 처리에 실패했어요. 잠시 후 다시 시도해주세요.") {
       switch room.myRole {
       case .runner:
-        _ = try await completeDeliveryUseCase.execute(offerID: roomID)
+        _ = try await completeDeliveryUseCase.execute(offerID: room.offerID)
       case .orderer:
         _ = try await confirmReceivedUseCase.execute(proposalID: room.proposalID)
       }
@@ -228,14 +275,16 @@ final class ChatRoomViewModel: LoadableViewModel {
 extension ChatRoomViewModel {
   static func preview(
     myRole: ChatRole = .runner,
-    status: ChatRoomDisplayStatus = .waiting,
-    didICompleteMission: Bool = false
+    status: ChatRoomStatus = .active,
+    proposalStatus: ProposalStatus = .offered,
+    offerStatus: OfferStatus = .waiting
   ) -> ChatRoomViewModel {
     let viewModel = ChatRoomViewModel(
       roomID: 50,
       fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase(repository: DIContainer.chatRepository),
       fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: DIContainer.chatRepository),
       sendChatMessageUseCase: SendChatMessageUseCase(repository: DIContainer.chatRepository),
+      fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: DIContainer.proposalRepository),
       cancelOfferUseCase: CancelOfferUseCase(repository: DIContainer.offerRepository),
       acceptOfferUseCase: AcceptOfferUseCase(repository: DIContainer.offerRepository),
       completeDeliveryUseCase: CompleteDeliveryUseCase(repository: DIContainer.offerRepository),
@@ -243,15 +292,19 @@ extension ChatRoomViewModel {
     )
     let now = Date()
     viewModel.room = ChatRoomDetail(
-      id: 50,
+      id: 550,
       proposalID: 1,
+      offerID: 50,
       proposalTitle: "성수 베이커리 소금빵 웨이팅",
-      errandFee: 10000,
-      deadline: now.addingTimeInterval(86400),
-      counterpartName: myRole == .runner ? "성수동 행님" : "카야잼",
       myRole: myRole,
+      partnerName: myRole == .runner ? "성수동 행님" : "카야잼",
       status: status,
-      didICompleteMission: didICompleteMission
+      proposalStatus: proposalStatus,
+      offerStatus: offerStatus
+    )
+    viewModel.summary = ProposalDetail(
+      id: 1, title: "성수 베이커리 소금빵 웨이팅", content: "", deadline: now.addingTimeInterval(86400),
+      errandFee: 10000, status: proposalStatus, ordererID: "", ordererName: "", ordererLevel: 0
     )
     viewModel.messages = [
       ChatMessage(id: 1, sender: .system, text: "지원으로 채팅이 시작되었어요.", sentAt: now.addingTimeInterval(-600)),
