@@ -90,4 +90,15 @@ extension AppRouter {
     activityFilter = filter
     activityPath = []
   }
+
+  /// 채팅 푸시 → 채팅 탭의 그 대화방 (서버 FCM 계약: 종료된 방도 기록을 볼 수 있어 상태와 관계없이 연다).
+  /// 이미 그 방이 맨 위에 열려 있으면 다시 열지 않는다.
+  @MainActor
+  func route(chatPush payload: ChatPushPayload) {
+    selectedTab = .chat
+    let route = AppRoute.chatRoom(roomID: payload.roomID)
+    if chatPath.last != route {
+      chatPath = [route]
+    }
+  }
 }

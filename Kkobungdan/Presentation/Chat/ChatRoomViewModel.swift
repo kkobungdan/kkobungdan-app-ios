@@ -253,6 +253,16 @@ final class ChatRoomViewModel: LoadableViewModel {
     refreshTask = nil
   }
 
+  /// 이 방에 온 채팅 푸시. 이미 가진 메시지(id 또는 seq)면 무시하고, 아니면 새 메시지를 받아 읽음 처리한다.
+  @MainActor
+  func handlePush(messageID: Int64, seq: Int64) async {
+    // 첫 로딩 전이면 진행 중인 로딩이 최신 페이지를 받는다 (after 0 으로 가장 오래된 페이지를 받지 않게).
+    if messages.isEmpty || messages.contains(where: { $0.id == messageID }) || (messages.last?.seq ?? 0) >= seq {
+      return
+    }
+    await refreshNewMessages()
+  }
+
   @MainActor
   private func fetchNewMessages() async {
     let afterSeq = messages.last?.seq ?? 0

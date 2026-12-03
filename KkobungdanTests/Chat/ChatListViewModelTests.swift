@@ -142,6 +142,21 @@ final class ChatListViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.unreadCount, 7)
     }
 
+    func test_안읽음_수를_받기_전이나_실패하면_앱_배지용_값은_nil_이다() async {
+        repository.unreadError = RepositoryError.network
+        let failed = await loadedViewModel(rooms: [])
+        XCTAssertNil(failed.loadedUnreadCount)
+
+        repository.unreadError = nil
+        repository.unreadTotal = 5
+        await failed.refreshUnreadCount()
+        XCTAssertEqual(failed.loadedUnreadCount, 5)
+
+        repository.unreadError = RepositoryError.network
+        await failed.refreshUnreadCount()
+        XCTAssertEqual(failed.loadedUnreadCount, 5, "한 번 받은 뒤 실패하면 마지막으로 받은 값을 유지한다")
+    }
+
     func test_전체_읽음_후_응답_합계로_배지를_바꾼다() async {
         repository.unreadTotal = 7
         repository.markAllResult = 2

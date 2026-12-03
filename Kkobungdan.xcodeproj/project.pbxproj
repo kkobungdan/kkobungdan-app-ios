@@ -12,18 +12,24 @@
 		17998B892FB327F500519818 /* KakaoSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 17998B882FB327F500519818 /* KakaoSDK */; };
 		17998B8C2FB3300000519818 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 17998B8B2FB3300000519818 /* FirebaseMessaging */; };
 		17998B8D2FB3300000519818 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 17998B8E2FB3300000519818 /* FirebaseRemoteConfig */; };
+		46C6A63F69E8C72BAF978B8B /* ChatRoomViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */; };
+		505E53F37836BD011CAD30C2 /* AppIconBadgeUpdaterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5EC30B7B1D2FEF57307916 /* AppIconBadgeUpdaterTests.swift */; };
 		51C3EC1C17DD888E91B05D34 /* OpenAPIContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 769A8E30735BE0CF6AAD18CD /* OpenAPIContractTests.swift */; };
 		A00E989D86E760420C109F8D /* generated in Resources */ = {isa = PBXBuildFile; fileRef = F08BF9D1714EBF74399CB740 /* generated */; };
 		A1B2C3D40000000000000002 /* HTTPClientAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* HTTPClientAuthTests.swift */; };
 		A1B2C3D40000000000000012 /* NotificationDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000011 /* NotificationDecodingTests.swift */; };
-		DB5959DADF0784B16883CF35 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */; };
-		F576D09AF630983A2AB8D0ED /* ChatRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */; };
-		C5CF9846CF9B95D85CFB3628 /* FakeChatRepositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91768108F3187816307E0133 /* FakeChatRepositories.swift */; };
-		46C6A63F69E8C72BAF978B8B /* ChatRoomViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */; };
 		B470AF9861466AE06FEDAC6A /* ChatListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */; };
 		BC861768FC31012FA8F8D13B /* DummyBackendStoreChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */; };
 		01EA9A715AD7E7784B9164FA /* PushPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05C10C173B06901F26C985A /* PushPayloadTests.swift */; };
 		91D9AAF3D6DFD9C0AF9A8487 /* AppRouterPushRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */; };
+		C5CF9846CF9B95D85CFB3628 /* FakeChatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91768108F3187816307E0133 /* FakeChatRepository.swift */; };
+		DB5959DADF0784B16883CF35 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */; };
+		DE09753A6B30A1D389ED4FE1 /* AppRouterChatPushRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB743CE5750DAEBA48DBE74 /* AppRouterChatPushRoutingTests.swift */; };
+		E15FB245CC324274FEC4A9C9 /* ChatPushPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E12A514CCD2A1F689DEB0B4 /* ChatPushPayloadTests.swift */; };
+		F576D09AF630983A2AB8D0ED /* ChatRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */; };
+		F99612F3153F0AE298B15F35 /* ChatPushPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */; };
+		1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */; };
+		BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,22 +43,28 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRepositoryTests.swift; sourceTree = "<group>"; };
+		4C5EC30B7B1D2FEF57307916 /* AppIconBadgeUpdaterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconBadgeUpdaterTests.swift; sourceTree = "<group>"; };
 		4CCDB922354A64DABBCBDCD9 /* KkobungdanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KkobungdanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		769A8E30735BE0CF6AAD18CD /* OpenAPIContractTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OpenAPIContractTests.swift; sourceTree = "<group>"; };
+		78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomViewModelTests.swift; sourceTree = "<group>"; };
 		7F6958982F5863060051C58F /* Kkobungdan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kkobungdan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListViewModelTests.swift; sourceTree = "<group>"; };
+		8E12A514CCD2A1F689DEB0B4 /* ChatPushPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPushPayloadTests.swift; sourceTree = "<group>"; };
+		91768108F3187816307E0133 /* FakeChatRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeChatRepository.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* HTTPClientAuthTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HTTPClientAuthTests.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000011 /* NotificationDecodingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationDecodingTests.swift; sourceTree = "<group>"; };
+		ABB743CE5750DAEBA48DBE74 /* AppRouterChatPushRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterChatPushRoutingTests.swift; sourceTree = "<group>"; };
 		B6AFA8466E90BB29072E4AFB /* Contract */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = Contract; sourceTree = "<group>"; };
-		EC4B64719BF76ECF765355C1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		F08BF9D1714EBF74399CB740 /* generated */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = generated; path = Fixtures/generated; sourceTree = "<group>"; };
-		CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
-		10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRepositoryTests.swift; sourceTree = "<group>"; };
-		91768108F3187816307E0133 /* FakeChatRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeChatRepositories.swift; sourceTree = "<group>"; };
-		78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomViewModelTests.swift; sourceTree = "<group>"; };
-		84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListViewModelTests.swift; sourceTree = "<group>"; };
 		C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DummyBackendStoreChatTests.swift; sourceTree = "<group>"; };
 		F05C10C173B06901F26C985A /* PushPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushPayloadTests.swift; sourceTree = "<group>"; };
 		D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterPushRoutingTests.swift; sourceTree = "<group>"; };
+		CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
+		EC4B64719BF76ECF765355C1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPushPresentationTests.swift; sourceTree = "<group>"; };
+		F08BF9D1714EBF74399CB740 /* generated */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = generated; path = Fixtures/generated; sourceTree = "<group>"; };
+		20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeOfferRepository.swift; sourceTree = "<group>"; };
+		069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeProposalRepository.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -161,6 +173,10 @@
 				A1B2C3D40000000000000011 /* NotificationDecodingTests.swift */,
 				F05C10C173B06901F26C985A /* PushPayloadTests.swift */,
 				D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */,
+				8E12A514CCD2A1F689DEB0B4 /* ChatPushPayloadTests.swift */,
+				ABB743CE5750DAEBA48DBE74 /* AppRouterChatPushRoutingTests.swift */,
+				EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */,
+				4C5EC30B7B1D2FEF57307916 /* AppIconBadgeUpdaterTests.swift */,
 			);
 			path = Notification;
 			sourceTree = "<group>";
@@ -169,7 +185,9 @@
 			isa = PBXGroup;
 			children = (
 				CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */,
-				91768108F3187816307E0133 /* FakeChatRepositories.swift */,
+				91768108F3187816307E0133 /* FakeChatRepository.swift */,
+				20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */,
+				069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -349,12 +367,18 @@
 				A1B2C3D40000000000000012 /* NotificationDecodingTests.swift in Sources */,
 				DB5959DADF0784B16883CF35 /* StubURLProtocol.swift in Sources */,
 				F576D09AF630983A2AB8D0ED /* ChatRepositoryTests.swift in Sources */,
-				C5CF9846CF9B95D85CFB3628 /* FakeChatRepositories.swift in Sources */,
+				C5CF9846CF9B95D85CFB3628 /* FakeChatRepository.swift in Sources */,
 				46C6A63F69E8C72BAF978B8B /* ChatRoomViewModelTests.swift in Sources */,
 				B470AF9861466AE06FEDAC6A /* ChatListViewModelTests.swift in Sources */,
 				BC861768FC31012FA8F8D13B /* DummyBackendStoreChatTests.swift in Sources */,
 				01EA9A715AD7E7784B9164FA /* PushPayloadTests.swift in Sources */,
 				91D9AAF3D6DFD9C0AF9A8487 /* AppRouterPushRoutingTests.swift in Sources */,
+				E15FB245CC324274FEC4A9C9 /* ChatPushPayloadTests.swift in Sources */,
+				DE09753A6B30A1D389ED4FE1 /* AppRouterChatPushRoutingTests.swift in Sources */,
+				F99612F3153F0AE298B15F35 /* ChatPushPresentationTests.swift in Sources */,
+				505E53F37836BD011CAD30C2 /* AppIconBadgeUpdaterTests.swift in Sources */,
+				1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */,
+				BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -370,6 +394,128 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		4DD6E76AB7130759C539CFF9 /* Staging */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7F69589A2F5863060051C58F /* Kkobungdan */;
+			baseConfigurationReferenceRelativePath = Secrets.Staging.xcconfig;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 6AW4DY5F93;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Staging;
+		};
+		5B9FA5A7BF47D6D15FD4545C /* Staging */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kkobungdan.KkobungdanTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kkobungdan.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Kkobungdan";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Staging;
+		};
+		6FFDA5976F96EB6EBC7573A7 /* Staging */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7F69589A2F5863060051C58F /* Kkobungdan */;
+			baseConfigurationReferenceRelativePath = Secrets.Staging.xcconfig;
+			buildSettings = {
+				APP_DISPLAY_NAME = "꼬붕단 STG";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Kkobungdan/Kkobungdan.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 8;
+				DEVELOPMENT_TEAM = 6AW4DY5F93;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Kkobungdan/Info.plist;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
+				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_PREPROCESS = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 15.6;
+				MARKETING_VERSION = 1.0.3;
+				PRODUCT_BUNDLE_IDENTIFIER = com.kkobungdan.Kkobungdan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Staging;
+		};
 		7F6958A12F5863070051C58F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReferenceAnchor = 7F69589A2F5863060051C58F /* Kkobungdan */;
@@ -621,128 +767,6 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kkobungdan.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Kkobungdan";
 			};
 			name = Debug;
-		};
-		4DD6E76AB7130759C539CFF9 /* Staging */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReferenceAnchor = 7F69589A2F5863060051C58F /* Kkobungdan */;
-			baseConfigurationReferenceRelativePath = Secrets.Staging.xcconfig;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = 6AW4DY5F93;
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = NO;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				SWIFT_COMPILATION_MODE = wholemodule;
-			};
-			name = Staging;
-		};
-		6FFDA5976F96EB6EBC7573A7 /* Staging */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReferenceAnchor = 7F69589A2F5863060051C58F /* Kkobungdan */;
-			baseConfigurationReferenceRelativePath = Secrets.Staging.xcconfig;
-			buildSettings = {
-				APP_DISPLAY_NAME = "꼬붕단 STG";
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = Kkobungdan/Kkobungdan.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 8;
-				DEVELOPMENT_TEAM = 6AW4DY5F93;
-				ENABLE_APP_SANDBOX = YES;
-				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SELECTED_FILES = readonly;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = Kkobungdan/Info.plist;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]" = YES;
-				"INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]" = YES;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]" = UIStatusBarStyleDefault;
-				"INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]" = UIStatusBarStyleDefault;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_PREPROCESS = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
-				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
-				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
-				MACOSX_DEPLOYMENT_TARGET = 15.6;
-				MARKETING_VERSION = 1.0.3;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kkobungdan.Kkobungdan;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				REGISTER_APP_GROUPS = YES;
-				SDKROOT = iphoneos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Staging;
-		};
-		5B9FA5A7BF47D6D15FD4545C /* Staging */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				BUNDLE_LOADER = "$(TEST_HOST)";
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.6;
-				PRODUCT_BUNDLE_IDENTIFIER = com.kkobungdan.KkobungdanTests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kkobungdan.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Kkobungdan";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Staging;
 		};
 /* End XCBuildConfiguration section */
 

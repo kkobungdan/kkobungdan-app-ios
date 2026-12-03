@@ -245,6 +245,47 @@ final class ChatRoomViewModelTests: XCTestCase {
         XCTAssertEqual(chat.readSeqs, [3, 3])
     }
 
+    // MARK: - 푸시
+
+    func test_보고_있는_방의_푸시를_받으면_새_메시지를_받는다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+        let viewModel = await loadedViewModel(active)
+        chat.afterMessages = messages(4 ... 4)
+
+        await viewModel.handlePush(messageID: 4, seq: 4)
+
+        XCTAssertEqual(chat.queries.last, .after(seq: 3))
+        XCTAssertEqual(viewModel.messages.map(\.seq), [1, 2, 3, 4])
+    }
+
+    func test_첫_로딩_전에_온_푸시는_무시한다() async {
+        let viewModel = ChatRoomViewModel(
+            roomID: 25,
+            fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase(repository: chat),
+            fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: chat),
+            sendChatMessageUseCase: SendChatMessageUseCase(repository: chat),
+            markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: chat),
+            fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: proposal),
+            cancelOfferUseCase: CancelOfferUseCase(repository: offer),
+            acceptOfferUseCase: AcceptOfferUseCase(repository: offer),
+            completeDeliveryUseCase: CompleteDeliveryUseCase(repository: offer),
+            confirmReceivedUseCase: ConfirmReceivedUseCase(repository: proposal)
+        )
+
+        await viewModel.handlePush(messageID: 99, seq: 99)
+
+        XCTAssertEqual(chat.queries, [], "진행 중인 첫 로딩이 최신 페이지를 받는다 — 가장 오래된 페이지(after 0)를 받지 않는다")
+    }
+
+    func test_푸시_메시지를_이미_가지고_있으면_다시_받지_않는다() async {
+        chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
+        let viewModel = await loadedViewModel(active)
+
+        await viewModel.handlePush(messageID: 3, seq: 3)
+
+        XCTAssertEqual(chat.queries, [.latest])
+    }
+
     // MARK: - 페이지
 
     func test_위로_스크롤하면_가장_앞_seq_로_이전_메시지를_앞에_붙인다() async {

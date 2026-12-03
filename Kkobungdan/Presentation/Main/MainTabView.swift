@@ -16,6 +16,8 @@ struct MainTabView: View {
   @State private var myOffersViewModel: MyOffersViewModel
   @State private var chatListViewModel: ChatListViewModel
   @State private var router = AppRouter()
+  /// 앱 아이콘 배지 = 알림 미읽음 + 채팅 안읽음
+  @State private var appIconBadge = AppIconBadgeUpdater()
 
   @State private var profileViewModel: ProfileViewModel
   @State private var withdrawReasonViewModel: WithdrawReasonViewModel
@@ -82,6 +84,35 @@ struct MainTabView: View {
         }
         PushRouteStore.shared.pending = nil
         await router.route(push: payload)
+      }
+      // 채팅 푸시 탭 → 그 대화방.
+      .task(id: PushRouteStore.shared.pendingChat) {
+        guard let payload = PushRouteStore.shared.pendingChat else {
+          return
+        }
+        PushRouteStore.shared.pendingChat = nil
+        router.route(chatPush: payload)
+      }
+      // 다른 화면에서 채팅 푸시를 받으면 채팅 목록 · 안읽음만 다시 받는다.
+      .task(id: PushRouteStore.shared.chatPushCount) {
+        if PushRouteStore.shared.chatPushCount > 0 {
+          await chatListViewModel.load()
+        }
+      }
+      // 채팅 푸시(매칭 · 완료 · 분쟁 등 사건 포함)를 받으면 활동 탭 상태도 다시 받는다.
+      .task(id: PushRouteStore.shared.chatEventCount) {
+        if PushRouteStore.shared.chatEventCount > 0 {
+          await myProposalsViewModel.load(status: router.activityFilter.proposalStatuses)
+          await myOffersViewModel.load(status: router.activityFilter.offerStatuses)
+        }
+      }
+      // 알림 미읽음 · 채팅 안읽음이 바뀌면 앱 아이콘 배지를 맞춘다 (앱 안에서 읽으면 줄어든다).
+      // 둘 다 서버에서 받은 뒤에만 — 받기 전 0 으로 서버 배지를 덮어쓰지 않는다.
+      .task(id: [viewModel.loadedUnreadNotificationCount, chatListViewModel.loadedUnreadCount]) {
+        await appIconBadge.update(
+          notificationUnread: viewModel.loadedUnreadNotificationCount,
+          chatUnread: chatListViewModel.loadedUnreadCount
+        )
       }
       // 포그라운드 푸시 도착 시 목록·알림 뱃지를 갱신한다.
       .task(id: PushRouteStore.shared.foregroundPushCount) {
@@ -165,6 +196,8 @@ struct MainTabView: View {
         if newPath.isEmpty {
           Task {
             await viewModel.load()
+            // 활동 탭에서 연 대화방을 읽고 돌아왔을 수 있다 — 채팅 배지를 다시 맞춘다.
+            await chatListViewModel.refreshUnreadCount()
           }
         }
       }

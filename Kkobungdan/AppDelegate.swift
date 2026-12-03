@@ -80,17 +80,24 @@ extension AppDelegate: MessagingDelegate {
 // MARK: - UNUserNotificationCenterDelegate
 
 extension AppDelegate: UNUserNotificationCenterDelegate {
+  /// 앱을 쓰는 중 받은 푸시. 채팅 푸시는 보고 있는 방이면 숨기고 그 방에 새 메시지를 받게 하며,
+  /// 다른 화면이면 배너를 보인다 (`PushRouteStore.handleForegroundChatPush`). 그 밖의 알림은 배너 + 목록 · 뱃지 갱신.
   nonisolated func userNotificationCenter(
     _: UNUserNotificationCenter,
-    willPresent _: UNNotification,
-    withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-  ) {
-    // 탭바 안읽음 뱃지 갱신 트리거
-    Task { @MainActor in
+    willPresent notification: UNNotification
+  ) async -> UNNotificationPresentationOptions {
+    let userInfo = notification.request.content.userInfo
+    if let chatPush = ChatPushPayload(userInfo: userInfo) {
+      return await MainActor.run {
+        PushRouteStore.shared.handleForegroundChatPush(chatPush)
+      }
+    }
+    await MainActor.run {
+      // 탭바 안읽음 뱃지 갱신 트리거
       PushRouteStore.shared.foregroundPushCount += 1
     }
     // 포그라운드에서도 배너 표시
-    completionHandler([.banner, .list, .badge, .sound])
+    return [.banner, .list, .badge, .sound]
   }
 
   nonisolated func userNotificationCenter(
@@ -99,7 +106,12 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     withCompletionHandler completionHandler: @escaping () -> Void
   ) {
     let userInfo = response.notification.request.content.userInfo
-    if let payload = PushPayload(userInfo: userInfo) {
+    if let chatPush = ChatPushPayload(userInfo: userInfo) {
+      pushLogger.info("채팅 푸시 탭: room=\(chatPush.roomID)")
+      Task { @MainActor in
+        PushRouteStore.shared.pendingChat = chatPush
+      }
+    } else if let payload = PushPayload(userInfo: userInfo) {
       pushLogger.info(
         "푸시 탭: \(payload.type.rawValue) proposal=\(payload.proposalID) offer=\(payload.offerID.map(String.init) ?? "nil")"
       )

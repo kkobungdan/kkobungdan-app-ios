@@ -151,6 +151,22 @@ struct ChatRoomView: View {
     .task {
       await viewModel.load()
     }
+    // 지금 보고 있는 방을 알린다 — 이 방의 푸시는 배너 없이 바로 새 메시지로 받는다.
+    .onAppear {
+      PushRouteStore.shared.visibleChatRoomID = viewModel.roomID
+    }
+    .onDisappear {
+      // 다른 방으로 바로 넘어가면 새 방의 onAppear 가 먼저 불릴 수 있어 내 방일 때만 지운다.
+      if PushRouteStore.shared.visibleChatRoomID == viewModel.roomID {
+        PushRouteStore.shared.visibleChatRoomID = nil
+      }
+    }
+    .onChange(of: PushRouteStore.shared.visibleRoomPush) { _, push in
+      guard let push, push.roomID == viewModel.roomID else {
+        return
+      }
+      Task { await viewModel.handlePush(messageID: push.messageID, seq: push.seq) }
+    }
     // 폴링 없이 앱으로 돌아올 때 새 메시지를 받는다.
     .onChange(of: scenePhase) { _, phase in
       if phase == .active {
