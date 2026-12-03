@@ -20,12 +20,14 @@
 		A1B2C3D40000000000000012 /* NotificationDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000011 /* NotificationDecodingTests.swift */; };
 		B470AF9861466AE06FEDAC6A /* ChatListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */; };
 		BC861768FC31012FA8F8D13B /* DummyBackendStoreChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */; };
-		C5CF9846CF9B95D85CFB3628 /* FakeChatRepositories.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91768108F3187816307E0133 /* FakeChatRepositories.swift */; };
+		C5CF9846CF9B95D85CFB3628 /* FakeChatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91768108F3187816307E0133 /* FakeChatRepository.swift */; };
 		DB5959DADF0784B16883CF35 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */; };
 		DE09753A6B30A1D389ED4FE1 /* AppRouterChatPushRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB743CE5750DAEBA48DBE74 /* AppRouterChatPushRoutingTests.swift */; };
 		E15FB245CC324274FEC4A9C9 /* ChatPushPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E12A514CCD2A1F689DEB0B4 /* ChatPushPayloadTests.swift */; };
 		F576D09AF630983A2AB8D0ED /* ChatRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */; };
 		F99612F3153F0AE298B15F35 /* ChatPushPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */; };
+		1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */; };
+		BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,7 +49,7 @@
 		7F6958982F5863060051C58F /* Kkobungdan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kkobungdan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListViewModelTests.swift; sourceTree = "<group>"; };
 		8E12A514CCD2A1F689DEB0B4 /* ChatPushPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPushPayloadTests.swift; sourceTree = "<group>"; };
-		91768108F3187816307E0133 /* FakeChatRepositories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeChatRepositories.swift; sourceTree = "<group>"; };
+		91768108F3187816307E0133 /* FakeChatRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeChatRepository.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* HTTPClientAuthTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HTTPClientAuthTests.swift; sourceTree = "<group>"; };
 		A1B2C3D40000000000000011 /* NotificationDecodingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NotificationDecodingTests.swift; sourceTree = "<group>"; };
 		ABB743CE5750DAEBA48DBE74 /* AppRouterChatPushRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterChatPushRoutingTests.swift; sourceTree = "<group>"; };
@@ -57,6 +59,8 @@
 		EC4B64719BF76ECF765355C1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPushPresentationTests.swift; sourceTree = "<group>"; };
 		F08BF9D1714EBF74399CB740 /* generated */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = generated; path = Fixtures/generated; sourceTree = "<group>"; };
+		20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeOfferRepository.swift; sourceTree = "<group>"; };
+		069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeProposalRepository.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -175,7 +179,9 @@
 			isa = PBXGroup;
 			children = (
 				CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */,
-				91768108F3187816307E0133 /* FakeChatRepositories.swift */,
+				91768108F3187816307E0133 /* FakeChatRepository.swift */,
+				20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */,
+				069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -355,7 +361,7 @@
 				A1B2C3D40000000000000012 /* NotificationDecodingTests.swift in Sources */,
 				DB5959DADF0784B16883CF35 /* StubURLProtocol.swift in Sources */,
 				F576D09AF630983A2AB8D0ED /* ChatRepositoryTests.swift in Sources */,
-				C5CF9846CF9B95D85CFB3628 /* FakeChatRepositories.swift in Sources */,
+				C5CF9846CF9B95D85CFB3628 /* FakeChatRepository.swift in Sources */,
 				46C6A63F69E8C72BAF978B8B /* ChatRoomViewModelTests.swift in Sources */,
 				B470AF9861466AE06FEDAC6A /* ChatListViewModelTests.swift in Sources */,
 				BC861768FC31012FA8F8D13B /* DummyBackendStoreChatTests.swift in Sources */,
@@ -363,6 +369,8 @@
 				DE09753A6B30A1D389ED4FE1 /* AppRouterChatPushRoutingTests.swift in Sources */,
 				F99612F3153F0AE298B15F35 /* ChatPushPresentationTests.swift in Sources */,
 				505E53F37836BD011CAD30C2 /* AppIconBadgeUpdaterTests.swift in Sources */,
+				1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */,
+				BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
