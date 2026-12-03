@@ -22,6 +22,8 @@
 		46C6A63F69E8C72BAF978B8B /* ChatRoomViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */; };
 		B470AF9861466AE06FEDAC6A /* ChatListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */; };
 		BC861768FC31012FA8F8D13B /* DummyBackendStoreChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */; };
+		01EA9A715AD7E7784B9164FA /* PushPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05C10C173B06901F26C985A /* PushPayloadTests.swift */; };
+		91D9AAF3D6DFD9C0AF9A8487 /* AppRouterPushRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -49,6 +51,8 @@
 		78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomViewModelTests.swift; sourceTree = "<group>"; };
 		84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatListViewModelTests.swift; sourceTree = "<group>"; };
 		C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DummyBackendStoreChatTests.swift; sourceTree = "<group>"; };
+		F05C10C173B06901F26C985A /* PushPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushPayloadTests.swift; sourceTree = "<group>"; };
+		D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterPushRoutingTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -155,6 +159,8 @@
 			isa = PBXGroup;
 			children = (
 				A1B2C3D40000000000000011 /* NotificationDecodingTests.swift */,
+				F05C10C173B06901F26C985A /* PushPayloadTests.swift */,
+				D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */,
 			);
 			path = Notification;
 			sourceTree = "<group>";
@@ -347,6 +353,8 @@
 				46C6A63F69E8C72BAF978B8B /* ChatRoomViewModelTests.swift in Sources */,
 				B470AF9861466AE06FEDAC6A /* ChatListViewModelTests.swift in Sources */,
 				BC861768FC31012FA8F8D13B /* DummyBackendStoreChatTests.swift in Sources */,
+				01EA9A715AD7E7784B9164FA /* PushPayloadTests.swift in Sources */,
+				91D9AAF3D6DFD9C0AF9A8487 /* AppRouterPushRoutingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

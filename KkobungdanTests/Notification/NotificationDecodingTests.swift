@@ -73,4 +73,19 @@ final class NotificationDecodingTests: XCTestCase {
     XCTAssertEqual(page.notifications[0].notificationType, .paymentReminder)
     XCTAssertTrue(page.toDomain().notifications[0].isRead)
   }
+
+  func test_지원_전_취소_환불_알림_타입은_unknown_이_아니라_각자의_타입으로_디코딩된다() throws {
+    let expected: [(String, NotificationType)] = [
+      ("proposal_cancelled_by_user", .proposalCancelledByUser),
+      ("proposal_cancelled_by_admin", .proposalCancelledByAdmin),
+      ("refund_completed", .refundCompleted)
+    ]
+    for (raw, type) in expected {
+      let page = try makeDecoder().decode(
+        NotificationListResponseDTO.self,
+        from: listJSON(type: raw, status: "sent")
+      )
+      XCTAssertEqual(page.notifications[0].notificationType, type, raw)
+    }
+  }
 }
