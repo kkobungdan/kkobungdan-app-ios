@@ -126,17 +126,55 @@ final class ChatRepositoryTests: XCTestCase {
         XCTAssertEqual(rooms.first?.status, .closed)
     }
 
-    func test_관련_대화는_목록에서_같은_요청의_대화방만_서버_순서대로_돌려준다() async throws {
+    func test_관련_대화는_proposalId_로_서버에서_거른_목록을_다시_거르지_않고_순서대로_돌려준다() async throws {
         let content = [
             roomJSON(id: 3, proposalID: 10, offerID: 30, status: "CLOSED"),
-            roomJSON(id: 2, proposalID: 99, offerID: 20),
             roomJSON(id: 1, proposalID: 10, offerID: 10)
         ].joined(separator: ",")
         StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(content)], "nextCursor": null}"#)
 
         let rooms = try await makeRepository().fetchChatRooms(proposalID: 10)
 
+        let request = try XCTUnwrap(StubURLProtocol.requests.first)
+        XCTAssertEqual(request.url?.path, "/v1/chat-room")
+        XCTAssertEqual(query(request, "proposalId"), "10")
+        XCTAssertEqual(query(request, "size"), "\(ChatAPIConstants.roomPageSize)")
+        XCTAssertNil(query(request, "cursor"))
         XCTAssertEqual(rooms.map(\.id), [3, 1])
+    }
+
+    func test_관련_대화는_nextCursor_가_있으면_끝까지_이어_받아_순서대로_합친다() async throws {
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON(id: 3))], "nextCursor": "c-2"}"#)
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON(id: 1))], "nextCursor": null}"#)
+
+        let rooms = try await makeRepository().fetchChatRooms(proposalID: 10)
+
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+        let second = try XCTUnwrap(StubURLProtocol.requests.dropFirst().first)
+        XCTAssertEqual(query(second, "proposalId"), "10")
+        XCTAssertEqual(query(second, "cursor"), "c-2")
+        XCTAssertEqual(rooms.map(\.id), [3, 1])
+    }
+
+    func test_관련_대화는_같은_cursor_가_다시_오면_멈춘다() async throws {
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON(id: 3))], "nextCursor": "c-2"}"#)
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON(id: 1))], "nextCursor": "c-2"}"#)
+
+        let rooms = try await makeRepository().fetchChatRooms(proposalID: 10)
+
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+        XCTAssertEqual(rooms.map(\.id), [3, 1])
+    }
+
+    func test_관련_대화는_빈_페이지가_오면_cursor_가_있어도_멈춘다() async throws {
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON(id: 3))], "nextCursor": "c-2"}"#)
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [], "nextCursor": "c-3"}"#)
+        StubURLProtocol.enqueueSuccess(data: #"{"content": [\#(roomJSON(id: 1))], "nextCursor": null}"#)
+
+        let rooms = try await makeRepository().fetchChatRooms(proposalID: 10)
+
+        XCTAssertEqual(StubURLProtocol.requests.count, 2)
+        XCTAssertEqual(rooms.map(\.id), [3])
     }
 
     func test_페이지_크기는_서버_값과_같다() {
@@ -154,10 +192,13 @@ final class ChatRepositoryTests: XCTestCase {
          "partnerId": "u-2", "partnerName": "성수동 행님", "status": "INACTIVE",
          "statusReason": "ORDERER_DISPUTED", "proposalStatus": "DISPUTED", "offerStatus": "DISPUTED",
          "lastSeq": 7, "myLastReadSeq": 7, "partnerLastReadSeq": 5, "version": 3,
-         "createdAt": "2026-06-12T17:00:00+09:00"}
+         "createdAt": "2026-06-12T17:00:00+09:00", "errandFee": 5000, "deadline": "2026-06-02T12:00:00+09:00"}
         """)
 
         let detail = try await makeRepository().fetchChatRoom(roomID: 25)
+
+        XCTAssertEqual(detail.errandFee, 5000)
+        XCTAssertEqual(detail.deadline, Date(timeIntervalSince1970: 1_780_369_200), "2026-06-02 12:00 KST")
 
         XCTAssertEqual(detail.myLastReadSeq, 7)
 

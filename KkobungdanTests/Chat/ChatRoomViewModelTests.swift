@@ -3,7 +3,7 @@
 //  KkobungdanTests
 //
 //  채팅방 하단 안내 · 버튼 · 입력창 규칙(decisions/0001-chat-display-state.md)과
-//  대화방 ID ≠ 지원 ID (액션은 offerID 로 호출) · 요약(수행비 · 마감) 추가 조회를 고정한다.
+//  대화방 ID ≠ 지원 ID (액션은 offerID 로 호출) · 요약(수행비 · 마감)은 대화방 상세 값을 고정한다.
 //  메시지: 이전 페이지(beforeSeq) · 새 메시지(afterSeq) 병합, 읽음(뒤로만 · 중복 없음),
 //  전송 멱등(실패 메시지는 같은 전송 ID 로 재시도) · 500자 제한.
 //
@@ -36,12 +36,14 @@ final class ChatRoomViewModelTests: XCTestCase {
         status: ChatRoomStatus = .active,
         proposalStatus: ProposalStatus = .matched,
         offerStatus: OfferStatus,
-        myLastReadSeq: Int64 = 0
+        myLastReadSeq: Int64 = 0,
+        errandFee: Int = 5000,
+        deadline: Date = Date(timeIntervalSince1970: 1_800_000_000)
     ) -> ChatRoomDetail {
         ChatRoomDetail(
             id: 25, proposalID: 10, offerID: 45, proposalTitle: "약 수령", myRole: myRole,
             partnerName: "카야잼", status: status, proposalStatus: proposalStatus, offerStatus: offerStatus,
-            myLastReadSeq: myLastReadSeq
+            myLastReadSeq: myLastReadSeq, errandFee: errandFee, deadline: deadline
         )
     }
 
@@ -65,7 +67,6 @@ final class ChatRoomViewModelTests: XCTestCase {
             fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: chat),
             sendChatMessageUseCase: SendChatMessageUseCase(repository: chat),
             markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: chat),
-            fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: proposal),
             cancelOfferUseCase: CancelOfferUseCase(repository: offer),
             acceptOfferUseCase: AcceptOfferUseCase(repository: offer),
             completeDeliveryUseCase: CompleteDeliveryUseCase(repository: offer),
@@ -165,28 +166,15 @@ final class ChatRoomViewModelTests: XCTestCase {
 
     // MARK: - 요약 (수행비 · 마감)
 
-    func test_요약은_요청_상세를_추가로_불러와_수행비와_마감을_채운다() async {
-        let deadline = Date(timeIntervalSince1970: 1_800_000_000)
-        proposal.detail = ProposalDetail(
-            id: 10, title: "약 수령", content: "", deadline: deadline, errandFee: 7000,
-            status: .matched, ordererID: "o", ordererName: "행님", ordererLevel: 1
+    func test_요약은_대화방_상세의_수행비와_마감을_쓴다() async {
+        let deadline = Date(timeIntervalSince1970: 1_900_000_000)
+
+        let viewModel = await loadedViewModel(
+            detail(myRole: .runner, offerStatus: .accepted, errandFee: 7000, deadline: deadline)
         )
 
-        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted))
-
-        XCTAssertEqual(proposal.fetchedProposalIDs, [10])
-        XCTAssertEqual(viewModel.summary?.errandFee, 7000)
-        XCTAssertEqual(viewModel.summary?.deadline, deadline)
-    }
-
-    func test_요약을_못_불러와도_채팅방은_보이고_오류를_띄우지_않는다() async {
-        proposal.detail = nil
-
-        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted))
-
-        XCTAssertNotNil(viewModel.room)
-        XCTAssertNil(viewModel.summary)
-        XCTAssertNil(viewModel.errorMessage)
+        XCTAssertEqual(viewModel.room?.errandFee, 7000)
+        XCTAssertEqual(viewModel.room?.deadline, deadline)
     }
 
     // MARK: - 전송
@@ -265,7 +253,6 @@ final class ChatRoomViewModelTests: XCTestCase {
             fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: chat),
             sendChatMessageUseCase: SendChatMessageUseCase(repository: chat),
             markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: chat),
-            fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: proposal),
             cancelOfferUseCase: CancelOfferUseCase(repository: offer),
             acceptOfferUseCase: AcceptOfferUseCase(repository: offer),
             completeDeliveryUseCase: CompleteDeliveryUseCase(repository: offer),

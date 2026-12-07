@@ -18,17 +18,39 @@ final class ChatRepository: ChatRepositoryProtocol {
   }
 
   func fetchChatRooms(cursor: String?) async throws -> ChatRoomPage {
+    try await fetchChatRoomPage(cursor: cursor, proposalID: nil)
+  }
+
+  /// 서버가 `proposalId` 로 거른 내 대화방을 끝까지 이어 받는다. 서버 순서 그대로, 앱이 다시 거르지 않는다.
+  /// 빈 페이지이거나 같은 cursor 가 다시 오면 멈춘다 (무한 호출 방지).
+  func fetchChatRooms(proposalID: Int64) async throws -> [ChatRoom] {
+    var rooms: [ChatRoom] = []
+    var cursor: String?
+    var seenCursors: Set<String> = []
+    repeat {
+      let page = try await fetchChatRoomPage(cursor: cursor, proposalID: proposalID)
+      rooms += page.rooms
+      cursor = page.nextCursor
+      if page.rooms.isEmpty {
+        break
+      }
+      if let next = cursor, !seenCursors.insert(next).inserted {
+        break
+      }
+    } while cursor != nil
+    return rooms
+  }
+
+  private func fetchChatRoomPage(cursor: String?, proposalID: Int64?) async throws -> ChatRoomPage {
     var params: [String: Any] = ["size": ChatAPIConstants.roomPageSize]
     if let cursor {
       params["cursor"] = cursor
     }
+    if let proposalID {
+      params["proposalId"] = proposalID
+    }
     let dto: ChatRoomListResponseDTO = try await client.get("/v1/chat-room", params: params)
     return ChatRoomPage(rooms: dto.content.map { $0.toDomain() }, nextCursor: dto.nextCursor)
-  }
-
-  /// 서버에 참여자용 요청 필터가 없어 목록 첫 페이지에서 같은 요청의 대화방만 고른다 (상태로 거르지 않는다).
-  func fetchChatRooms(proposalID: Int64) async throws -> [ChatRoom] {
-    try await fetchChatRooms(cursor: nil).rooms.filter { $0.proposalID == proposalID }
   }
 
   func markAllAsRead() async throws -> Int {

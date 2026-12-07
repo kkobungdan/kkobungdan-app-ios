@@ -79,9 +79,6 @@ final class ChatRoomViewModel: LoadableViewModel {
   let roomID: Int64
 
   var room: ChatRoomDetail?
-  /// 요약 줄의 수행비 · 마감. 서버 대화방 상세에 없어 요청 상세를 따로 불러온다. 못 불러오면 nil (요약 줄만 숨김).
-  // TODO: 서버 대화방 상세에 수행비 · 마감 필드가 생기면 교체
-  var summary: ProposalDetail?
   /// 서버에 저장된 메시지 (seq 순)
   var messages: [ChatMessage] = []
   /// 보내는 중 · 실패한 내 메시지. 목록 맨 아래에 보인다.
@@ -103,7 +100,6 @@ final class ChatRoomViewModel: LoadableViewModel {
   private let fetchChatMessagesUseCase: FetchChatMessagesUseCase
   private let sendChatMessageUseCase: SendChatMessageUseCase
   private let markChatRoomReadUseCase: MarkChatRoomReadUseCase
-  private let fetchProposalDetailUseCase: FetchProposalDetailUseCase
   private let cancelOfferUseCase: CancelOfferUseCase
   private let acceptOfferUseCase: AcceptOfferUseCase
   private let completeDeliveryUseCase: CompleteDeliveryUseCase
@@ -115,7 +111,6 @@ final class ChatRoomViewModel: LoadableViewModel {
     fetchChatMessagesUseCase: FetchChatMessagesUseCase,
     sendChatMessageUseCase: SendChatMessageUseCase,
     markChatRoomReadUseCase: MarkChatRoomReadUseCase,
-    fetchProposalDetailUseCase: FetchProposalDetailUseCase,
     cancelOfferUseCase: CancelOfferUseCase,
     acceptOfferUseCase: AcceptOfferUseCase,
     completeDeliveryUseCase: CompleteDeliveryUseCase,
@@ -126,7 +121,6 @@ final class ChatRoomViewModel: LoadableViewModel {
     self.fetchChatMessagesUseCase = fetchChatMessagesUseCase
     self.sendChatMessageUseCase = sendChatMessageUseCase
     self.markChatRoomReadUseCase = markChatRoomReadUseCase
-    self.fetchProposalDetailUseCase = fetchProposalDetailUseCase
     self.cancelOfferUseCase = cancelOfferUseCase
     self.acceptOfferUseCase = acceptOfferUseCase
     self.completeDeliveryUseCase = completeDeliveryUseCase
@@ -200,21 +194,7 @@ final class ChatRoomViewModel: LoadableViewModel {
       lastReadRequestedSeq = max(lastReadRequestedSeq, room.myLastReadSeq)
     }
     if let room {
-      await loadSummary(proposalID: room.proposalID)
       await markReadIfNeeded()
-    }
-  }
-
-  /// 요약 줄(수행비 · 마감)용 요청 상세. 실패해도 채팅은 그대로 보여 주고 요약 줄만 숨긴다.
-  @MainActor
-  private func loadSummary(proposalID: Int64) async {
-    do {
-      summary = try await fetchProposalDetailUseCase.execute(id: proposalID)
-    } catch {
-      summary = nil
-      if !error.isCancellation {
-        chatRoomLogger.warning("채팅 요약용 요청 상세 조회 실패: proposal=\(proposalID) \(error)")
-      }
     }
   }
 
@@ -493,7 +473,6 @@ extension ChatRoomViewModel {
       fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: DIContainer.chatRepository),
       sendChatMessageUseCase: SendChatMessageUseCase(repository: DIContainer.chatRepository),
       markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: DIContainer.chatRepository),
-      fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: DIContainer.proposalRepository),
       cancelOfferUseCase: CancelOfferUseCase(repository: DIContainer.offerRepository),
       acceptOfferUseCase: AcceptOfferUseCase(repository: DIContainer.offerRepository),
       completeDeliveryUseCase: CompleteDeliveryUseCase(repository: DIContainer.offerRepository),
@@ -510,11 +489,9 @@ extension ChatRoomViewModel {
       status: status,
       proposalStatus: proposalStatus,
       offerStatus: offerStatus,
-      myLastReadSeq: 3
-    )
-    viewModel.summary = ProposalDetail(
-      id: 1, title: "성수 베이커리 소금빵 웨이팅", content: "", deadline: now.addingTimeInterval(86400),
-      errandFee: 10000, status: proposalStatus, ordererID: "", ordererName: "", ordererLevel: 0
+      myLastReadSeq: 3,
+      errandFee: 10000,
+      deadline: now.addingTimeInterval(86400)
     )
     viewModel.messages = [
       ChatMessage(id: 1, seq: 1, sender: .system, text: "지원으로 채팅이 시작되었어요.", sentAt: now.addingTimeInterval(-600)),
