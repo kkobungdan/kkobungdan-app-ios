@@ -199,7 +199,7 @@ struct OfferDetailView: View {
         date: DisplayFormatter.dateString(proposal.deadline),
         time: DisplayFormatter.timeString(proposal.deadline),
         fee: DisplayFormatter.feeString(proposal.errandFee),
-        badges: ActivityStatusBadge.badges(proposal: proposal)
+        badges: ActivityStatusBadge.badges(proposalStatus: proposal.status)
       )
     }
   }

@@ -30,6 +30,7 @@
 		F99612F3153F0AE298B15F35 /* ChatPushPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */; };
 		1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */; };
 		BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */; };
+		B3CE3843AAA8FDD17C589101 /* ActivityStatusBadgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -65,6 +66,7 @@
 		F08BF9D1714EBF74399CB740 /* generated */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = generated; path = Fixtures/generated; sourceTree = "<group>"; };
 		20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeOfferRepository.swift; sourceTree = "<group>"; };
 		069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeProposalRepository.swift; sourceTree = "<group>"; };
+		E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityStatusBadgeTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -120,6 +122,7 @@
 				A1B2C3D40000000000000013 /* Notification */,
 				A791983C1B654A18B43CAFDC /* Helpers */,
 				E42899433AD7DD9839F88E9B /* Chat */,
+				E77EDD95E09D42BA7B43A195 /* Activity */,
 			);
 			path = KkobungdanTests;
 			sourceTree = "<group>";
@@ -201,6 +204,14 @@
 				C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */,
 			);
 			path = Chat;
+			sourceTree = "<group>";
+		};
+		E77EDD95E09D42BA7B43A195 /* Activity */ = {
+			isa = PBXGroup;
+			children = (
+				E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */,
+			);
+			path = Activity;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -379,6 +390,7 @@
 				505E53F37836BD011CAD30C2 /* AppIconBadgeUpdaterTests.swift in Sources */,
 				1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */,
 				BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */,
+				B3CE3843AAA8FDD17C589101 /* ActivityStatusBadgeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
