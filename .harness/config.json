@@ -44,5 +44,6 @@
       ["\\bxcrun\\s+(altool|notarytool)\\b", "App Store 업로드 · 공증은 CD 가 한다"]
     ]
   },
+  "git": {"force_push": "ask"},
   "tdd": {"enabled": false}
 }

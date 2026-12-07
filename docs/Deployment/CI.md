@@ -84,7 +84,7 @@ main ──▶ hotfix/<이름>  (main 에서 분기, 버전 = App Store 출시 �
 
 1. `main` 에서 `hotfix/<이름>` 브랜치를 만든다. **dev·staging 의 커밋을 섞지 않는다.** (Branch policy 가 막는다)
    - **커밋은 1개만** 허용한다. (main 큐는 Merge commit 이라 squash 를 쓸 수 없어, 커밋 1개로 squash 와 같은 결과를 낸다)
-     여러 개가 되었으면 PR 전에 합친다: `git reset --soft origin/main && git commit -m "fix: …" && git push --force-with-lease`
+     여러 개가 되었으면 PR 전에 합친다: `git reset --soft origin/main && git commit -m "fix: …" && git push --force-with-lease origin hotfix/…` (브랜치를 적어야 훅이 확인 창을 띄운다)
 2. 수정 + `MARKETING_VERSION` 을 App Store 출시 버전보다 높게 올린다. (예: 출시 1.0.2 → 1.0.3)
 3. (선택) Actions → **TestFlight (Staging)** → Run workflow → Branch: `hotfix/<이름>` 으로 실기기 확인. (스테이징 API · STG 빌드)
 4. `hotfix/<이름> → main` PR → 검사 통과 후 **머지 큐**에 추가. 큐에서 유닛 테스트·Release 빌드가 통과해야 반영된다.

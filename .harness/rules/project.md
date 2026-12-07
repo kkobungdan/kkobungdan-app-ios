@@ -40,6 +40,7 @@ description: 이 프로젝트의 개요 · 도메인 용어 · 핵심 결정 · 
 ## 브랜치 · 머지
 
 - 기능 · 수정: `dev` 에서 분기 → PR → **Squash 머지** (Merge Queue). 커밋 메시지는 `<type>: <한국어 요약>` (예: `fix: 스플래시 중 강제 로그아웃 신호를 놓치는 문제 수정`).
+- PR 브랜치를 base 에 맞출 때(base 갱신 · 아래 PR 이 squash 머지된 뒤 쌓인 PR 정리)는 **merge 커밋이 아니라 rebase** 한다. squash 된 조상 위로 merge 하면 충돌이 나거나 변경이 조용히 되돌려질 수 있다. 스택 PR 은 `git rebase --onto origin/<base> <이전 아래 PR 끝 커밋>`. push 는 `git push --force-with-lease origin <브랜치>` 만 쓰고 (브랜치 생략 · `--force` · `-f` 는 훅이 막는다), 훅의 확인 창에서 사용자가 승인한다 (`config.json` `git.force_push: "ask"`). base 를 바꿀 때는 push **전에** `gh pr edit --base` 한다 (base 만 바꾸면 PR CI 가 다시 돌지 않는다).
 - 긴급 수정만 `hotfix/*` (`main` 에서 분기, 커밋 1개) → `main`. 승격(`dev → staging` · `staging → main`)은 사용자가 요청할 때만.
 - 머지 방식 · 승격 · hotfix · backmerge 절차는 `docs/Deployment/CI.md` 를 따른다.
 
