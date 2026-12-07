@@ -1126,6 +1126,8 @@
   "ChatRoomDetailResponse": {
     "required": [
       "createdAt",
+      "deadline",
+      "errandFee",
       "id",
       "lastSeq",
       "myLastReadSeq",
@@ -1143,6 +1145,8 @@
     ],
     "properties": {
       "createdAt": "string",
+      "deadline": "string",
+      "errandFee": "integer",
       "id": "integer",
       "lastSeq": "integer",
       "myLastReadSeq": "integer",
@@ -1546,6 +1550,7 @@
     ],
     "properties": {
       "acceptedAt": "anyOf(string|null)",
+      "chatRoomId": "anyOf(integer|null)",
       "createdAt": "string",
       "disputedAt": "anyOf(string|null)",
       "id": "integer",
@@ -1578,6 +1583,7 @@
     ],
     "properties": {
       "acceptedAt": "anyOf(string|null)",
+      "chatRoomId": "anyOf(integer|null)",
       "createdAt": "string",
       "disputedAt": "anyOf(string|null)",
       "id": "integer",
@@ -1613,6 +1619,7 @@
     ],
     "properties": {
       "acceptedAt": "anyOf(string|null)",
+      "chatRoomId": "anyOf(integer|null)",
       "createdAt": "string",
       "disputedAt": "anyOf(string|null)",
       "id": "integer",

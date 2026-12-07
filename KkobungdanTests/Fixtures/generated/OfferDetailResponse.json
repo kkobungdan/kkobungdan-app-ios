@@ -13,6 +13,7 @@
   "ordererConfirmedAt": "2026-06-12T18:00:00",
   "disputedAt": "2026-06-12T18:00:00",
   "resolvedAt": "2026-06-12T18:00:00",
+  "chatRoomId": 0,
   "openChatUrl": "string",
   "createdAt": "2026-06-12T18:00:00"
 }
