@@ -12,6 +12,8 @@ struct ChatRoomDetailResponseDTO: Decodable {
   let proposalID: Int64
   let offerID: Int64
   let proposalTitle: String
+  let errandFee: Int
+  let deadline: String
   /// `ChatRole` raw 값
   let myRole: String
   let partnerID: String
@@ -35,6 +37,8 @@ struct ChatRoomDetailResponseDTO: Decodable {
     case proposalID = "proposalId"
     case offerID = "offerId"
     case proposalTitle
+    case errandFee
+    case deadline
     case myRole
     case partnerID = "partnerId"
     case partnerName
@@ -63,7 +67,9 @@ extension ChatRoomDetailResponseDTO {
       status: ChatRoomStatus(rawValue: status) ?? .closed,
       proposalStatus: ProposalStatus(rawValue: proposalStatus) ?? .cancelled,
       offerStatus: OfferStatus(rawValue: offerStatus) ?? .cancelled,
-      myLastReadSeq: myLastReadSeq
+      myLastReadSeq: myLastReadSeq,
+      errandFee: errandFee,
+      deadline: DateFormatters.parse(deadline)
     )
   }
 }

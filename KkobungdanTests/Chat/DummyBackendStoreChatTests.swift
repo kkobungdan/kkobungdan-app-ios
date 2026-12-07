@@ -30,6 +30,33 @@ final class DummyBackendStoreChatTests: XCTestCase {
         XCTAssertEqual(room.lastMessage, "안녕하세요!")
     }
 
+    func test_지원_목록과_지원_등록_응답은_그_지원의_대화방_ID를_준다() async throws {
+        let store = DummyBackendStore()
+        let created = try await store.createOffer(proposalID: 3, runnerID: "user-new", message: "")
+
+        let offers = await store.fetchOffersByProposal(proposalID: 3, status: [])
+
+        XCTAssertFalse(offers.isEmpty)
+        for offer in offers {
+            let room = try await room(store, offerID: offer.id)
+            XCTAssertEqual(offer.chatRoomID, room.id, "지원 \(offer.id)")
+        }
+        let createdRoom = try await room(store, offerID: created.id)
+        XCTAssertEqual(created.chatRoomID, createdRoom.id)
+    }
+
+    func test_임무_수행_완료와_분쟁_응답도_그_지원의_대화방_ID를_준다() async throws {
+        let store = DummyBackendStore()
+        let roomID = try await room(store, offerID: 20).id
+        _ = try await store.acceptOffer(offerID: 20)
+
+        let completed = try await store.completeDelivery(offerID: 20)
+        let disputed = try await store.raiseOfferDispute(offerID: 20, reasonQuestionID: 1, detailReason: nil)
+
+        XCTAssertEqual(completed.chatRoomID, roomID)
+        XCTAssertEqual(disputed.chatRoomID, roomID)
+    }
+
     func test_대화방_상세와_메시지는_대화방_ID로_조회한다() async throws {
         let store = DummyBackendStore()
         let room = try await room(store, offerID: 20)
@@ -39,6 +66,9 @@ final class DummyBackendStoreChatTests: XCTestCase {
 
         XCTAssertEqual(detail.offerID, 20)
         XCTAssertFalse(messages.isEmpty)
+        let proposal = try await store.fetchProposal(id: detail.proposalID)
+        XCTAssertEqual(detail.errandFee, proposal.errandFee)
+        XCTAssertEqual(detail.deadline, proposal.deadline)
     }
 
     func test_매칭하면_선택된_방은_ACTIVE_미선정_방은_CLOSED_로_목록에_남는다() async throws {

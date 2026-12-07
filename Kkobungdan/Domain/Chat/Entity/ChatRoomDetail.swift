@@ -6,7 +6,6 @@
 import Foundation
 
 /// 채팅 상세 화면의 대화방 정보. (서버: `ChatRoomDetailResponse`)
-/// 수행비 · 마감은 서버 응답에 없어 화면이 요청 상세를 따로 불러온다.
 struct ChatRoomDetail: Equatable {
   /// 대화방 ID
   let id: Int64
@@ -23,6 +22,10 @@ struct ChatRoomDetail: Equatable {
   let offerStatus: OfferStatus
   /// 서버에 기록된 내 읽음 위치. 이 seq 이하로는 읽음 요청을 보내지 않는다.
   let myLastReadSeq: Int64
+  /// 요청 수행비 (요청 상세의 errandFee 와 같다)
+  let errandFee: Int
+  /// 요청 마감 시각 (요청 상세의 deadline 과 같다)
+  let deadline: Date
 }
 
 /// 대화방에서 나의 입장.

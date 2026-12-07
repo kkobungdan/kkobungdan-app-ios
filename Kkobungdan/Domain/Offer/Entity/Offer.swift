@@ -15,4 +15,6 @@ struct Offer: Equatable, Identifiable {
   let runnerLevel: Int
   let status: OfferStatus
   let createdAt: Date
+  /// 이 지원의 대화방 ID (지원 ID 와 다르다). 서버가 null 을 주면 nil — 대화방으로 갈 수 없다.
+  let chatRoomID: Int64?
 }

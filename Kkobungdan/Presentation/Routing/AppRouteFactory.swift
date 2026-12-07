@@ -141,7 +141,6 @@ enum AppRouteFactory {
       fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: DIContainer.chatRepository),
       sendChatMessageUseCase: SendChatMessageUseCase(repository: DIContainer.chatRepository),
       markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: DIContainer.chatRepository),
-      fetchProposalDetailUseCase: FetchProposalDetailUseCase(repository: DIContainer.proposalRepository),
       cancelOfferUseCase: CancelOfferUseCase(repository: DIContainer.offerRepository),
       acceptOfferUseCase: AcceptOfferUseCase(repository: DIContainer.offerRepository),
       completeDeliveryUseCase: CompleteDeliveryUseCase(repository: DIContainer.offerRepository),

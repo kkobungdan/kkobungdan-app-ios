@@ -19,7 +19,9 @@ extension Offer {
         runnerName: DummySession.displayName(for: runnerID),
         runnerLevel: DummySession.level(for: runnerID),
         status: status,
-        createdAt: createdAt
+        createdAt: createdAt,
+        // 대화방 ID 는 더미 서버(DummyBackendStore)가 조회할 때 채운다.
+        chatRoomID: nil
       )
     }
     return [

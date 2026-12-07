@@ -233,13 +233,11 @@ struct ChatRoomView: View {
             .foregroundColor(.gray900)
             .lineLimit(1)
 
-          if let summary = viewModel.summary {
-            Text("\(DisplayFormatter.feeString(summary.errandFee)) · \(DisplayFormatter.dateString(summary.deadline))")
-              .textStyle(.caption7)
-              .foregroundColor(.gray500)
-              .lineLimit(1)
-              .padding(.top, 2)
-          }
+          Text("\(DisplayFormatter.feeString(room.errandFee)) · \(DisplayFormatter.dateString(room.deadline))")
+            .textStyle(.caption7)
+            .foregroundColor(.gray500)
+            .lineLimit(1)
+            .padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
 

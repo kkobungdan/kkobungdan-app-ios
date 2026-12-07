@@ -12,8 +12,8 @@ struct OfferListView: View {
   var onBack: () -> Void = {}
   var onAccepted: () -> Void = {}
   var onSelectRunner: (_ proposalID: Int64, _ offerID: Int64) -> Void = { _, _ in }
-  /// 지원자 카드의 '대화 보기' → 해당 지원자와의 채팅 상세. nil 이면 버튼을 숨긴다.
-  var onOpenChat: ((Offer) -> Void)?
+  /// 지원자 카드의 '대화 보기' → 그 지원의 대화방(roomID). nil 이거나 지원에 대화방 ID 가 없으면 버튼을 숨긴다.
+  var onOpenChat: ((_ roomID: Int64) -> Void)?
 
   @State private var isSelectModalPresented: Bool = false
   @State private var selectedRunner: Offer?
@@ -23,7 +23,7 @@ struct OfferListView: View {
     onBack: @escaping () -> Void = {},
     onAccepted: @escaping () -> Void = {},
     onSelectRunner: @escaping (_ proposalID: Int64, _ offerID: Int64) -> Void = { _, _ in },
-    onOpenChat: ((Offer) -> Void)? = nil
+    onOpenChat: ((_ roomID: Int64) -> Void)? = nil
   ) {
     _viewModel = State(initialValue: viewModel)
     self.onBack = onBack
@@ -91,9 +91,17 @@ struct OfferListView: View {
         nickname: runner.runnerName,
         level: runner.runnerLevel,
         appliedAt: DisplayFormatter.appliedAtString(runner.createdAt),
-        onOpenChat: onOpenChat.map { open in { open(runner) } }
+        onOpenChat: openChatAction(for: runner)
       )
     }
+  }
+
+  /// 대화방 ID 는 지원 ID 와 다르다. 서버가 대화방 ID 를 주지 않은 지원(데이터 이상)은 갈 곳이 없어 버튼을 숨긴다.
+  private func openChatAction(for runner: Offer) -> (() -> Void)? {
+    guard let onOpenChat, let roomID = runner.chatRoomID else {
+      return nil
+    }
+    return { onOpenChat(roomID) }
   }
 
   private var headerSection: some View {

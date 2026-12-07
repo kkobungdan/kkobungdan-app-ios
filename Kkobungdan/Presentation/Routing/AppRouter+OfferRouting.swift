@@ -79,9 +79,10 @@ extension AppRouter {
         },
         onSelectRunner: { proposalID, offerID in
           path.wrappedValue.append(.runnerDetail(proposalID: proposalID, offerID: offerID))
+        },
+        onOpenChat: { roomID in
+          path.wrappedValue.append(.chatRoom(roomID: roomID))
         }
-        // TODO: PR4 — 서버 지원 응답에 chatRoomID 가 생기면 '대화 보기'(onOpenChat)를 다시 연결한다.
-        //       대화방 ID 는 지원 ID 와 달라 지금은 지원에서 대화방을 찾을 수 없어 버튼을 숨긴다.
       )
       .navigationBarBackButtonHidden(true)
     default:

@@ -203,7 +203,8 @@ actor DummyBackendStore {
       runnerName: DummySession.displayName(for: runnerID),
       runnerLevel: DummySession.level(for: runnerID),
       status: .waiting,
-      createdAt: Date()
+      createdAt: Date(),
+      chatRoomID: nil
     )
     offers.append(offer)
     updateChatRoom(offerID: newID, status: .active, reason: nil, systemMessage: DummyChatSystemText.started)
@@ -212,13 +213,14 @@ actor DummyBackendStore {
       appendChatMessage(roomID: roomID, senderID: runnerID, text: message, clientMessageID: nil)
     }
     promoteToOfferedIfNeeded(proposalID: proposalID)
-    return offer
+    return withChatRoom(offer)
   }
 
   func fetchOffersByProposal(proposalID: Int64, status: [OfferStatus]) -> [Offer] {
     offers
       .filter { $0.proposalID == proposalID && (status.isEmpty || status.contains($0.status)) }
       .sorted { $0.createdAt > $1.createdAt }
+      .map(withChatRoom)
   }
 
   /// `GET /v1/offer/{offerId}` 인메모리 흉내.
@@ -300,12 +302,12 @@ actor DummyBackendStore {
       offers[offerIndex] = done
       updateChatRoom(offerID: offer.id, status: .closed, reason: .allConfirmed, systemMessage: DummyChatSystemText.completed)
       proposals[proposalIndex] = with(proposal, status: .allCompleted)
-      return done
+      return withChatRoom(done)
     }
     let updated = with(offer, status: .runnerCompleted)
     offers[offerIndex] = updated
     updateChatRoom(offerID: offer.id, status: .active, reason: nil, systemMessage: DummyChatSystemText.waitingOrdererComplete)
-    return updated
+    return withChatRoom(updated)
   }
 
   /// 러너 분쟁 제기. `POST /v1/offer/{id}/dispute`
@@ -327,7 +329,7 @@ actor DummyBackendStore {
       reasonQuestionID: reasonQuestionID,
       detailReason: detailReason
     )
-    return updated
+    return withChatRoom(updated)
   }
 
   /// 분쟁 증빙 조회. `GET /v1/dispute-evidence?proposalId=` · `?offerId=`
@@ -483,7 +485,22 @@ actor DummyBackendStore {
       runnerName: offer.runnerName,
       runnerLevel: offer.runnerLevel,
       status: status,
-      createdAt: offer.createdAt
+      createdAt: offer.createdAt,
+      chatRoomID: offer.chatRoomID
+    )
+  }
+
+  /// 응답용 지원. 서버처럼 그 지원의 대화방 ID 를 채운다 (대화방은 지원할 때 만들어진다).
+  private func withChatRoom(_ offer: Offer) -> Offer {
+    Offer(
+      id: offer.id,
+      proposalID: offer.proposalID,
+      runnerID: offer.runnerID,
+      runnerName: offer.runnerName,
+      runnerLevel: offer.runnerLevel,
+      status: offer.status,
+      createdAt: offer.createdAt,
+      chatRoomID: chatRoomID(offerID: offer.id)
     )
   }
 }
@@ -540,7 +557,9 @@ extension DummyBackendStore {
       status: participant.room.status,
       proposalStatus: participant.proposal.status,
       offerStatus: participant.offer.status,
-      myLastReadSeq: participant.room.lastReadSeqByUserID[DummySession.currentUserID] ?? 0
+      myLastReadSeq: participant.room.lastReadSeqByUserID[DummySession.currentUserID] ?? 0,
+      errandFee: participant.proposal.errandFee,
+      deadline: participant.proposal.deadline
     )
   }
 

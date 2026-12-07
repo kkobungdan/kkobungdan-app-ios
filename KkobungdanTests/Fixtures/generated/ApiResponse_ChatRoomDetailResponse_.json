@@ -5,6 +5,8 @@
     "proposalId": 0,
     "offerId": 0,
     "proposalTitle": "string",
+    "errandFee": 0,
+    "deadline": "2026-06-12T18:00:00",
     "myRole": "ORDERER",
     "partnerId": "string",
     "partnerName": "string",

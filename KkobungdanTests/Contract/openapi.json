@@ -5435,6 +5435,7 @@
                     "ordererConfirmedAt": null,
                     "disputedAt": null,
                     "resolvedAt": null,
+                    "chatRoomId": 42,
                     "createdAt": "2026-06-01T12:00:00+09:00"
                   },
                   "message": "지원이 접수되었습니다."
@@ -5724,6 +5725,7 @@
                           "ordererConfirmedAt": null,
                           "disputedAt": null,
                           "resolvedAt": null,
+                          "chatRoomId": 42,
                           "createdAt": "2026-06-01T12:00:00+09:00"
                         }
                       ],
@@ -5750,6 +5752,7 @@
                           "ordererConfirmedAt": null,
                           "disputedAt": null,
                           "resolvedAt": null,
+                          "chatRoomId": 42,
                           "createdAt": "2026-06-01T12:00:00+09:00"
                         }
                       ],
@@ -5776,6 +5779,7 @@
                           "ordererConfirmedAt": null,
                           "disputedAt": null,
                           "resolvedAt": null,
+                          "chatRoomId": 42,
                           "createdAt": "2026-06-01T12:00:00+09:00"
                         }
                       ],
@@ -5802,6 +5806,7 @@
                           "ordererConfirmedAt": "2026-06-01T12:10:00+09:00",
                           "disputedAt": null,
                           "resolvedAt": null,
+                          "chatRoomId": 42,
                           "createdAt": "2026-06-01T12:00:00+09:00"
                         }
                       ],
@@ -5828,6 +5833,7 @@
                           "ordererConfirmedAt": null,
                           "disputedAt": "2026-06-01T12:10:00+09:00",
                           "resolvedAt": null,
+                          "chatRoomId": 42,
                           "createdAt": "2026-06-01T12:00:00+09:00"
                         }
                       ],
@@ -5854,6 +5860,7 @@
                           "ordererConfirmedAt": null,
                           "disputedAt": null,
                           "resolvedAt": null,
+                          "chatRoomId": 42,
                           "createdAt": "2026-06-01T12:00:00+09:00"
                         }
                       ],
@@ -5880,6 +5887,7 @@
                           "ordererConfirmedAt": null,
                           "disputedAt": null,
                           "resolvedAt": null,
+                          "chatRoomId": 42,
                           "createdAt": "2026-06-01T12:00:00+09:00"
                         }
                       ],
@@ -6130,6 +6138,7 @@
                             "ordererConfirmedAt": null,
                             "disputedAt": null,
                             "resolvedAt": null,
+                            "chatRoomId": 42,
                             "createdAt": "2026-06-01T12:00:00+09:00"
                           }
                         ],
@@ -6164,6 +6173,7 @@
                             "ordererConfirmedAt": null,
                             "disputedAt": null,
                             "resolvedAt": null,
+                            "chatRoomId": 42,
                             "createdAt": "2026-06-01T12:00:00+09:00"
                           }
                         ],
@@ -6198,6 +6208,7 @@
                             "ordererConfirmedAt": null,
                             "disputedAt": null,
                             "resolvedAt": null,
+                            "chatRoomId": 42,
                             "createdAt": "2026-06-01T12:00:00+09:00"
                           }
                         ],
@@ -6232,6 +6243,7 @@
                             "ordererConfirmedAt": "2026-06-01T12:10:00+09:00",
                             "disputedAt": null,
                             "resolvedAt": null,
+                            "chatRoomId": 42,
                             "createdAt": "2026-06-01T12:00:00+09:00"
                           }
                         ],
@@ -6266,6 +6278,7 @@
                             "ordererConfirmedAt": null,
                             "disputedAt": "2026-06-01T12:10:00+09:00",
                             "resolvedAt": null,
+                            "chatRoomId": 42,
                             "createdAt": "2026-06-01T12:00:00+09:00"
                           }
                         ],
@@ -6300,6 +6313,7 @@
                             "ordererConfirmedAt": null,
                             "disputedAt": null,
                             "resolvedAt": null,
+                            "chatRoomId": 42,
                             "createdAt": "2026-06-01T12:00:00+09:00"
                           }
                         ],
@@ -6334,6 +6348,7 @@
                             "ordererConfirmedAt": null,
                             "disputedAt": null,
                             "resolvedAt": null,
+                            "chatRoomId": 42,
                             "createdAt": "2026-06-01T12:00:00+09:00"
                           }
                         ],
@@ -6526,6 +6541,7 @@
                         "ordererConfirmedAt": null,
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00",
                         "openChatUrl": null
                       },
@@ -6551,6 +6567,7 @@
                         "ordererConfirmedAt": null,
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00",
                         "openChatUrl": "https://open.kakao.com/o/example"
                       },
@@ -6576,6 +6593,7 @@
                         "ordererConfirmedAt": null,
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00",
                         "openChatUrl": "https://open.kakao.com/o/example"
                       },
@@ -6601,6 +6619,7 @@
                         "ordererConfirmedAt": "2026-06-01T12:10:00+09:00",
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00",
                         "openChatUrl": "https://open.kakao.com/o/example"
                       },
@@ -6626,6 +6645,7 @@
                         "ordererConfirmedAt": null,
                         "disputedAt": "2026-06-01T12:10:00+09:00",
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00",
                         "openChatUrl": "https://open.kakao.com/o/example"
                       },
@@ -6651,6 +6671,7 @@
                         "ordererConfirmedAt": null,
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00",
                         "openChatUrl": null
                       },
@@ -6676,6 +6697,7 @@
                         "ordererConfirmedAt": null,
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00",
                         "openChatUrl": null
                       },
@@ -7121,6 +7143,7 @@
                         "ordererConfirmedAt": null,
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00"
                       },
                       "message": "완료 처리되었습니다."
@@ -7145,6 +7168,7 @@
                         "ordererConfirmedAt": "2026-06-01T12:10:00+09:00",
                         "disputedAt": null,
                         "resolvedAt": null,
+                        "chatRoomId": 42,
                         "createdAt": "2026-06-01T12:00:00+09:00"
                       },
                       "message": "완료 처리되었습니다."
@@ -7408,6 +7432,7 @@
                     "ordererConfirmedAt": null,
                     "disputedAt": "2026-06-01T12:10:00+09:00",
                     "resolvedAt": null,
+                    "chatRoomId": 42,
                     "createdAt": "2026-06-01T12:00:00+09:00"
                   },
                   "message": "분쟁이 접수되었습니다."
@@ -7815,7 +7840,7 @@
           "채팅"
         ],
         "summary": "채팅 목록 조회",
-        "description": "행님·꼬붕 역할과 관계없이 내가 참여한 모든 채팅방을 마지막 채팅이 최신인 순서로 조회합니다. 채팅이 없는 채팅방은 생성 시각으로 정렬합니다. 목록 조회는 읽음 처리하지 않습니다. 다음 페이지는 응답의 nextCursor를 cursor로 넘겨 조회합니다.",
+        "description": "행님·꼬붕 역할과 관계없이 내가 참여한 모든 채팅방을 마지막 채팅이 최신인 순서로 조회합니다. 채팅이 없는 채팅방은 생성 시각으로 정렬합니다. 목록 조회는 읽음 처리하지 않습니다. 다음 페이지는 응답의 nextCursor를 cursor로 넘겨 조회합니다. proposalId를 주면 그 요청에 걸린 내 채팅방만 같은 순서·페이지로 조회합니다. 내 채팅방이 없는 요청이면 빈 목록입니다.",
         "operationId": "list_chat_rooms_v1_chat_room_get",
         "security": [
           {
@@ -7823,6 +7848,25 @@
           }
         ],
         "parameters": [
+          {
+            "name": "proposalId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "이 요청의 내 채팅방만 조회",
+              "title": "Proposalid"
+            },
+            "description": "이 요청의 내 채팅방만 조회"
+          },
           {
             "name": "cursor",
             "in": "query",
@@ -8337,6 +8381,8 @@
                     "proposalId": 1,
                     "offerId": 10,
                     "proposalTitle": "편의점 담배 심부름",
+                    "errandFee": 5000,
+                    "deadline": "2026-06-02T12:00:00+09:00",
                     "myRole": "ORDERER",
                     "partnerId": "550e8400-e29b-41d4-a716-446655440001",
                     "partnerName": "Runner One",
@@ -23327,6 +23373,17 @@
             "title": "Proposaltitle",
             "description": "요청 제목"
           },
+          "errandFee": {
+            "type": "integer",
+            "title": "Errandfee",
+            "description": "요청 심부름비. 요청 상세의 errandFee와 같다"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Deadline",
+            "description": "요청 마감 시각. 요청 상세의 deadline과 같다"
+          },
           "myRole": {
             "$ref": "#/components/schemas/ChatRole",
             "description": "이 채팅방에서 나의 역할"
@@ -23390,6 +23447,8 @@
           "proposalId",
           "offerId",
           "proposalTitle",
+          "errandFee",
+          "deadline",
           "myRole",
           "partnerId",
           "partnerName",
@@ -24706,6 +24765,18 @@
             ],
             "title": "Resolvedat"
           },
+          "chatRoomId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chatroomid",
+            "description": "이 지원의 채팅방 ID. 지원할 때 만들어지므로 항상 값이 있다. 채팅방이 없는 데이터 이상이면 null"
+          },
           "openChatUrl": {
             "anyOf": [
               {
@@ -24835,6 +24906,18 @@
               }
             ],
             "title": "Resolvedat"
+          },
+          "chatRoomId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chatroomid",
+            "description": "이 지원의 채팅방 ID. 지원할 때 만들어지므로 항상 값이 있다. 채팅방이 없는 데이터 이상이면 null"
           },
           "createdAt": {
             "type": "string",
@@ -24968,6 +25051,18 @@
               }
             ],
             "title": "Resolvedat"
+          },
+          "chatRoomId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chatroomid",
+            "description": "이 지원의 채팅방 ID. 지원할 때 만들어지므로 항상 값이 있다. 채팅방이 없는 데이터 이상이면 null"
           },
           "createdAt": {
             "type": "string",
