@@ -40,7 +40,7 @@ struct MyProposalDetailView: View {
     guard let proposal = viewModel.proposal else {
       return []
     }
-    return ActivityStatusBadge.badges(proposal: proposal)
+    return ActivityStatusBadge.badges(proposalStatus: proposal.status)
   }
 
   var body: some View {

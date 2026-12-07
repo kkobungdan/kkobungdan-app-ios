@@ -187,24 +187,6 @@ final class ChatListViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.filteredRooms.map(\.id), [3, 4])
     }
 
-    func test_배지는_수행_기록_카드처럼_지원_상태로_정한다() {
-        XCTAssertEqual(
-            ActivityStatusBadge.chatBadge(proposalStatus: .offered, offerStatus: .waiting).text, "대기중"
-        )
-        XCTAssertEqual(
-            ActivityStatusBadge.chatBadge(proposalStatus: .orderCompleted, offerStatus: .runnerCompleted).text, "진행중"
-        )
-        XCTAssertEqual(
-            ActivityStatusBadge.chatBadge(proposalStatus: .allCompleted, offerStatus: .allCompleted).text, "완료"
-        )
-        XCTAssertEqual(
-            ActivityStatusBadge.chatBadge(proposalStatus: .disputed, offerStatus: .disputed).text, "분쟁중"
-        )
-        XCTAssertEqual(
-            ActivityStatusBadge.chatBadge(proposalStatus: .matched, offerStatus: .rejected).text, "취소"
-        )
-    }
-
     func test_안읽음_필터는_안읽은_메시지가_있는_대화방만_보여준다() async {
         let viewModel = await loadedViewModel(rooms: [
             room(id: 1, status: .closed, unread: 2), room(id: 2, status: .active), room(id: 3, status: .active, unread: 1)

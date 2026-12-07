@@ -196,7 +196,7 @@ struct ActivityView: View {
       date: DisplayFormatter.dateString(proposal.deadline),
       time: DisplayFormatter.timeString(proposal.deadline),
       fee: DisplayFormatter.feeString(proposal.errandFee),
-      badges: ActivityStatusBadge.badges(myProposal: proposal)
+      badges: ActivityStatusBadge.badges(proposalStatus: proposal.status)
     )
   }
 
@@ -208,7 +208,7 @@ struct ActivityView: View {
       date: DisplayFormatter.dateString(proposal?.deadline ?? offer.createdAt),
       time: DisplayFormatter.timeString(proposal?.deadline ?? offer.createdAt),
       fee: proposal.map { DisplayFormatter.feeString($0.errandFee) } ?? "",
-      badges: ActivityStatusBadge.badges(myOffer: offer)
+      badges: [ActivityStatusBadge.badge(offerStatus: offer.status)]
     )
   }
 }
