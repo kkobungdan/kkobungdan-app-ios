@@ -4,6 +4,7 @@
 //
 //  채팅 탭 루트 VM. 탭바 채팅 뱃지(안읽음 수)도 이 VM 이 제공한다.
 //  목록은 서버 순서 그대로 첫 페이지부터, 마지막 방이 보이면 nextCursor 로 다음 페이지를 붙인다.
+//  앱 전체의 채팅 실시간 연결(WebSocket)도 이 VM 이 열고 닫는다 — 메인 화면이 살아 있는 동안 구독한다.
 //
 
 import Foundation
@@ -47,15 +48,24 @@ final class ChatListViewModel: LoadableViewModel {
   private let fetchChatRoomsUseCase: FetchChatRoomsUseCase
   private let fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase
   private let markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase
+  private let observeChatEventsUseCase: ObserveChatEventsUseCase
+  private let startChatRealtimeUseCase: StartChatRealtimeUseCase
+  private let stopChatRealtimeUseCase: StopChatRealtimeUseCase
 
   init(
     fetchChatRoomsUseCase: FetchChatRoomsUseCase,
     fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase,
-    markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase
+    markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase,
+    observeChatEventsUseCase: ObserveChatEventsUseCase,
+    startChatRealtimeUseCase: StartChatRealtimeUseCase,
+    stopChatRealtimeUseCase: StopChatRealtimeUseCase
   ) {
     self.fetchChatRoomsUseCase = fetchChatRoomsUseCase
     self.fetchChatUnreadCountUseCase = fetchChatUnreadCountUseCase
     self.markAllChatRoomsReadUseCase = markAllChatRoomsReadUseCase
+    self.observeChatEventsUseCase = observeChatEventsUseCase
+    self.startChatRealtimeUseCase = startChatRealtimeUseCase
+    self.stopChatRealtimeUseCase = stopChatRealtimeUseCase
   }
 
   var filteredRooms: [ChatRoom] {
@@ -129,6 +139,64 @@ final class ChatListViewModel: LoadableViewModel {
     }
   }
 
+  // MARK: - 실시간
+
+  /// 채팅 실시간 연결을 연다 (포그라운드 · 로그인된 메인 화면).
+  @MainActor
+  func startRealtime() async {
+    await startChatRealtimeUseCase.execute()
+  }
+
+  /// 채팅 실시간 연결을 닫는다 (백그라운드 · 메인 화면을 떠남).
+  @MainActor
+  func stopRealtime() async {
+    await stopChatRealtimeUseCase.execute()
+  }
+
+  /// 실시간 사건을 받아 목록 · 안읽음에 반영한다. 구독한 Task 가 취소되거나 연결 객체가 끝낼 때까지 돈다.
+  @MainActor
+  func observeEvents() async {
+    for await event in await observeChatEventsUseCase.execute() {
+      await handle(event)
+    }
+  }
+
+  @MainActor
+  func handle(_ event: ChatEvent) async {
+    switch event {
+    case .connected:
+      // 끊긴 동안의 사건은 다시 오지 않는다 — 목록 · 안읽음을 서버에서 다시 받는다.
+      await load()
+    case let .messageCreated(roomID, message):
+      guard let index = rooms.firstIndex(where: { $0.id == roomID }) else {
+        // 처음 보는 방(새 지원 등) — 서버 목록을 다시 받는다.
+        await load()
+        return
+      }
+      // 서버 정렬(마지막 채팅 최신순)과 같게 그 방을 맨 위로 올린다. 안읽음은 unreadUpdated 가 바꾼다.
+      var room = rooms.remove(at: index)
+      room.lastMessage = message.text
+      room.lastMessageAt = message.sentAt
+      rooms.insert(room, at: 0)
+    case let .roomUpdated(update):
+      guard let index = rooms.firstIndex(where: { $0.id == update.roomID }) else {
+        return
+      }
+      rooms[index].status = update.status
+      rooms[index].proposalStatus = update.proposalStatus
+      rooms[index].offerStatus = update.offerStatus
+    case let .unreadUpdated(roomID, roomUnreadCount, totalUnreadCount):
+      if let index = rooms.firstIndex(where: { $0.id == roomID }) {
+        rooms[index].unreadCount = roomUnreadCount
+      }
+      unreadCount = totalUnreadCount
+      loadedUnreadCount = totalUnreadCount
+    case .readUpdated:
+      // 상대 읽음 위치는 채팅방 화면만 쓴다.
+      break
+    }
+  }
+
   @MainActor
   private func reloadFirstPage() async throws {
     loadGeneration += 1
@@ -147,7 +215,10 @@ extension ChatListViewModel {
     let viewModel = ChatListViewModel(
       fetchChatRoomsUseCase: FetchChatRoomsUseCase(repository: DIContainer.chatRepository),
       fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase(repository: DIContainer.chatRepository),
-      markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: DIContainer.chatRepository)
+      markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: DIContainer.chatRepository),
+      observeChatEventsUseCase: ObserveChatEventsUseCase(repository: DIContainer.chatRealtimeRepository),
+      startChatRealtimeUseCase: StartChatRealtimeUseCase(repository: DIContainer.chatRealtimeRepository),
+      stopChatRealtimeUseCase: StopChatRealtimeUseCase(repository: DIContainer.chatRealtimeRepository)
     )
     viewModel.rooms = [
       ChatRoom(

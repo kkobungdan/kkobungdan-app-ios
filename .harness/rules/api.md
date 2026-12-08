@@ -10,6 +10,7 @@ paths:
 # API 연동 · DTO · 오류
 
 서버 스펙 원본: `KkobungdanTests/Contract/openapi.json` (`Scripts/sync-openapi.py` 로 갱신 — 손으로 고치지 않는다).
+OpenAPI 밖 계약(예: 채팅 WebSocket)은 `docs/API/` 에 문서로 두고, 디코딩 테스트로 고정한다 (`docs/API/chat-websocket.md`).
 
 ## 호출
 

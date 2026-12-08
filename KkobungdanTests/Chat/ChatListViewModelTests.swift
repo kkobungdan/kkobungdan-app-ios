@@ -5,6 +5,8 @@
 //  채팅 목록은 서버가 준 순서를 그대로 쓰고, 필터(전체 · 안 읽음 · 진행중)만 고른다.
 //  '진행중' = 대화방 status ACTIVE (decisions/0001-chat-display-state.md).
 //  다음 페이지는 nextCursor 로 이어 붙이고, 헤더 · 탭 배지는 서버 안읽음 합계(unread-count)다.
+//  실시간 사건(WebSocket): 새 메시지는 그 방만 바꿔 맨 위로(서버 정렬 '마지막 채팅 최신순'과 같다), 목록에 없는 방이면
+//  첫 페이지를 다시 받는다. 안읽음 · 방 상태는 서버 값을 그대로 넣고, 연결되면 놓친 것을 REST 로 다시 받는다.
 //
 
 @testable import Kkobungdan
@@ -21,14 +23,17 @@ final class ChatListViewModelTests: XCTestCase {
     }
 
     private var repository: FakeChatRepository!
+    private var realtime: FakeChatRealtimeRepository!
 
     override func setUp() {
         super.setUp()
         repository = FakeChatRepository()
+        realtime = FakeChatRealtimeRepository()
     }
 
     override func tearDown() {
         repository = nil
+        realtime = nil
         super.tearDown()
     }
 
@@ -36,8 +41,15 @@ final class ChatListViewModelTests: XCTestCase {
         ChatListViewModel(
             fetchChatRoomsUseCase: FetchChatRoomsUseCase(repository: repository),
             fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase(repository: repository),
-            markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: repository)
+            markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: repository),
+            observeChatEventsUseCase: ObserveChatEventsUseCase(repository: realtime),
+            startChatRealtimeUseCase: StartChatRealtimeUseCase(repository: realtime),
+            stopChatRealtimeUseCase: StopChatRealtimeUseCase(repository: realtime)
         )
+    }
+
+    private func message(_ id: Int64, _ text: String) -> ChatMessage {
+        ChatMessage(id: id, seq: id, sender: .counterpart, text: text, sentAt: Date(timeIntervalSince1970: Double(id)))
     }
 
     private func loadedViewModel(rooms: [ChatRoom]) async -> ChatListViewModel {
@@ -52,6 +64,85 @@ final class ChatListViewModelTests: XCTestCase {
         let viewModel = makeViewModel()
         await viewModel.load()
         return viewModel
+    }
+
+    // MARK: - 실시간
+
+    func test_새_메시지가_오면_그_방의_마지막_메시지와_시각을_바꾸고_맨_위로_올린다() async {
+        let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active), room(id: 2, status: .active)])
+
+        await viewModel.handle(.messageCreated(roomID: 2, message: message(9, "도착했어요")))
+
+        XCTAssertEqual(viewModel.rooms.map(\.id), [2, 1])
+        XCTAssertEqual(viewModel.rooms.first?.lastMessage, "도착했어요")
+        XCTAssertEqual(viewModel.rooms.first?.lastMessageAt, Date(timeIntervalSince1970: 9))
+        XCTAssertEqual(repository.requestedCursors, [nil], "목록에 있는 방이면 다시 받지 않는다")
+    }
+
+    func test_목록에_없는_방의_새_메시지면_첫_페이지를_다시_받는다() async {
+        let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active)])
+        repository.rooms = [room(id: 3, status: .active), room(id: 1, status: .active)]
+
+        await viewModel.handle(.messageCreated(roomID: 3, message: message(1, "안녕하세요")))
+
+        XCTAssertEqual(repository.requestedCursors, [nil, nil])
+        XCTAssertEqual(viewModel.rooms.map(\.id), [3, 1])
+    }
+
+    func test_안읽음_사건이면_그_방_안읽음과_전체_합계를_바꾼다() async {
+        let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active, unread: 0)])
+
+        await viewModel.handle(.unreadUpdated(roomID: 1, unreadCount: 3, totalUnreadCount: 7))
+
+        XCTAssertEqual(viewModel.rooms.first?.unreadCount, 3)
+        XCTAssertEqual(viewModel.unreadCount, 7)
+        XCTAssertEqual(viewModel.loadedUnreadCount, 7)
+    }
+
+    func test_방_상태_사건이면_그_방의_전송_가능_여부와_의뢰_지원_상태를_바꾼다() async {
+        let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active)])
+
+        await viewModel.handle(.roomUpdated(ChatRoomStateUpdate(
+            roomID: 1, status: .closed, proposalStatus: .allCompleted, offerStatus: .allCompleted, version: 3
+        )))
+
+        XCTAssertEqual(viewModel.rooms.first?.status, .closed)
+        XCTAssertEqual(viewModel.rooms.first?.proposalStatus, .allCompleted)
+        XCTAssertEqual(viewModel.rooms.first?.offerStatus, .allCompleted)
+    }
+
+    func test_연결되면_목록과_안읽음을_다시_받는다() async {
+        let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active)])
+        repository.unreadTotal = 4
+
+        await viewModel.handle(.connected)
+
+        XCTAssertEqual(repository.requestedCursors, [nil, nil])
+        XCTAssertEqual(viewModel.unreadCount, 4)
+    }
+
+    func test_구독하면_실시간_사건을_받아_반영한다() async {
+        let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active)])
+        let observing = Task { await viewModel.observeEvents() }
+        for _ in 0 ..< 1000 where realtime.subscriberCount == 0 {
+            await Task.yield()
+        }
+
+        realtime.send(.unreadUpdated(roomID: 1, unreadCount: 2, totalUnreadCount: 2))
+        realtime.finish()
+        await observing.value
+
+        XCTAssertEqual(viewModel.unreadCount, 2)
+    }
+
+    func test_실시간_연결을_열고_닫는다() async {
+        let viewModel = makeViewModel()
+
+        await viewModel.startRealtime()
+        await viewModel.stopRealtime()
+
+        XCTAssertEqual(realtime.startCount, 1)
+        XCTAssertEqual(realtime.stopCount, 1)
     }
 
     // MARK: - 페이지
