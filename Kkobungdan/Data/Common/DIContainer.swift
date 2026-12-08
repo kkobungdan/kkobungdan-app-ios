@@ -55,6 +55,10 @@ enum DIContainer {
   static let chatRepository: ChatRepositoryProtocol =
     isDummy ? TestChatRepositoryImpl(store: dummyStore) : ChatRepository(client: .shared)
 
+  /// 채팅 WebSocket (사용자당 1개 — 앱 전체가 같은 인스턴스를 쓴다). 더미 모드는 연결하지 않는다.
+  static let chatRealtimeRepository: ChatRealtimeRepositoryProtocol =
+    isDummy ? TestChatRealtimeRepositoryImpl() : ChatRealtimeRepository()
+
   static let appUpdateRepository: AppUpdateRepositoryProtocol =
     isDummy ? TestAppUpdateRepositoryImpl() : RemoteConfigAppUpdateRepository()
 }

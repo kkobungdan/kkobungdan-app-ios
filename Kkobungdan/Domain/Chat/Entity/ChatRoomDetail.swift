@@ -17,11 +17,16 @@ struct ChatRoomDetail: Equatable {
   let myRole: ChatRole
   /// 대화 상대 이름. 탈퇴했으면 서버가 "탈퇴한 사용자" 로 내려준다.
   let partnerName: String
-  let status: ChatRoomStatus
-  let proposalStatus: ProposalStatus
-  let offerStatus: OfferStatus
+  // 상태 · 상대 읽음 위치 · version 은 실시간 사건(chat.room.updated · chat.read.updated)으로 바뀐다.
+  var status: ChatRoomStatus
+  var proposalStatus: ProposalStatus
+  var offerStatus: OfferStatus
   /// 서버에 기록된 내 읽음 위치. 이 seq 이하로는 읽음 요청을 보내지 않는다.
   let myLastReadSeq: Int64
+  /// 상대가 읽은 위치. 이보다 큰 seq 의 내 메시지는 '1'(상대 안읽음)로 보인다.
+  var partnerLastReadSeq: Int64
+  /// 상태 · 읽음 위치가 바뀔 때마다 1 증가. 이보다 작은 version 의 실시간 사건은 버린다.
+  var version: Int64
   /// 요청 수행비 (요청 상세의 errandFee 와 같다)
   let errandFee: Int
   /// 요청 마감 시각 (요청 상세의 deadline 과 같다)

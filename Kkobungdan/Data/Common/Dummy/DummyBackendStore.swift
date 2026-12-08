@@ -558,6 +558,9 @@ extension DummyBackendStore {
       proposalStatus: participant.proposal.status,
       offerStatus: participant.offer.status,
       myLastReadSeq: participant.room.lastReadSeqByUserID[DummySession.currentUserID] ?? 0,
+      partnerLastReadSeq: participant.room.lastReadSeqByUserID[participant.counterpartID] ?? 0,
+      // 더미는 실시간 연결이 없어 version 을 쓰지 않는다
+      version: 0,
       errandFee: participant.proposal.errandFee,
       deadline: participant.proposal.deadline
     )

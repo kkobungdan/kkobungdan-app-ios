@@ -7,31 +7,35 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01EA9A715AD7E7784B9164FA /* PushPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05C10C173B06901F26C985A /* PushPayloadTests.swift */; };
 		0BA453AEE46497A9D196B702 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EC4B64719BF76ECF765355C1 /* Foundation.framework */; };
 		12E3ED250D00487962861138 /* Contract in Resources */ = {isa = PBXBuildFile; fileRef = B6AFA8466E90BB29072E4AFB /* Contract */; };
+		1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */; };
 		17998B892FB327F500519818 /* KakaoSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 17998B882FB327F500519818 /* KakaoSDK */; };
 		17998B8C2FB3300000519818 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 17998B8B2FB3300000519818 /* FirebaseMessaging */; };
 		17998B8D2FB3300000519818 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 17998B8E2FB3300000519818 /* FirebaseRemoteConfig */; };
 		46C6A63F69E8C72BAF978B8B /* ChatRoomViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */; };
 		505E53F37836BD011CAD30C2 /* AppIconBadgeUpdaterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C5EC30B7B1D2FEF57307916 /* AppIconBadgeUpdaterTests.swift */; };
 		51C3EC1C17DD888E91B05D34 /* OpenAPIContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 769A8E30735BE0CF6AAD18CD /* OpenAPIContractTests.swift */; };
+		91D9AAF3D6DFD9C0AF9A8487 /* AppRouterPushRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */; };
+		9958A4B728393F96726E132E /* FakeWebSocketConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 010D35B94D34F1C2618AE824 /* FakeWebSocketConnection.swift */; };
 		A00E989D86E760420C109F8D /* generated in Resources */ = {isa = PBXBuildFile; fileRef = F08BF9D1714EBF74399CB740 /* generated */; };
+		A0EBDCE5E106B61DDABF5B4E /* ChatSocketEventDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E27E9B7FCEC8F6DB9D6C1F68 /* ChatSocketEventDecodingTests.swift */; };
 		A1B2C3D40000000000000002 /* HTTPClientAuthTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* HTTPClientAuthTests.swift */; };
 		A1B2C3D40000000000000012 /* NotificationDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000011 /* NotificationDecodingTests.swift */; };
+		B3CE3843AAA8FDD17C589101 /* ActivityStatusBadgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */; };
 		B470AF9861466AE06FEDAC6A /* ChatListViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */; };
 		BC861768FC31012FA8F8D13B /* DummyBackendStoreChatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */; };
-		01EA9A715AD7E7784B9164FA /* PushPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F05C10C173B06901F26C985A /* PushPayloadTests.swift */; };
-		91D9AAF3D6DFD9C0AF9A8487 /* AppRouterPushRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */; };
+		BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */; };
 		C5CF9846CF9B95D85CFB3628 /* FakeChatRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91768108F3187816307E0133 /* FakeChatRepository.swift */; };
 		DB5959DADF0784B16883CF35 /* StubURLProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */; };
 		DE09753A6B30A1D389ED4FE1 /* AppRouterChatPushRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABB743CE5750DAEBA48DBE74 /* AppRouterChatPushRoutingTests.swift */; };
 		E15FB245CC324274FEC4A9C9 /* ChatPushPayloadTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E12A514CCD2A1F689DEB0B4 /* ChatPushPayloadTests.swift */; };
+		F2BBBC8087E6437B5B1804AF /* OfferRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51105F8C1CAA7F71A6A26CED /* OfferRepositoryTests.swift */; };
 		F576D09AF630983A2AB8D0ED /* ChatRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */; };
 		F99612F3153F0AE298B15F35 /* ChatPushPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */; };
-		1402228D06854C836A3CEF55 /* FakeOfferRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */; };
-		BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */; };
-		B3CE3843AAA8FDD17C589101 /* ActivityStatusBadgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */; };
-		F2BBBC8087E6437B5B1804AF /* OfferRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51105F8C1CAA7F71A6A26CED /* OfferRepositoryTests.swift */; };
+		F9F886DA09C628940479165F /* ChatRealtimeRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B6A3F0D90C52C48154EE0E /* ChatRealtimeRepositoryTests.swift */; };
+		94A584238EFB5B7416A52441 /* FakeChatRealtimeRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1DDA73BFDB078290FD0DE94 /* FakeChatRealtimeRepository.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -45,9 +49,14 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		010D35B94D34F1C2618AE824 /* FakeWebSocketConnection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeWebSocketConnection.swift; sourceTree = "<group>"; };
+		069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeProposalRepository.swift; sourceTree = "<group>"; };
 		10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRepositoryTests.swift; sourceTree = "<group>"; };
+		20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeOfferRepository.swift; sourceTree = "<group>"; };
+		24B6A3F0D90C52C48154EE0E /* ChatRealtimeRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRealtimeRepositoryTests.swift; sourceTree = "<group>"; };
 		4C5EC30B7B1D2FEF57307916 /* AppIconBadgeUpdaterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconBadgeUpdaterTests.swift; sourceTree = "<group>"; };
 		4CCDB922354A64DABBCBDCD9 /* KkobungdanTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KkobungdanTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		51105F8C1CAA7F71A6A26CED /* OfferRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfferRepositoryTests.swift; sourceTree = "<group>"; };
 		769A8E30735BE0CF6AAD18CD /* OpenAPIContractTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OpenAPIContractTests.swift; sourceTree = "<group>"; };
 		78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatRoomViewModelTests.swift; sourceTree = "<group>"; };
 		7F6958982F5863060051C58F /* Kkobungdan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kkobungdan.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -59,16 +68,15 @@
 		ABB743CE5750DAEBA48DBE74 /* AppRouterChatPushRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterChatPushRoutingTests.swift; sourceTree = "<group>"; };
 		B6AFA8466E90BB29072E4AFB /* Contract */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; path = Contract; sourceTree = "<group>"; };
 		C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DummyBackendStoreChatTests.swift; sourceTree = "<group>"; };
-		F05C10C173B06901F26C985A /* PushPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushPayloadTests.swift; sourceTree = "<group>"; };
-		D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterPushRoutingTests.swift; sourceTree = "<group>"; };
 		CEE71CEDCC1732445E3E56A3 /* StubURLProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StubURLProtocol.swift; sourceTree = "<group>"; };
+		D7187741356904450D32A76B /* AppRouterPushRoutingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouterPushRoutingTests.swift; sourceTree = "<group>"; };
+		E27E9B7FCEC8F6DB9D6C1F68 /* ChatSocketEventDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatSocketEventDecodingTests.swift; sourceTree = "<group>"; };
+		E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityStatusBadgeTests.swift; sourceTree = "<group>"; };
 		EC4B64719BF76ECF765355C1 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPushPresentationTests.swift; sourceTree = "<group>"; };
+		F05C10C173B06901F26C985A /* PushPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushPayloadTests.swift; sourceTree = "<group>"; };
 		F08BF9D1714EBF74399CB740 /* generated */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = generated; path = Fixtures/generated; sourceTree = "<group>"; };
-		20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeOfferRepository.swift; sourceTree = "<group>"; };
-		069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeProposalRepository.swift; sourceTree = "<group>"; };
-		E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityStatusBadgeTests.swift; sourceTree = "<group>"; };
-		51105F8C1CAA7F71A6A26CED /* OfferRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfferRepositoryTests.swift; sourceTree = "<group>"; };
+		E1DDA73BFDB078290FD0DE94 /* FakeChatRealtimeRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeChatRealtimeRepository.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -128,6 +136,14 @@
 				5AF0A642A3F9917750361B3C /* Offer */,
 			);
 			path = KkobungdanTests;
+			sourceTree = "<group>";
+		};
+		5AF0A642A3F9917750361B3C /* Offer */ = {
+			isa = PBXGroup;
+			children = (
+				51105F8C1CAA7F71A6A26CED /* OfferRepositoryTests.swift */,
+			);
+			path = Offer;
 			sourceTree = "<group>";
 		};
 		7F69588F2F5863060051C58F = {
@@ -194,6 +210,8 @@
 				91768108F3187816307E0133 /* FakeChatRepository.swift */,
 				20CAF7104FEEA1C8315DBF37 /* FakeOfferRepository.swift */,
 				069E40B7E88C2D4B676EDD29 /* FakeProposalRepository.swift */,
+				010D35B94D34F1C2618AE824 /* FakeWebSocketConnection.swift */,
+				E1DDA73BFDB078290FD0DE94 /* FakeChatRealtimeRepository.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -205,6 +223,8 @@
 				78C20A356CD4A7FB3E34FE3D /* ChatRoomViewModelTests.swift */,
 				84F3494A5F72ABDAF8983386 /* ChatListViewModelTests.swift */,
 				C6AEE38E6319E139DDB3092B /* DummyBackendStoreChatTests.swift */,
+				E27E9B7FCEC8F6DB9D6C1F68 /* ChatSocketEventDecodingTests.swift */,
+				24B6A3F0D90C52C48154EE0E /* ChatRealtimeRepositoryTests.swift */,
 			);
 			path = Chat;
 			sourceTree = "<group>";
@@ -215,14 +235,6 @@
 				E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */,
 			);
 			path = Activity;
-			sourceTree = "<group>";
-		};
-		5AF0A642A3F9917750361B3C /* Offer */ = {
-			isa = PBXGroup;
-			children = (
-				51105F8C1CAA7F71A6A26CED /* OfferRepositoryTests.swift */,
-			);
-			path = Offer;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -403,6 +415,10 @@
 				BD1488BA0701B6C5FCF99BFA /* FakeProposalRepository.swift in Sources */,
 				B3CE3843AAA8FDD17C589101 /* ActivityStatusBadgeTests.swift in Sources */,
 				F2BBBC8087E6437B5B1804AF /* OfferRepositoryTests.swift in Sources */,
+				A0EBDCE5E106B61DDABF5B4E /* ChatSocketEventDecodingTests.swift in Sources */,
+				9958A4B728393F96726E132E /* FakeWebSocketConnection.swift in Sources */,
+				F9F886DA09C628940479165F /* ChatRealtimeRepositoryTests.swift in Sources */,
+				94A584238EFB5B7416A52441 /* FakeChatRealtimeRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

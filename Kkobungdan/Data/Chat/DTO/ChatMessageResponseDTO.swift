@@ -39,14 +39,25 @@ extension ChatMessageResponseDTO {
   /// 보낸 사람: 시스템이거나 senderID 가 없으면 system, 내 userID 와 같으면 me, 그 외 counterpart.
   func toDomain(myUserID: String?) -> ChatMessage {
     // TODO: roomID, systemTitle, systemEvent — 시스템 카드 반영 시 엔티티에 추가
-    let sender: ChatMessageSender
+    ChatMessage(
+      id: id,
+      seq: seq,
+      sender: ChatMessageSender(type: type, senderID: senderID, myUserID: myUserID),
+      text: content,
+      sentAt: DateFormatters.parse(createdAt)
+    )
+  }
+}
+
+extension ChatMessageSender {
+  /// 서버 메시지의 보낸 사람. REST 조회 · WebSocket 이벤트가 같은 규칙을 쓴다.
+  init(type: String, senderID: String?, myUserID: String?) {
     if ChatMessageType(rawValue: type) == .system || senderID == nil {
-      sender = .system
+      self = .system
     } else if let myUserID, senderID == myUserID {
-      sender = .me
+      self = .me
     } else {
-      sender = .counterpart
+      self = .counterpart
     }
-    return ChatMessage(id: id, seq: seq, sender: sender, text: content, sentAt: DateFormatters.parse(createdAt))
   }
 }

@@ -6,6 +6,7 @@
 //  입력 가능 여부는 대화방 상태(ACTIVE)로 정한다 (decisions/0001-chat-display-state.md).
 //  지원 취소 · 매칭 · 임무 수행 완료는 상세 화면과 같은 유스케이스를 쓰고(대화방의 지원 ID 로 호출),
 //  안내 문구는 서버 시스템 메시지로 받는다.
+//  실시간(WebSocket) 사건으로 새 메시지 · 방 상태 · 상대 읽음 위치를 반영한다 (docs/API/chat-websocket.md).
 //
 
 import Foundation
@@ -104,6 +105,7 @@ final class ChatRoomViewModel: LoadableViewModel {
   private let acceptOfferUseCase: AcceptOfferUseCase
   private let completeDeliveryUseCase: CompleteDeliveryUseCase
   private let confirmReceivedUseCase: ConfirmReceivedUseCase
+  private let observeChatEventsUseCase: ObserveChatEventsUseCase
 
   init(
     roomID: Int64,
@@ -114,7 +116,8 @@ final class ChatRoomViewModel: LoadableViewModel {
     cancelOfferUseCase: CancelOfferUseCase,
     acceptOfferUseCase: AcceptOfferUseCase,
     completeDeliveryUseCase: CompleteDeliveryUseCase,
-    confirmReceivedUseCase: ConfirmReceivedUseCase
+    confirmReceivedUseCase: ConfirmReceivedUseCase,
+    observeChatEventsUseCase: ObserveChatEventsUseCase
   ) {
     self.roomID = roomID
     self.fetchChatRoomDetailUseCase = fetchChatRoomDetailUseCase
@@ -125,6 +128,7 @@ final class ChatRoomViewModel: LoadableViewModel {
     self.acceptOfferUseCase = acceptOfferUseCase
     self.completeDeliveryUseCase = completeDeliveryUseCase
     self.confirmReceivedUseCase = confirmReceivedUseCase
+    self.observeChatEventsUseCase = observeChatEventsUseCase
   }
 
   // MARK: - Derived
@@ -157,6 +161,14 @@ final class ChatRoomViewModel: LoadableViewModel {
 
   var canSendMessage: Bool {
     room?.canSendMessage ?? false
+  }
+
+  /// 상대가 아직 읽지 않은 내 메시지 ('1' 표시).
+  func isUnreadByPartner(_ message: ChatMessage) -> Bool {
+    guard message.sender == .me, let room else {
+      return false
+    }
+    return message.seq > room.partnerLastReadSeq
   }
 
   /// 보낼 수 있는 입력: 공백 · 줄바꿈만이 아니고 화면 글자 기준 500자 이하 (서버 CHAT-REQ-003).
@@ -293,6 +305,73 @@ final class ChatRoomViewModel: LoadableViewModel {
     }
   }
 
+  // MARK: - 실시간
+
+  /// 실시간 사건을 받아 이 방에 반영한다. 화면을 떠나 Task 가 취소될 때까지 돈다.
+  @MainActor
+  func observeEvents() async {
+    for await event in await observeChatEventsUseCase.execute() {
+      await handle(event)
+    }
+  }
+
+  @MainActor
+  func handle(_ event: ChatEvent) async {
+    switch event {
+    case .connected:
+      // 끊긴 동안의 사건은 다시 오지 않는다 — 첫 로딩이 끝났으면 상세 · 새 메시지를 다시 받는다.
+      guard room != nil else {
+        return
+      }
+      await reloadRoom()
+      await refreshNewMessages()
+    case let .messageCreated(eventRoomID, message):
+      guard eventRoomID == roomID else {
+        return
+      }
+      await receive(message)
+    case let .roomUpdated(update):
+      guard update.roomID == roomID, let room, update.version >= room.version else {
+        return
+      }
+      self.room?.status = update.status
+      self.room?.proposalStatus = update.proposalStatus
+      self.room?.offerStatus = update.offerStatus
+      self.room?.version = update.version
+    case let .readUpdated(eventRoomID, lastReadSeq, version):
+      guard eventRoomID == roomID, let room, version >= room.version else {
+        return
+      }
+      self.room?.partnerLastReadSeq = max(room.partnerLastReadSeq, lastReadSeq)
+      self.room?.version = version
+    case .unreadUpdated:
+      // 안읽음 수는 목록 화면이 쓴다.
+      break
+    }
+  }
+
+  /// 이 방의 새 메시지. 바로 다음 seq 면 붙이고, 건너뛰었으면 빠진 메시지까지 다시 받는다.
+  @MainActor
+  private func receive(_ message: ChatMessage) async {
+    // 첫 로딩 전이면(상세 · 메시지는 함께 채워진다) 진행 중인 로딩이 최신 페이지를 받는다.
+    // 이미 가진 메시지면 무시한다. 메시지가 없는 방이면 seq 1 이 다음 메시지다.
+    let lastSeq = messages.last?.seq ?? 0
+    guard room != nil, message.seq > lastSeq, !messages.contains(where: { $0.id == message.id }) else {
+      return
+    }
+    guard message.seq == lastSeq + 1 else {
+      await refreshNewMessages()
+      return
+    }
+    merge([message])
+    if message.sender == .me {
+      // 서버는 전송한 채팅까지 읽음으로 본다 (CHAT-REQ-010)
+      lastReadRequestedSeq = max(lastReadRequestedSeq, message.seq)
+    } else {
+      await markReadIfNeeded()
+    }
+  }
+
   // MARK: - Send
 
   /// 화면 글자 기준 최대 길이 (서버 CHAT-REQ-003)
@@ -382,10 +461,15 @@ final class ChatRoomViewModel: LoadableViewModel {
     return false
   }
 
+  /// 대화방 상세를 다시 받는다. 조회하는 동안 실시간 사건으로 더 새 version 을 반영했으면 늦게 온 옛 응답으로 되돌리지 않는다.
   @MainActor
   private func reloadRoom() async {
     do {
-      room = try await fetchChatRoomDetailUseCase.execute(roomID: roomID)
+      let fetched = try await fetchChatRoomDetailUseCase.execute(roomID: roomID)
+      if let current = room, fetched.version < current.version {
+        return
+      }
+      room = fetched
     } catch {
       if !error.isCancellation {
         let roomID = roomID
@@ -476,7 +560,8 @@ extension ChatRoomViewModel {
       cancelOfferUseCase: CancelOfferUseCase(repository: DIContainer.offerRepository),
       acceptOfferUseCase: AcceptOfferUseCase(repository: DIContainer.offerRepository),
       completeDeliveryUseCase: CompleteDeliveryUseCase(repository: DIContainer.offerRepository),
-      confirmReceivedUseCase: ConfirmReceivedUseCase(repository: DIContainer.proposalRepository)
+      confirmReceivedUseCase: ConfirmReceivedUseCase(repository: DIContainer.proposalRepository),
+      observeChatEventsUseCase: ObserveChatEventsUseCase(repository: DIContainer.chatRealtimeRepository)
     )
     let now = Date()
     viewModel.room = ChatRoomDetail(
@@ -490,6 +575,8 @@ extension ChatRoomViewModel {
       proposalStatus: proposalStatus,
       offerStatus: offerStatus,
       myLastReadSeq: 3,
+      partnerLastReadSeq: 2,
+      version: 0,
       errandFee: 10000,
       deadline: now.addingTimeInterval(86400)
     )

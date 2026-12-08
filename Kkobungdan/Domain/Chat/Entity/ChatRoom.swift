@@ -19,13 +19,14 @@ struct ChatRoom: Equatable, Identifiable {
   let myRole: ChatRole
   /// 대화 상대 이름. 탈퇴했으면 서버가 "탈퇴한 사용자" 로 내려준다.
   let partnerName: String
+  // 아래 값은 실시간 사건(새 메시지 · 안읽음 · 방 상태)으로 바뀐다.
   /// 마지막 채팅 내용. 채팅이 없으면 nil
-  let lastMessage: String?
-  let lastMessageAt: Date?
-  let unreadCount: Int
+  var lastMessage: String?
+  var lastMessageAt: Date?
+  var unreadCount: Int
   /// 채팅 전송 가능 여부 (ACTIVE 만 전송 가능)
-  let status: ChatRoomStatus
+  var status: ChatRoomStatus
   /// 배지 · 하단 버튼은 의뢰 · 지원 상태로 표시한다 (decisions/0001-chat-display-state.md)
-  let proposalStatus: ProposalStatus
-  let offerStatus: OfferStatus
+  var proposalStatus: ProposalStatus
+  var offerStatus: OfferStatus
 }

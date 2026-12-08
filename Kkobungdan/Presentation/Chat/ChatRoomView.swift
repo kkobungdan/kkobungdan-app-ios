@@ -151,6 +151,10 @@ struct ChatRoomView: View {
     .task {
       await viewModel.load()
     }
+    // 실시간 사건(새 메시지 · 방 상태 · 상대 읽음)을 받는다. 화면을 떠나면 구독이 끝난다.
+    .task {
+      await viewModel.observeEvents()
+    }
     // 지금 보고 있는 방을 알린다 — 이 방의 푸시는 배너 없이 바로 새 메시지로 받는다.
     .onAppear {
       PushRouteStore.shared.visibleChatRoomID = viewModel.roomID
@@ -381,9 +385,7 @@ struct ChatRoomView: View {
       HStack(alignment: .bottom, spacing: 6) {
         Spacer(minLength: 0)
 
-        Text(DisplayFormatter.messageTimeString(message.sentAt))
-          .textStyle(.caption9)
-          .foregroundColor(.gray400)
+        MyMessageMeta(sentAt: message.sentAt, isUnreadByPartner: viewModel.isUnreadByPartner(message))
 
         bubble(message.text, isMine: true)
       }
@@ -588,6 +590,26 @@ struct ChatRoomView: View {
 
 /// 자식에게 최대 너비까지만 제안한다. 짧은 글은 자기 너비, 긴 글은 `maxWidth` 에서 줄바꿈.
 /// (`.frame(maxWidth:)` 는 짧은 글도 최대 너비로 늘려서 쓰지 않는다)
+/// 내 메시지 옆 정보 — 상대가 아직 읽지 않았으면 '1'(읽으면 사라진다), 그 아래 보낸 시각.
+private struct MyMessageMeta: View {
+  let sentAt: Date
+  let isUnreadByPartner: Bool
+
+  var body: some View {
+    VStack(alignment: .trailing, spacing: 0) {
+      if isUnreadByPartner {
+        Text(verbatim: "1")
+          .textStyle(.caption9)
+          .foregroundColor(.indigo500)
+      }
+
+      Text(DisplayFormatter.messageTimeString(sentAt))
+        .textStyle(.caption9)
+        .foregroundColor(.gray400)
+    }
+  }
+}
+
 private struct CappedWidthLayout: SwiftUI.Layout {
   let maxWidth: CGFloat
 
