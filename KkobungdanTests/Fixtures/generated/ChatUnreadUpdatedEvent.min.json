@@ -1,0 +1,6 @@
+{
+  "type": "chat.unread.updated",
+  "roomId": 0,
+  "unreadCount": 0,
+  "totalUnreadCount": 0
+}

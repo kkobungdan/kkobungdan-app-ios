@@ -57,6 +57,12 @@ final class OpenAPIContractTests: XCTestCase {
         DecodeContract("ChatReadAllResponse", decoding(ChatReadAllResponseDTO.self)), // POST /v1/chat-room/read-all
         DecodeContract("ChatUnreadSummaryResponse", decoding(ChatUnreadSummaryResponseDTO.self)), // GET /v1/chat-room/unread-count
         DecodeContract("ChatUnreadRoomResponse", decoding(ChatUnreadRoomResponseDTO.self)),
+        // 채팅 WebSocket(/v1/chat/ws) 이벤트 — HTTP 응답이 아니라 manifest 에는 없지만 디코딩 계약은 같다
+        DecodeContract("ChatMessageCreatedEvent", decoding(ChatMessageCreatedEventDTO.self)),
+        DecodeContract("ChatRoomUpdatedEvent", decoding(ChatRoomUpdatedEventDTO.self)),
+        DecodeContract("ChatReadUpdatedEvent", decoding(ChatReadUpdatedEventDTO.self)),
+        DecodeContract("ChatUnreadUpdatedEvent", decoding(ChatUnreadUpdatedEventDTO.self)),
+        DecodeContract("ChatPingEvent", decoding(ChatRealtimeEventEnvelopeDTO.self)),
         // Auth
         DecodeContract("AuthTokenResponse", decoding(AuthTokenResponseDTO.self)), // login/signup confirm
         DecodeContract("AuthVerificationSendResponse", decoding(PhoneVerificationResponseDTO.self)), // login/signup send

@@ -19121,6 +19121,33 @@
           }
         }
       }
+    },
+    "/v1/chat/ws": {
+      "get": {
+        "tags": [
+          "채팅"
+        ],
+        "summary": "채팅 실시간 연결 (WebSocket)",
+        "description": "채팅 실시간 연결(WebSocket, 받기 전용). REST와 같은 `Authorization: Bearer <access token>` 헤더로 연결합니다.\n\n**연결**\n- 기기(앱)마다 연결 1개를 엽니다. 채팅방마다 열지 않습니다. 같은 계정이 여러 기기에서 연결해도 서버는 어느 연결도 끊지 않고 모든 연결에 같은 이벤트를 보냅니다.\n- 앱은 아무것도 보내지 않습니다. 서버가 받은 프레임은 무시합니다.\n- 토큰이 없거나 만료·잘못되었거나 탈퇴한 사용자면 연결을 받지 않습니다. 이때는 close code가 아니라 핸드셰이크 실패(HTTP `403`)로 보입니다. 응답 본문은 표준 에러 봉투가 아닙니다.\n\n**이벤트** — 서버가 보내는 텍스트 프레임은 모두 JSON이고 `type`으로 구분합니다. 스키마: `ChatRealtimeEvent`(oneOf: `ChatMessageCreatedEvent`, `ChatRoomUpdatedEvent`, `ChatReadUpdatedEvent`, `ChatUnreadUpdatedEvent`, `ChatPingEvent`).\n- 알 수 없는 `type`은 무시합니다(나중에 이벤트가 늘 수 있습니다).\n\n**close code**\n| code | 뜻 | 앱 동작 |\n|------|----|---------|\n| `4401` | 연결 중 access token 만료 시각이 됨 | 토큰을 갱신하고 다시 연결. 갱신 실패면 로그아웃 |\n| `1012` | 서버 재시작·배포 | 간격을 두고 다시 연결 |\n| 그 밖(`1006` 등) | 네트워크 끊김 등 서버가 보낸 코드가 아님 | 간격을 두고 다시 연결 |\n\n다시 연결하면 안 되는 close code는 없습니다.\n\n**ping**\n- 서버는 30초마다 `{\"type\": \"ping\"}`(`ChatPingEvent`)을 보냅니다. 앱은 답하지 않습니다.\n\n**순서·복구**\n- `chat.room.updated`·`chat.read.updated`의 `version`은 채팅방마다 하나의 순서 값입니다. 같은 채팅방에서 이미 받은 `version`보다 작은 이벤트는 버립니다.\n- 채팅은 `message.id`·`message.seq`로 중복을 거릅니다. FCM 푸시와 같은 채팅이 둘 다 올 수 있습니다.\n- 끊긴 동안의 이벤트는 다시 보내지 않습니다. 다시 연결한 뒤 REST로 복구합니다: 채팅방 목록, 보고 있는 채팅방 상세, `afterSeq` 채팅 조회.\n",
+        "operationId": "chat_websocket_v1_chat_ws_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "x-websocket": true,
+        "x-websocket-message": {
+          "$ref": "#/components/schemas/ChatRealtimeEvent"
+        },
+        "responses": {
+          "101": {
+            "description": "연결 성공 (Switching Protocols). 이후 서버가 `ChatRealtimeEvent`를 보낸다"
+          },
+          "403": {
+            "description": "토큰 없음·만료·잘못됨, 또는 탈퇴한 사용자. 핸드셰이크 실패로 보이며 본문은 표준 에러 봉투가 아니다"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -26826,6 +26853,211 @@
         },
         "type": "object",
         "title": "ApiResponse[AuthTokenResponse]"
+      },
+      "ChatMessageCreatedEvent": {
+        "description": "채팅(일반·시스템)이 저장됐다. 두 참여자에게 보낸다. 시스템 채팅 문구는 받는 사람 기준이다.",
+        "properties": {
+          "type": {
+            "const": "chat.message.created",
+            "description": "이벤트 종류. 이 이벤트에서는 항상 같은 값",
+            "enum": [
+              "chat.message.created"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "roomId": {
+            "title": "Roomid",
+            "type": "integer"
+          },
+          "message": {
+            "$ref": "#/components/schemas/ChatMessageResponse",
+            "description": "채팅 조회 응답과 같은 형식. `message.roomId`도 있다"
+          }
+        },
+        "required": [
+          "type",
+          "roomId",
+          "message"
+        ],
+        "title": "ChatMessageCreatedEvent",
+        "type": "object"
+      },
+      "ChatPingEvent": {
+        "description": "연결 유지용. 30초마다 보낸다. 앱은 답하지 않는다.",
+        "properties": {
+          "type": {
+            "const": "ping",
+            "description": "이벤트 종류. 이 이벤트에서는 항상 같은 값",
+            "enum": [
+              "ping"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "ChatPingEvent",
+        "type": "object"
+      },
+      "ChatReadUpdatedEvent": {
+        "description": "상대방의 읽음 위치가 앞으로 움직였다. 상대방(읽지 않은 쪽)에게 보낸다.",
+        "properties": {
+          "type": {
+            "const": "chat.read.updated",
+            "description": "이벤트 종류. 이 이벤트에서는 항상 같은 값",
+            "enum": [
+              "chat.read.updated"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "roomId": {
+            "title": "Roomid",
+            "type": "integer"
+          },
+          "lastReadSeq": {
+            "description": "상대방이 마지막으로 읽은 채팅 seq",
+            "title": "Lastreadseq",
+            "type": "integer"
+          },
+          "version": {
+            "description": "채팅방 순서 값. 이미 받은 값보다 작으면 버린다",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "roomId",
+          "lastReadSeq",
+          "version"
+        ],
+        "title": "ChatReadUpdatedEvent",
+        "type": "object"
+      },
+      "ChatRoomUpdatedEvent": {
+        "description": "채팅방 상태·`statusReason`·요청·지원 상태가 바뀌었다. 두 참여자에게 보낸다.",
+        "properties": {
+          "type": {
+            "const": "chat.room.updated",
+            "description": "이벤트 종류. 이 이벤트에서는 항상 같은 값",
+            "enum": [
+              "chat.room.updated"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "roomId": {
+            "title": "Roomid",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChatRoomStatus"
+          },
+          "statusReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatRoomStatusReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "채팅방 상태의 이유. 없으면 null(키는 항상 있다)"
+          },
+          "proposalStatus": {
+            "$ref": "#/components/schemas/ProposalStatus"
+          },
+          "offerStatus": {
+            "$ref": "#/components/schemas/OfferStatus"
+          },
+          "version": {
+            "description": "채팅방 순서 값. 이미 받은 값보다 작으면 버린다",
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "roomId",
+          "status",
+          "statusReason",
+          "proposalStatus",
+          "offerStatus",
+          "version"
+        ],
+        "title": "ChatRoomUpdatedEvent",
+        "type": "object"
+      },
+      "ChatUnreadUpdatedEvent": {
+        "description": "내 안읽음 수가 바뀌었다. 새 채팅을 받은 쪽과 읽은 사람 본인에게 보낸다.",
+        "properties": {
+          "type": {
+            "const": "chat.unread.updated",
+            "description": "이벤트 종류. 이 이벤트에서는 항상 같은 값",
+            "enum": [
+              "chat.unread.updated"
+            ],
+            "title": "Type",
+            "type": "string"
+          },
+          "roomId": {
+            "title": "Roomid",
+            "type": "integer"
+          },
+          "unreadCount": {
+            "description": "이 채팅방의 내 안읽음 수",
+            "title": "Unreadcount",
+            "type": "integer"
+          },
+          "totalUnreadCount": {
+            "description": "모든 채팅방의 내 안읽음 수 합계",
+            "title": "Totalunreadcount",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "type",
+          "roomId",
+          "unreadCount",
+          "totalUnreadCount"
+        ],
+        "title": "ChatUnreadUpdatedEvent",
+        "type": "object"
+      },
+      "ChatRealtimeEvent": {
+        "title": "ChatRealtimeEvent",
+        "description": "`/v1/chat/ws`에서 서버가 보내는 이벤트. `type`으로 구분한다.",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ChatMessageCreatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ChatRoomUpdatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ChatReadUpdatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ChatUnreadUpdatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ChatPingEvent"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "chat.message.created": "#/components/schemas/ChatMessageCreatedEvent",
+            "chat.room.updated": "#/components/schemas/ChatRoomUpdatedEvent",
+            "chat.read.updated": "#/components/schemas/ChatReadUpdatedEvent",
+            "chat.unread.updated": "#/components/schemas/ChatUnreadUpdatedEvent",
+            "ping": "#/components/schemas/ChatPingEvent"
+          }
+        }
       }
     },
     "securitySchemes": {

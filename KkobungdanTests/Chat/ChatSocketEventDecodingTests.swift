@@ -3,7 +3,8 @@
 //  KkobungdanTests
 //
 //  채팅 WebSocket 이 보내는 JSON 텍스트를 도메인 이벤트로 바꾸는 규칙을 고정한다.
-//  계약은 OpenAPI 밖이다 — docs/API/chat-websocket.md (서버 안내 2026-12-07).
+//  이벤트 필드 계약은 OpenAPI `ChatRealtimeEvent` 가 원본이고 `OpenAPIContractTests` 가 고정한다.
+//  여기서는 type 분기 · 도메인 변환 규칙만 본다 — docs/API/chat-websocket.md
 //   - type 4종: chat.message.created · chat.room.updated · chat.read.updated · chat.unread.updated
 //   - ping · 모르는 type · 깨진 JSON 은 nil (연결은 유지한다)
 //   - 메시지 보낸 사람 규칙은 REST 와 같다 (senderId == 내 userID → me)
@@ -22,7 +23,7 @@ final class ChatSocketEventDecodingTests: XCTestCase {
     func test_새_메시지_이벤트는_대화방_ID와_메시지로_바꾼다() {
         let event = decode("""
         {"type": "chat.message.created", "roomId": 25,
-         "message": {"id": 301, "seq": 7, "type": "USER", "senderId": "u-2", "content": "안녕하세요",
+         "message": {"id": 301, "roomId": 25, "seq": 7, "type": "USER", "senderId": "u-2", "content": "안녕하세요",
                      "systemTitle": null, "systemEvent": null, "createdAt": "2026-06-12T18:00:00+09:00"}}
         """)
 
@@ -41,12 +42,12 @@ final class ChatSocketEventDecodingTests: XCTestCase {
     func test_내가_보낸_메시지와_시스템_메시지를_구분한다() {
         let mine = decode("""
         {"type": "chat.message.created", "roomId": 25,
-         "message": {"id": 302, "seq": 8, "type": "USER", "senderId": "me-1", "content": "네",
+         "message": {"id": 302, "roomId": 25, "seq": 8, "type": "USER", "senderId": "me-1", "content": "네",
                      "systemTitle": null, "systemEvent": null, "createdAt": "2026-06-12T18:00:00+09:00"}}
         """)
         let system = decode("""
         {"type": "chat.message.created", "roomId": 25,
-         "message": {"id": 303, "seq": 9, "type": "SYSTEM", "senderId": null, "content": "매칭되었어요",
+         "message": {"id": 303, "roomId": 25, "seq": 9, "type": "SYSTEM", "senderId": null, "content": "매칭되었어요",
                      "systemTitle": "매칭", "systemEvent": "MATCHED", "createdAt": "2026-06-12T18:00:00+09:00"}}
         """)
 

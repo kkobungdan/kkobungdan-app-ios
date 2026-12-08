@@ -1,0 +1,9 @@
+{
+  "type": "chat.room.updated",
+  "roomId": 0,
+  "status": "ACTIVE",
+  "statusReason": "ORDERER_DISPUTED",
+  "proposalStatus": "HOLDING",
+  "offerStatus": "WAITING",
+  "version": 0
+}

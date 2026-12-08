@@ -1,0 +1,6 @@
+{
+  "type": "chat.read.updated",
+  "roomId": 0,
+  "lastReadSeq": 0,
+  "version": 0
+}

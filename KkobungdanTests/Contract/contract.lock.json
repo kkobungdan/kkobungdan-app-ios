@@ -1046,6 +1046,18 @@
       "type": "ref:ChatMessageType"
     }
   },
+  "ChatMessageCreatedEvent": {
+    "required": [
+      "message",
+      "roomId",
+      "type"
+    ],
+    "properties": {
+      "message": "ref:ChatMessageResponse",
+      "roomId": "integer",
+      "type": "enum"
+    }
+  },
   "ChatMessageListResponse": {
     "required": [
       "content",
@@ -1091,6 +1103,14 @@
     "required": [],
     "properties": {}
   },
+  "ChatPingEvent": {
+    "required": [
+      "type"
+    ],
+    "properties": {
+      "type": "enum"
+    }
+  },
   "ChatReadAllResponse": {
     "required": [
       "totalUnreadCount"
@@ -1118,6 +1138,24 @@
       "roomId": "integer",
       "unreadCount": "integer"
     }
+  },
+  "ChatReadUpdatedEvent": {
+    "required": [
+      "lastReadSeq",
+      "roomId",
+      "type",
+      "version"
+    ],
+    "properties": {
+      "lastReadSeq": "integer",
+      "roomId": "integer",
+      "type": "enum",
+      "version": "integer"
+    }
+  },
+  "ChatRealtimeEvent": {
+    "required": [],
+    "properties": {}
   },
   "ChatRole": {
     "required": [],
@@ -1216,6 +1254,26 @@
     "required": [],
     "properties": {}
   },
+  "ChatRoomUpdatedEvent": {
+    "required": [
+      "offerStatus",
+      "proposalStatus",
+      "roomId",
+      "status",
+      "statusReason",
+      "type",
+      "version"
+    ],
+    "properties": {
+      "offerStatus": "ref:OfferStatus",
+      "proposalStatus": "ref:ProposalStatus",
+      "roomId": "integer",
+      "status": "ref:ChatRoomStatus",
+      "statusReason": "anyOf(ref:ChatRoomStatusReason|null)",
+      "type": "enum",
+      "version": "integer"
+    }
+  },
   "ChatUnreadRoomResponse": {
     "required": [
       "roomId",
@@ -1234,6 +1292,20 @@
     "properties": {
       "rooms": "array<ref:ChatUnreadRoomResponse>",
       "totalUnreadCount": "integer"
+    }
+  },
+  "ChatUnreadUpdatedEvent": {
+    "required": [
+      "roomId",
+      "totalUnreadCount",
+      "type",
+      "unreadCount"
+    ],
+    "properties": {
+      "roomId": "integer",
+      "totalUnreadCount": "integer",
+      "type": "enum",
+      "unreadCount": "integer"
     }
   },
   "DeliveryStatus": {
