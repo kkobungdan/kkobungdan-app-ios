@@ -324,9 +324,7 @@ final class ChatRoomViewModel: LoadableViewModel {
         return
       }
       await reloadRoom()
-      if !messages.isEmpty {
-        await refreshNewMessages()
-      }
+      await refreshNewMessages()
     case let .messageCreated(eventRoomID, message):
       guard eventRoomID == roomID else {
         return
@@ -355,13 +353,13 @@ final class ChatRoomViewModel: LoadableViewModel {
   /// 이 방의 새 메시지. 바로 다음 seq 면 붙이고, 건너뛰었으면 빠진 메시지까지 다시 받는다.
   @MainActor
   private func receive(_ message: ChatMessage) async {
-    // 첫 로딩 전이면 진행 중인 로딩이 최신 페이지를 받는다. 이미 가진 메시지면 무시한다.
-    guard let last = messages.last, message.seq > last.seq,
-          !messages.contains(where: { $0.id == message.id })
-    else {
+    // 첫 로딩 전이면(상세 · 메시지는 함께 채워진다) 진행 중인 로딩이 최신 페이지를 받는다.
+    // 이미 가진 메시지면 무시한다. 메시지가 없는 방이면 seq 1 이 다음 메시지다.
+    let lastSeq = messages.last?.seq ?? 0
+    guard room != nil, message.seq > lastSeq, !messages.contains(where: { $0.id == message.id }) else {
       return
     }
-    guard message.seq == last.seq + 1 else {
+    guard message.seq == lastSeq + 1 else {
       await refreshNewMessages()
       return
     }
@@ -463,10 +461,15 @@ final class ChatRoomViewModel: LoadableViewModel {
     return false
   }
 
+  /// 대화방 상세를 다시 받는다. 조회하는 동안 실시간 사건으로 더 새 version 을 반영했으면 늦게 온 옛 응답으로 되돌리지 않는다.
   @MainActor
   private func reloadRoom() async {
     do {
-      room = try await fetchChatRoomDetailUseCase.execute(roomID: roomID)
+      let fetched = try await fetchChatRoomDetailUseCase.execute(roomID: roomID)
+      if let current = room, fetched.version < current.version {
+        return
+      }
+      room = fetched
     } catch {
       if !error.isCancellation {
         let roomID = roomID

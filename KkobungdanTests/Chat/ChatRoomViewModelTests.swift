@@ -370,6 +370,38 @@ final class ChatRoomViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.messages.map(\.seq), [1, 2, 3, 4])
     }
 
+    func test_메시지가_없는_방에서도_첫_실시간_메시지를_붙인다() async {
+        let viewModel = await loadedViewModel(active)
+
+        await viewModel.handle(.messageCreated(roomID: 25, message: message(1)))
+
+        XCTAssertEqual(viewModel.messages.map(\.seq), [1])
+        XCTAssertEqual(chat.queries, [.latest])
+    }
+
+    func test_메시지가_없는_방도_다시_연결되면_새_메시지를_다시_받는다() async {
+        let viewModel = await loadedViewModel(active)
+        chat.afterMessages = messages(1 ... 2)
+
+        await viewModel.handle(.connected)
+
+        XCTAssertEqual(chat.queries.last, .after(seq: 0))
+        XCTAssertEqual(viewModel.messages.map(\.seq), [1, 2])
+    }
+
+    func test_다시_받은_상세의_version_이_지금보다_작으면_덮어쓰지_않는다() async {
+        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, version: 5))
+        await viewModel.handle(.roomUpdated(ChatRoomStateUpdate(
+            roomID: 25, status: .active, proposalStatus: .allCompleted, offerStatus: .allCompleted, version: 7
+        )))
+        chat.detail = detail(myRole: .runner, offerStatus: .accepted, version: 6)
+
+        await viewModel.handle(.connected)
+
+        XCTAssertEqual(viewModel.bottomAction, .viewMission)
+        XCTAssertEqual(viewModel.room?.version, 7)
+    }
+
     func test_구독하면_실시간_사건을_받아_반영한다() async {
         chat.latestPage = ChatMessagePage(messages: messages(1 ... 3), hasPrevious: false)
         let viewModel = await loadedViewModel(active)
