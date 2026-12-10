@@ -585,10 +585,9 @@ struct ChatRoomView: View {
 
   // MARK: - Menu
 
-  /// "상대 이름 + 상대 입장 · 요청 제목" (예: 성수동 행님 · 성수 베이커리 소금빵 웨이팅)
+  /// "상대 이름 · 요청 제목" (예: 성수동 · 성수 베이커리 소금빵 웨이팅)
   private func menuSubtitle(_ room: ChatRoomDetail) -> String {
-    let counterpartRole = room.myRole == .runner ? "행님" : "꼬붕"
-    return "\(room.partnerName) \(counterpartRole) · \(room.proposalTitle)"
+    "\(room.partnerName) · \(room.proposalTitle)"
   }
 
   /// 고정 · 알림 · 차단 문구는 현재 상태의 반대 동작이다. 대화 보관하기는 보류 (추후 추가).

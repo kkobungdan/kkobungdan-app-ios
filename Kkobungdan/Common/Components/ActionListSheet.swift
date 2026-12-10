@@ -129,7 +129,7 @@ struct ActionListSheet: View {
     Color.gray000.ignoresSafeArea()
     ActionListSheet(
       title: "채팅 관리",
-      subtitle: "성수동 행님 · 성수 베이커리 소금빵 웨이팅",
+      subtitle: "성수동 · 성수 베이커리 소금빵 웨이팅",
       items: [
         ActionListSheetItem(title: "상단에 고정") {},
         ActionListSheetItem(title: "알림 끄기") {},
