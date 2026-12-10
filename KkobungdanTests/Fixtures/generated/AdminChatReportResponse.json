@@ -1,0 +1,15 @@
+{
+  "id": 0,
+  "roomId": 0,
+  "proposalId": 0,
+  "reporterId": "string",
+  "reporterName": "string",
+  "reportedUserId": "string",
+  "reportedUserName": "string",
+  "reasonQuestionId": 0,
+  "reasonQuestionText": "string",
+  "detailReason": "string",
+  "status": "PENDING",
+  "createdAt": "2026-06-12T18:00:00",
+  "reviewedAt": "2026-06-12T18:00:00"
+}

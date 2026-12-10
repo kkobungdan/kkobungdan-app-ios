@@ -1,0 +1,9 @@
+{
+  "id": 0,
+  "roomId": 0,
+  "reasonQuestionId": 0,
+  "reasonQuestionText": "string",
+  "detailReason": "string",
+  "status": "PENDING",
+  "createdAt": "2026-06-12T18:00:00"
+}

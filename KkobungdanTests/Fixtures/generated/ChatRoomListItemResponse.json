@@ -21,5 +21,7 @@
   "proposalStatus": "HOLDING",
   "offerStatus": "WAITING",
   "blockStatus": "NONE",
+  "isPinned": true,
+  "isMuted": true,
   "createdAt": "2026-06-12T18:00:00"
 }

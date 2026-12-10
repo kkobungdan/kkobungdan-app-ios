@@ -57,6 +57,10 @@ final class OpenAPIContractTests: XCTestCase {
         DecodeContract("ChatReadAllResponse", decoding(ChatReadAllResponseDTO.self)), // POST /v1/chat-room/read-all
         DecodeContract("ChatUnreadSummaryResponse", decoding(ChatUnreadSummaryResponseDTO.self)), // GET /v1/chat-room/unread-count
         DecodeContract("ChatUnreadRoomResponse", decoding(ChatUnreadRoomResponseDTO.self)),
+        DecodeContract("ChatRoomPreferenceResponse", decoding(ChatRoomPreferenceResponseDTO.self)), // PUT · DELETE /v1/chat-room/{room_id}/pin · mute
+        DecodeContract("ChatReportResponse", decoding(ChatReportResponseDTO.self)), // POST /v1/chat-room/{room_id}/reports
+        // Block
+        DecodeContract("BlockedUserResponse", decoding(BlockedUserResponseDTO.self)), // POST /v1/user/{user_id}/block
         // 채팅 WebSocket(/v1/chat/ws) 이벤트 — HTTP 응답이 아니라 manifest 에는 없지만 디코딩 계약은 같다
         DecodeContract("ChatMessageCreatedEvent", decoding(ChatMessageCreatedEventDTO.self)),
         DecodeContract("ChatRoomUpdatedEvent", decoding(ChatRoomUpdatedEventDTO.self)),
@@ -93,6 +97,7 @@ final class OpenAPIContractTests: XCTestCase {
         "AdminUserSummaryResponse",
         "AdminChatMessageResponse",
         "AdminChatRoomResponse",
+        "AdminChatReportResponse",
         "OutboxBulkRetryResponse",
         "OutboxDeliveryResponse",
         "MissionResponse",
@@ -138,7 +143,8 @@ final class OpenAPIContractTests: XCTestCase {
         )),
         // Chat
         EncodeContract("ChatMessageSendRequest", ChatMessageSendRequest(clientMessageID: "client-1", content: "지금 어디세요?")),
-        EncodeContract("ChatReadRequest", ChatReadRequest(seq: 1))
+        EncodeContract("ChatReadRequest", ChatReadRequest(seq: 1)),
+        EncodeContract("ChatReportCreateRequest", ChatReportCreateRequest(reasonQuestionID: 1, detailReason: "상세 사유"))
     ]
 
     /// 서버 스펙 enum ↔ Swift enum 매핑. 새 스펙 enum 에 Swift enum 을 만들면 여기 한 줄 추가한다.
@@ -174,7 +180,9 @@ final class OpenAPIContractTests: XCTestCase {
                 "REFUND_NOT_FOUND",
                 "REFUND_NOT_PROCESSABLE",
                 "OUTBOX_DELIVERY_NOT_FOUND",
-                "OUTBOX_DELIVERY_NOT_RETRYABLE"
+                "OUTBOX_DELIVERY_NOT_RETRYABLE",
+                "CHAT_REPORT_NOT_FOUND",
+                "CHAT_REPORT_NOT_REVIEWABLE"
             ],
             // UNKNOWN: 서버가 보내지 않는 클라이언트 전용 센티널 (미등록 코드 흡수용)
             knownExtraValues: ["UNKNOWN"]
@@ -191,7 +199,8 @@ final class OpenAPIContractTests: XCTestCase {
         "PayoutStatus", // 관리자 웹 전용
         "ProposalReportStatus", // 신고 처리 상태 — 클라이언트 미사용 (ProposalReportResponseDTO.status: String)
         "RefundReason", // 관리자 웹 전용
-        "RefundStatus" // 관리자 웹 전용
+        "RefundStatus", // 관리자 웹 전용
+        "ChatReportStatus" // 채팅 신고 처리 상태 — 클라이언트 미사용 (ChatReportResponseDTO.status: String)
     ]
 
     // MARK: - 1. maximal: 모든 필드가 채워진 응답을 DTO 가 읽는가 (필드명·타입 변경 감지)

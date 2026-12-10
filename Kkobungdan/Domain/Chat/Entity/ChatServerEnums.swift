@@ -50,9 +50,10 @@ enum SystemChatEvent: String, CaseIterable {
   case adminCancelledAfterMatch = "ADMIN_CANCELLED_AFTER_MATCH"
   case payoutCompleted = "PAYOUT_COMPLETED"
   case refundCompleted = "REFUND_COMPLETED"
+  case proposalReported = "PROPOSAL_REPORTED"
 }
 
-/// 상대와의 차단 상태.
+/// 상대와의 차단 상태 (보는 사람 기준). 둘 다 차단했으면 서버가 내가 해제할 수 있는 `blockedByMe` 를 준다.
 enum BlockStatus: String, CaseIterable {
   case none = "NONE"
   case blockedByMe = "BLOCKED_BY_ME"

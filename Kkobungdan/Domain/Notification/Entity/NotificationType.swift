@@ -36,6 +36,13 @@ enum NotificationType: String, Decodable, CaseIterable {
   case offerSubmitted = "offer_submitted"
   case meetingConfirmed = "meeting_confirmed"
   case disputeRaised = "dispute_raised"
+  /// 게시글 신고 승인으로 내 요청이 내려감 (지원 이력이 없을 때)
+  case proposalReported = "proposal_reported"
+  /// 대화 신고 접수 · 승인 · 반려 · 경고
+  case chatReportReceived = "chat_report_received"
+  case chatReportAccepted = "chat_report_accepted"
+  case chatReportRejected = "chat_report_rejected"
+  case chatReportWarning = "chat_report_warning"
   case unknown = "__unknown__"
 
   init(from decoder: any Decoder) throws {
