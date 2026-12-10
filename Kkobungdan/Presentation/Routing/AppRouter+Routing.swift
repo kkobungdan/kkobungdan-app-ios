@@ -105,6 +105,7 @@ extension AppRouter {
       NotificationView(
         viewModel: AppRouteFactory.makeNotificationViewModel(),
         onSelect: { payload in
+          self.popLast(path: path)
           Task { await self.route(push: payload) }
         },
         onBack: { self.popLast(path: path) }
