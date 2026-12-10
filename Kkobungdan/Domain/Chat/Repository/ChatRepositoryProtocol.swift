@@ -6,7 +6,7 @@
 import Foundation
 
 protocol ChatRepositoryProtocol: Sendable {
-  /// 내 대화방 목록 한 페이지. 서버 순서(마지막 채팅 최신순) 그대로. 첫 페이지는 `cursor` nil.
+  /// 내 대화방 목록 한 페이지. 서버 순서(고정한 방 먼저, 각각 마지막 채팅 최신순) 그대로. 첫 페이지는 `cursor` nil.
   func fetchChatRooms(cursor: String?) async throws -> ChatRoomPage
   /// 특정 요청에 연결된 내 대화방(관련 대화) 전부. 상태로 거르지 않고 목록 순서 그대로.
   func fetchChatRooms(proposalID: Int64) async throws -> [ChatRoom]
@@ -22,4 +22,8 @@ protocol ChatRepositoryProtocol: Sendable {
   func markRead(roomID: Int64, seq: Int64) async throws
   /// 메시지를 보낸다. `clientMessageID` 가 같으면 서버가 한 번만 저장한다.
   func sendMessage(roomID: Int64, clientMessageID: String, text: String) async throws -> ChatMessage
+  /// 상단 고정 · 해제. 나에게만 적용되고 실시간 사건은 없다. `PUT` · `DELETE /v1/chat-room/{room_id}/pin`
+  func setPinned(roomID: Int64, isPinned: Bool) async throws
+  /// 알림 끄기 · 켜기. 상대 일반 채팅 푸시만 막는다. `PUT` · `DELETE /v1/chat-room/{room_id}/mute`
+  func setMuted(roomID: Int64, isMuted: Bool) async throws
 }

@@ -139,6 +139,41 @@ final class DummyBackendStoreChatTests: XCTestCase {
         XCTAssertEqual(related, all)
     }
 
+    // MARK: - 고정 · 알림 끄기 · 차단
+
+    func test_고정한_대화방이_목록_앞에_오고_해제하면_원래_순서로_돌아간다() async throws {
+        let store = DummyBackendStore()
+        let before = await store.fetchChatRooms(cursor: nil).rooms.map(\.id)
+        let last = try XCTUnwrap(before.last)
+
+        try await store.setChatRoomPinned(roomID: last, isPinned: true)
+        let pinned = await store.fetchChatRooms(cursor: nil).rooms
+        XCTAssertEqual(pinned.first?.id, last)
+        XCTAssertEqual(pinned.first?.isPinned, true)
+        let detail = try await store.fetchChatRoom(roomID: last)
+        XCTAssertTrue(detail.isPinned)
+
+        try await store.setChatRoomPinned(roomID: last, isPinned: false)
+        let after = await store.fetchChatRooms(cursor: nil).rooms.map(\.id)
+        XCTAssertEqual(after, before)
+    }
+
+    func test_알림을_꺼도_안읽음_수는_그대로_센다() async throws {
+        let store = DummyBackendStore()
+        let target = try await room(store, offerID: 20)
+        let unreadBefore = await store.fetchChatUnreadCount()
+
+        try await store.setChatRoomMuted(roomID: target.id, isMuted: true)
+
+        let muted = try await room(store, offerID: 20)
+        XCTAssertTrue(muted.isMuted)
+        XCTAssertEqual(muted.unreadCount, target.unreadCount)
+        let unreadAfter = await store.fetchChatUnreadCount()
+        XCTAssertEqual(unreadAfter, unreadBefore)
+        let detail = try await store.fetchChatRoom(roomID: target.id)
+        XCTAssertTrue(detail.isMuted)
+    }
+
     // MARK: - 읽음 · 안읽음
 
     func test_메시지_조회만으로는_읽음_처리하지_않는다() async throws {

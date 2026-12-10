@@ -84,6 +84,14 @@ private struct ChatRoomRow: View {
           .textStyle(.title6)
           .foregroundColor(.gray900)
 
+        // 내 설정 표시: 상단 고정 · 알림 꺼짐 (안읽음 수 · 배지는 알림을 꺼도 그대로 보인다)
+        if room.isPinned {
+          RowStatusIcon(name: "icon_pin")
+        }
+        if room.isMuted {
+          RowStatusIcon(name: "icon_bell_off")
+        }
+
         Spacer(minLength: 0)
 
         Text(room.lastMessageAt.map { DisplayFormatter.chatTimeString($0) } ?? "")
@@ -129,6 +137,19 @@ private struct ChatRoomRow: View {
     .overlay(alignment: .bottom) {
       Rectangle().fill(Color.gray100).frame(height: 1)
     }
+  }
+}
+
+/// 대화방 이름 옆 상태 아이콘 (고정 · 알림 꺼짐).
+private struct RowStatusIcon: View {
+  let name: String
+
+  var body: some View {
+    Image(name)
+      .renderingMode(.template)
+      .resizable()
+      .frame(width: 14, height: 14)
+      .foregroundColor(.gray400)
   }
 }
 

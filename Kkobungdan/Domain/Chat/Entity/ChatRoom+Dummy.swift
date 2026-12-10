@@ -17,6 +17,9 @@ struct DummyChatRoom {
   var messages: [DummyChatMessage]
   /// 참여자 userID → 마지막으로 읽은 seq. 없으면 0.
   var lastReadSeqByUserID: [String: Int64]
+  /// 이 방을 상단 고정 · 알림 끈 참여자 userID. 나에게만 적용되는 설정이다.
+  var pinnedUserIDs: Set<String> = []
+  var mutedUserIDs: Set<String> = []
 
   var lastMessage: String? {
     messages.last?.text

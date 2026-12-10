@@ -88,40 +88,13 @@ struct ChatRoomView: View {
         ActionListSheet(
           title: "채팅 관리",
           subtitle: menuSubtitle(room),
-          items: menuItems,
+          items: menuItems(room),
           onClose: { isMenuPresented = false }
         )
       }
     }
     .errorToast($viewModel.errorMessage)
-  }
-
-  // MARK: - Menu
-
-  /// "상대 이름 + 상대 입장 · 요청 제목" (예: 성수동 행님 · 성수 베이커리 소금빵 웨이팅)
-  private func menuSubtitle(_ room: ChatRoomDetail) -> String {
-    let counterpartRole = room.myRole == .runner ? "행님" : "꼬붕"
-    return "\(room.partnerName) \(counterpartRole) · \(room.proposalTitle)"
-  }
-
-  private var menuItems: [ActionListSheetItem] {
-    var items: [ActionListSheetItem] = [
-      // TODO: 대화방 고정·알림 API 확정 시 연동 (보관하기는 보류 — 추후 추가)
-      ActionListSheetItem(title: "상단에 고정") { isMenuPresented = false },
-      ActionListSheetItem(title: "알림 끄기") { isMenuPresented = false }
-    ]
-    // 지원 취소는 하단 액션 바와 같은 조건(꼬붕 · 대기중)에서만 노출한다.
-    if viewModel.bottomAction == .cancelOffer {
-      items.append(
-        ActionListSheetItem(title: "지원 취소", isDestructive: true) {
-          isMenuPresented = false
-          isCancelConfirmPresented = true
-        }
-      )
-    }
-    // TODO: 대화 신고 화면·API 확정 시 연동
-    items.append(ActionListSheetItem(title: "대화 신고") { isMenuPresented = false })
-    return items
+    .toast($viewModel.noticeMessage)
   }
 
   private var contentView: some View {
@@ -584,6 +557,42 @@ struct ChatRoomView: View {
       .overlay(alignment: .top) {
         Rectangle().fill(Color.gray200).frame(height: 1)
       }
+  }
+}
+
+// MARK: - Menu
+
+extension ChatRoomView {
+  /// "상대 이름 + 상대 입장 · 요청 제목" (예: 성수동 행님 · 성수 베이커리 소금빵 웨이팅)
+  private func menuSubtitle(_ room: ChatRoomDetail) -> String {
+    let counterpartRole = room.myRole == .runner ? "행님" : "꼬붕"
+    return "\(room.partnerName) \(counterpartRole) · \(room.proposalTitle)"
+  }
+
+  /// 고정 · 알림 문구는 현재 상태의 반대 동작이다. 대화 보관하기는 보류 (추후 추가).
+  private func menuItems(_ room: ChatRoomDetail) -> [ActionListSheetItem] {
+    var items: [ActionListSheetItem] = [
+      ActionListSheetItem(title: room.isPinned ? "고정 해제" : "상단에 고정") {
+        isMenuPresented = false
+        Task { await viewModel.togglePinned() }
+      },
+      ActionListSheetItem(title: room.isMuted ? "알림 켜기" : "알림 끄기") {
+        isMenuPresented = false
+        Task { await viewModel.toggleMuted() }
+      }
+    ]
+    // 지원 취소는 하단 액션 바와 같은 조건(꼬붕 · 대기중)에서만 노출한다.
+    if viewModel.bottomAction == .cancelOffer {
+      items.append(
+        ActionListSheetItem(title: "지원 취소", isDestructive: true) {
+          isMenuPresented = false
+          isCancelConfirmPresented = true
+        }
+      )
+    }
+    // TODO: 대화 신고 화면·API 확정 시 연동
+    items.append(ActionListSheetItem(title: "대화 신고") { isMenuPresented = false })
+    return items
   }
 }
 

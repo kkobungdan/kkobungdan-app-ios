@@ -96,6 +96,8 @@ final class ChatRoomViewModel: LoadableViewModel {
   var isSending: Bool = false
   var isPerformingAction: Bool = false
   var errorMessage: String?
+  /// 성공 안내 토스트 (고정 · 알림 설정 결과)
+  var noticeMessage: String?
 
   private let fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase
   private let fetchChatMessagesUseCase: FetchChatMessagesUseCase
@@ -106,6 +108,8 @@ final class ChatRoomViewModel: LoadableViewModel {
   private let completeDeliveryUseCase: CompleteDeliveryUseCase
   private let confirmReceivedUseCase: ConfirmReceivedUseCase
   private let observeChatEventsUseCase: ObserveChatEventsUseCase
+  private let setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase
+  private let setChatRoomMutedUseCase: SetChatRoomMutedUseCase
 
   init(
     roomID: Int64,
@@ -117,7 +121,9 @@ final class ChatRoomViewModel: LoadableViewModel {
     acceptOfferUseCase: AcceptOfferUseCase,
     completeDeliveryUseCase: CompleteDeliveryUseCase,
     confirmReceivedUseCase: ConfirmReceivedUseCase,
-    observeChatEventsUseCase: ObserveChatEventsUseCase
+    observeChatEventsUseCase: ObserveChatEventsUseCase,
+    setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase,
+    setChatRoomMutedUseCase: SetChatRoomMutedUseCase
   ) {
     self.roomID = roomID
     self.fetchChatRoomDetailUseCase = fetchChatRoomDetailUseCase
@@ -129,6 +135,8 @@ final class ChatRoomViewModel: LoadableViewModel {
     self.completeDeliveryUseCase = completeDeliveryUseCase
     self.confirmReceivedUseCase = confirmReceivedUseCase
     self.observeChatEventsUseCase = observeChatEventsUseCase
+    self.setChatRoomPinnedUseCase = setChatRoomPinnedUseCase
+    self.setChatRoomMutedUseCase = setChatRoomMutedUseCase
   }
 
   // MARK: - Derived
@@ -518,6 +526,55 @@ final class ChatRoomViewModel: LoadableViewModel {
     }
   }
 
+  // MARK: - Menu
+
+  /// 상단 고정 · 해제. 나에게만 적용되고 version 이 오르지 않으니 성공하면 값만 바꾼다 (목록 순서는 목록이 다시 받는다).
+  @MainActor
+  func togglePinned() async {
+    guard let room else {
+      return
+    }
+    let isPinned = !room.isPinned
+    await updatePreference(fallback: isPinned ? "고정하지 못했어요." : "고정을 해제하지 못했어요.") {
+      try await setChatRoomPinnedUseCase.execute(roomID: room.id, isPinned: isPinned)
+      self.room?.isPinned = isPinned
+      noticeMessage = isPinned ? "상단에 고정했어요." : "고정을 해제했어요."
+    }
+  }
+
+  /// 알림 끄기 · 켜기. 꺼도 안읽음 수 · 배지는 그대로다.
+  @MainActor
+  func toggleMuted() async {
+    guard let room else {
+      return
+    }
+    let isMuted = !room.isMuted
+    await updatePreference(fallback: isMuted ? "알림을 끄지 못했어요." : "알림을 켜지 못했어요.") {
+      try await setChatRoomMutedUseCase.execute(roomID: room.id, isMuted: isMuted)
+      self.room?.isMuted = isMuted
+      noticeMessage = isMuted ? "알림을 껐어요." : "알림을 켰어요."
+    }
+  }
+
+  @MainActor
+  private func updatePreference(fallback: String, operation: () async throws -> Void) async {
+    guard !isPerformingAction else {
+      return
+    }
+    isPerformingAction = true
+    // 성공 · 오류 토스트는 같은 자리에 뜬다 — 새 동작을 시작하면 둘 다 지워 겹치지 않게 한다.
+    errorMessage = nil
+    noticeMessage = nil
+    do {
+      try await operation()
+    } catch {
+      if !error.isCancellation {
+        errorMessage = error.userMessage(fallback: fallback)
+      }
+    }
+    isPerformingAction = false
+  }
+
   /// 상태를 바꾸는 행동 후, 서버가 남긴 안내 메시지와 새 상태를 다시 받아온다.
   /// 메시지는 갈아 끼우지 않고 새 메시지만 붙인다 — 위로 올려 불러온 기록이 사라지지 않게.
   @MainActor
@@ -526,7 +583,9 @@ final class ChatRoomViewModel: LoadableViewModel {
       return
     }
     isPerformingAction = true
+    // 성공 · 오류 토스트는 같은 자리에 뜬다 — 새 동작을 시작하면 둘 다 지워 겹치지 않게 한다.
     errorMessage = nil
+    noticeMessage = nil
     do {
       try await operation()
       NotificationCenter.default.post(name: .proposalListNeedsRefresh, object: nil)
@@ -561,7 +620,9 @@ extension ChatRoomViewModel {
       acceptOfferUseCase: AcceptOfferUseCase(repository: DIContainer.offerRepository),
       completeDeliveryUseCase: CompleteDeliveryUseCase(repository: DIContainer.offerRepository),
       confirmReceivedUseCase: ConfirmReceivedUseCase(repository: DIContainer.proposalRepository),
-      observeChatEventsUseCase: ObserveChatEventsUseCase(repository: DIContainer.chatRealtimeRepository)
+      observeChatEventsUseCase: ObserveChatEventsUseCase(repository: DIContainer.chatRealtimeRepository),
+      setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase(repository: DIContainer.chatRepository),
+      setChatRoomMutedUseCase: SetChatRoomMutedUseCase(repository: DIContainer.chatRepository)
     )
     let now = Date()
     viewModel.room = ChatRoomDetail(

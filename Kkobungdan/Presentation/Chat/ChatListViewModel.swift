@@ -173,11 +173,13 @@ final class ChatListViewModel: LoadableViewModel {
         await load()
         return
       }
-      // 서버 정렬(마지막 채팅 최신순)과 같게 그 방을 맨 위로 올린다. 안읽음은 unreadUpdated 가 바꾼다.
+      // 서버 정렬(고정한 방 먼저, 각각 마지막 채팅 최신순)과 같게 올린다:
+      // 고정한 방은 맨 위, 고정 안 한 방은 고정한 방들 바로 아래. 안읽음은 unreadUpdated 가 바꾼다.
       var room = rooms.remove(at: index)
       room.lastMessage = message.text
       room.lastMessageAt = message.sentAt
-      rooms.insert(room, at: 0)
+      let insertIndex = room.isPinned ? 0 : (rooms.firstIndex { !$0.isPinned } ?? rooms.count)
+      rooms.insert(room, at: insertIndex)
     case let .roomUpdated(update):
       guard let index = rooms.firstIndex(where: { $0.id == update.roomID }) else {
         return

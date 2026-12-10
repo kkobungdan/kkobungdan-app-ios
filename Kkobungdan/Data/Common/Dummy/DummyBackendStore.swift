@@ -512,7 +512,7 @@ actor DummyBackendStore {
 /// 서버 규칙(kkobungdan-be chat-requirements.md)을 따른다: 조회는 읽음이 아니고(010), 안읽음은 읽음 위치 뒤의
 /// 상대 · 시스템 메시지(011), 같은 전송 ID 는 한 번만 저장한다.
 extension DummyBackendStore {
-  /// 내가 참여한 대화방 목록 한 페이지. 서버처럼 마지막 채팅이 최신인 방부터, `ChatAPIConstants.roomPageSize` 개씩.
+  /// 내가 참여한 대화방 목록 한 페이지. 서버처럼 고정한 방 먼저, 각각 마지막 채팅이 최신인 방부터, `ChatAPIConstants.roomPageSize` 개씩.
   /// 대화방은 지원(offer) 1건당 1개 — 내가 지원자이거나, 내 요청에 들어온 지원이면 내 대화방이다.
   /// 지원 시 생성되고 삭제되지 않는다. 커서는 다음 페이지의 시작 위치다.
   func fetchChatRooms(cursor: String?) -> ChatRoomPage {
@@ -561,6 +561,8 @@ extension DummyBackendStore {
       partnerLastReadSeq: participant.room.lastReadSeqByUserID[participant.counterpartID] ?? 0,
       // 더미는 실시간 연결이 없어 version 을 쓰지 않는다
       version: 0,
+      isPinned: participant.room.pinnedUserIDs.contains(DummySession.currentUserID),
+      isMuted: participant.room.mutedUserIDs.contains(DummySession.currentUserID),
       errandFee: participant.proposal.errandFee,
       deadline: participant.proposal.deadline
     )
@@ -620,6 +622,28 @@ extension DummyBackendStore {
     return chatMessage(message)
   }
 
+  /// 상단 고정 · 해제. 나에게만 적용된다.
+  func setChatRoomPinned(roomID: Int64, isPinned: Bool) throws {
+    _ = try chatParticipant(roomID: roomID)
+    let me = DummySession.currentUserID
+    if isPinned {
+      chatRoomByID[roomID]?.pinnedUserIDs.insert(me)
+    } else {
+      chatRoomByID[roomID]?.pinnedUserIDs.remove(me)
+    }
+  }
+
+  /// 알림 끄기 · 켜기. 나에게만 적용되고 안읽음 수는 그대로 센다.
+  func setChatRoomMuted(roomID: Int64, isMuted: Bool) throws {
+    _ = try chatParticipant(roomID: roomID)
+    let me = DummySession.currentUserID
+    if isMuted {
+      chatRoomByID[roomID]?.mutedUserIDs.insert(me)
+    } else {
+      chatRoomByID[roomID]?.mutedUserIDs.remove(me)
+    }
+  }
+
   private struct ChatParticipant {
     let room: DummyChatRoom
     let offer: Offer
@@ -628,7 +652,7 @@ extension DummyBackendStore {
     let counterpartID: String
   }
 
-  /// 내 대화방 전체 (페이지 전). 마지막 채팅 최신순.
+  /// 내 대화방 전체 (페이지 전). 고정한 방 먼저, 각각 마지막 채팅 최신순.
   private func allChatRooms() -> [ChatRoom] {
     let me = DummySession.currentUserID
     return chatRoomByID.values.compactMap { room -> ChatRoom? in
@@ -647,10 +671,15 @@ extension DummyBackendStore {
         unreadCount: room.unreadCount(for: me),
         status: room.status,
         proposalStatus: participant.proposal.status,
-        offerStatus: participant.offer.status
+        offerStatus: participant.offer.status,
+        isPinned: room.pinnedUserIDs.contains(me),
+        isMuted: room.mutedUserIDs.contains(me)
       )
     }
     .sorted { lhs, rhs in
+      if lhs.isPinned != rhs.isPinned {
+        return lhs.isPinned
+      }
       let lhsAt = lhs.lastMessageAt ?? .distantPast
       let rhsAt = rhs.lastMessageAt ?? .distantPast
       return lhsAt != rhsAt ? lhsAt > rhsAt : lhs.id > rhs.id

@@ -8,6 +8,7 @@
 //  전송 멱등(실패 메시지는 같은 전송 ID 로 재시도) · 500자 제한.
 //  실시간(WebSocket, docs/API/chat-websocket.md): 이 방의 새 메시지는 다음 seq 면 붙이고 건너뛰면 재조회,
 //  방 상태 · 상대 읽음은 version 이 대화방 상세보다 작으면 버린다, 다시 연결되면 상세 · 새 메시지를 다시 받는다.
+//  메뉴: 상단 고정 · 알림 끄기 (성공하면 안내, 실패하면 값 유지 + 오류).
 //
 
 @testable import Kkobungdan
@@ -82,7 +83,9 @@ final class ChatRoomViewModelTests: XCTestCase {
             acceptOfferUseCase: AcceptOfferUseCase(repository: offer),
             completeDeliveryUseCase: CompleteDeliveryUseCase(repository: offer),
             confirmReceivedUseCase: ConfirmReceivedUseCase(repository: proposal),
-            observeChatEventsUseCase: ObserveChatEventsUseCase(repository: realtime)
+            observeChatEventsUseCase: ObserveChatEventsUseCase(repository: realtime),
+            setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase(repository: chat),
+            setChatRoomMutedUseCase: SetChatRoomMutedUseCase(repository: chat)
         )
     }
 
@@ -564,5 +567,76 @@ final class ChatRoomViewModelTests: XCTestCase {
         XCTAssertFalse(viewModel.canSubmitDraft)
         viewModel.draft = "  \n "
         XCTAssertFalse(viewModel.canSubmitDraft)
+    }
+}
+
+// MARK: - 메뉴: 고정 · 알림 끄기 (클래스 본문 길이 제한 때문에 extension 으로 나눈다)
+
+extension ChatRoomViewModelTests {
+    func test_상단_고정을_누르면_서버에_고정하고_다시_누르면_해제한다() async {
+        let viewModel = await loadedViewModel(active)
+
+        await viewModel.togglePinned()
+        XCTAssertEqual(viewModel.room?.isPinned, true)
+        await viewModel.togglePinned()
+        XCTAssertEqual(viewModel.room?.isPinned, false)
+
+        XCTAssertEqual(chat.pinnedRequests.map(\.roomID), [25, 25])
+        XCTAssertEqual(chat.pinnedRequests.map(\.isPinned), [true, false])
+    }
+
+    func test_알림_끄기를_누르면_서버에_끄고_다시_누르면_켠다() async {
+        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, isMuted: true))
+
+        await viewModel.toggleMuted()
+        XCTAssertEqual(viewModel.room?.isMuted, false)
+
+        XCTAssertEqual(chat.mutedRequests.map(\.isMuted), [false])
+    }
+
+    func test_고정_알림_설정이_실패하면_값을_그대로_두고_오류를_보여준다() async {
+        let viewModel = await loadedViewModel(active)
+        chat.preferenceError = RepositoryError.network
+
+        await viewModel.togglePinned()
+        await viewModel.toggleMuted()
+
+        XCTAssertEqual(viewModel.room?.isPinned, false)
+        XCTAssertEqual(viewModel.room?.isMuted, false)
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func test_고정_해제_알림_끄기_켜기가_성공하면_각각_안내를_띄운다() async {
+        let viewModel = await loadedViewModel(active)
+
+        await viewModel.togglePinned()
+        XCTAssertEqual(viewModel.noticeMessage, "상단에 고정했어요.")
+        await viewModel.togglePinned()
+        XCTAssertEqual(viewModel.noticeMessage, "고정을 해제했어요.")
+        await viewModel.toggleMuted()
+        XCTAssertEqual(viewModel.noticeMessage, "알림을 껐어요.")
+        await viewModel.toggleMuted()
+        XCTAssertEqual(viewModel.noticeMessage, "알림을 켰어요.")
+    }
+
+    func test_고정_알림_설정이_실패하면_성공_안내를_띄우지_않는다() async {
+        let viewModel = await loadedViewModel(active)
+        chat.preferenceError = RepositoryError.network
+
+        await viewModel.togglePinned()
+
+        XCTAssertNil(viewModel.noticeMessage)
+    }
+
+    func test_새_동작을_시작하면_이전_성공_안내를_지워_오류_토스트와_겹치지_않는다() async {
+        let viewModel = await loadedViewModel(active)
+        await viewModel.togglePinned()
+        XCTAssertNotNil(viewModel.noticeMessage)
+
+        chat.preferenceError = RepositoryError.network
+        await viewModel.toggleMuted()
+
+        XCTAssertNil(viewModel.noticeMessage)
+        XCTAssertNotNil(viewModel.errorMessage)
     }
 }

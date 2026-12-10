@@ -54,4 +54,14 @@ final class TestChatRepositoryImpl: ChatRepositoryProtocol {
     try await Task.sleep(nanoseconds: Self.simulatedLatency)
     return try await store.sendChatMessage(roomID: roomID, clientMessageID: clientMessageID, text: text)
   }
+
+  func setPinned(roomID: Int64, isPinned: Bool) async throws {
+    try await Task.sleep(nanoseconds: Self.simulatedLatency)
+    try await store.setChatRoomPinned(roomID: roomID, isPinned: isPinned)
+  }
+
+  func setMuted(roomID: Int64, isMuted: Bool) async throws {
+    try await Task.sleep(nanoseconds: Self.simulatedLatency)
+    try await store.setChatRoomMuted(roomID: roomID, isMuted: isMuted)
+  }
 }

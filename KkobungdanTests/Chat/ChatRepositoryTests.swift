@@ -246,6 +246,32 @@ final class ChatRepositoryTests: XCTestCase {
         XCTAssertFalse(detail.canSendMessage)
     }
 
+    // MARK: - 고정 · 알림 끄기
+
+    private let preferenceJSON = #"{"roomId": 25, "isPinned": true, "isMuted": false}"#
+
+    func test_고정은_PUT_pin_해제는_DELETE_pin_을_부른다() async throws {
+        StubURLProtocol.enqueueSuccess(data: preferenceJSON)
+        StubURLProtocol.enqueueSuccess(data: preferenceJSON)
+
+        try await makeRepository().setPinned(roomID: 25, isPinned: true)
+        try await makeRepository().setPinned(roomID: 25, isPinned: false)
+
+        XCTAssertEqual(StubURLProtocol.requests.map(\.httpMethod), ["PUT", "DELETE"])
+        XCTAssertEqual(StubURLProtocol.requests.map(\.url?.path), ["/v1/chat-room/25/pin", "/v1/chat-room/25/pin"])
+    }
+
+    func test_알림_끄기는_PUT_mute_켜기는_DELETE_mute_를_부른다() async throws {
+        StubURLProtocol.enqueueSuccess(data: preferenceJSON)
+        StubURLProtocol.enqueueSuccess(data: preferenceJSON)
+
+        try await makeRepository().setMuted(roomID: 25, isMuted: true)
+        try await makeRepository().setMuted(roomID: 25, isMuted: false)
+
+        XCTAssertEqual(StubURLProtocol.requests.map(\.httpMethod), ["PUT", "DELETE"])
+        XCTAssertEqual(StubURLProtocol.requests.map(\.url?.path), ["/v1/chat-room/25/mute", "/v1/chat-room/25/mute"])
+    }
+
     // MARK: - 메시지
 
     func test_메시지_조회는_GET_messages_로_부르고_보낸_사람을_구분한다() async throws {

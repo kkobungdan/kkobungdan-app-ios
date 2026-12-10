@@ -111,6 +111,23 @@ final class ChatRepository: ChatRepositoryProtocol {
     return dto.toDomain(myUserID: myUserID())
   }
 
+  func setPinned(roomID: Int64, isPinned: Bool) async throws {
+    try await setPreference(path: "/v1/chat-room/\(roomID)/pin", isOn: isPinned)
+  }
+
+  func setMuted(roomID: Int64, isMuted: Bool) async throws {
+    try await setPreference(path: "/v1/chat-room/\(roomID)/mute", isOn: isMuted)
+  }
+
+  /// 켜기는 PUT(응답 `ChatRoomPreferenceResponse`), 끄기는 DELETE. 성공하면 요청한 값이 서버 값이라 응답은 쓰지 않는다.
+  private func setPreference(path: String, isOn: Bool) async throws {
+    if isOn {
+      let _: ChatRoomPreferenceResponseDTO = try await client.put(path)
+    } else {
+      try await client.delete(path)
+    }
+  }
+
   private func messagePage(roomID: Int64, params: [String: Any]) async throws -> ChatMessagePage {
     let dto: ChatMessageListResponseDTO = try await client.get("/v1/chat-room/\(roomID)/messages", params: params)
     let myUserID = myUserID()

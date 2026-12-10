@@ -13,6 +13,11 @@ extension View {
   func errorToast(_ errorMessage: Binding<String?>) -> some View {
     modifier(ErrorToastModifier(message: errorMessage))
   }
+
+  /// 성공 · 안내 메시지를 같은 하단 토스트로 잠깐 표시한다.
+  func toast(_ message: Binding<String?>) -> some View {
+    modifier(ErrorToastModifier(message: message))
+  }
 }
 
 private struct ErrorToastModifier: ViewModifier {

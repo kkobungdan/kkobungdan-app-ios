@@ -80,6 +80,31 @@ final class ChatListViewModelTests: XCTestCase {
         XCTAssertEqual(repository.requestedCursors, [nil], "목록에 있는 방이면 다시 받지 않는다")
     }
 
+    func test_고정_안_한_방에_새_메시지가_오면_고정한_방들_바로_아래로_올린다() async {
+        let viewModel = await loadedViewModel(rooms: [
+            room(id: 1, status: .active, isPinned: true),
+            room(id: 2, status: .active, isPinned: true),
+            room(id: 3, status: .active),
+            room(id: 4, status: .active)
+        ])
+
+        await viewModel.handle(.messageCreated(roomID: 4, message: message(9, "도착했어요")))
+
+        XCTAssertEqual(viewModel.rooms.map(\.id), [1, 2, 4, 3])
+    }
+
+    func test_고정한_방에_새_메시지가_오면_맨_위로_올린다() async {
+        let viewModel = await loadedViewModel(rooms: [
+            room(id: 1, status: .active, isPinned: true),
+            room(id: 2, status: .active, isPinned: true),
+            room(id: 3, status: .active)
+        ])
+
+        await viewModel.handle(.messageCreated(roomID: 2, message: message(9, "도착했어요")))
+
+        XCTAssertEqual(viewModel.rooms.map(\.id), [2, 1, 3])
+    }
+
     func test_목록에_없는_방의_새_메시지면_첫_페이지를_다시_받는다() async {
         let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active)])
         repository.rooms = [room(id: 3, status: .active), room(id: 1, status: .active)]

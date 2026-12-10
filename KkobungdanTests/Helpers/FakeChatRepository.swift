@@ -110,4 +110,19 @@ final class FakeChatRepository: ChatRepositoryProtocol, @unchecked Sendable {
         let seq = Int64(1000 + sentClientMessageIDs.count)
         return ChatMessage(id: seq, seq: seq, sender: .me, text: text, sentAt: Date())
     }
+
+    /// nil 이 아니면 고정 · 알림 설정이 이 오류로 실패한다.
+    var preferenceError: Error?
+    private(set) var pinnedRequests: [(roomID: Int64, isPinned: Bool)] = []
+    private(set) var mutedRequests: [(roomID: Int64, isMuted: Bool)] = []
+
+    func setPinned(roomID: Int64, isPinned: Bool) async throws {
+        pinnedRequests.append((roomID, isPinned))
+        if let preferenceError { throw preferenceError }
+    }
+
+    func setMuted(roomID: Int64, isMuted: Bool) async throws {
+        mutedRequests.append((roomID, isMuted))
+        if let preferenceError { throw preferenceError }
+    }
 }
