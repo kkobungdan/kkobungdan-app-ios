@@ -15,7 +15,7 @@ paths:
 
 # 사유 입력 (분쟁 · 신고 · 탈퇴)
 
-대상 엔드포인트 4개가 같은 정책을 쓴다: `POST /v1/proposal/{id}/dispute`, `POST /v1/offer/{offerId}/dispute`, `POST /v1/proposal/{id}/reports`, `DELETE /v1/user`.
+대상 엔드포인트 5개가 같은 정책을 쓴다: `POST /v1/proposal/{id}/dispute`, `POST /v1/offer/{offerId}/dispute`, `POST /v1/proposal/{id}/reports`, `POST /v1/chat-room/{id}/reports`, `DELETE /v1/user`.
 
 - `reasonQuestionId` 는 필수. `detailReason` 은 스키마상 optional 이지만, **선택한 사유의 `requiresDetail` 이 true 면 서버가 400 `VALIDATION_ERROR`(`details: "detailReason"`)로 거부**한다. 공백만 있는 값도 거부한다.
 - 서버는 사유 목록 응답의 `requiresDetail` 과 같은 값으로 판정한다. 이 조건은 OpenAPI 스펙 · 계약 테스트로는 보이지 않는다.

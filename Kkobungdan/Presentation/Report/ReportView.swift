@@ -57,9 +57,11 @@ struct ReportView: View {
 #Preview {
   ReportView(
     viewModel: ReportViewModel(
-      proposalID: 1,
+      target: .proposal(proposalID: 1),
       fetchReasonsUseCase: FetchReportReasonsUseCase(repository: TestReportRepositoryImpl()),
-      submitReportUseCase: SubmitProposalReportUseCase(repository: TestReportRepositoryImpl())
+      fetchChatReasonsUseCase: FetchChatReportReasonsUseCase(repository: TestReportRepositoryImpl()),
+      submitProposalReportUseCase: SubmitProposalReportUseCase(repository: TestReportRepositoryImpl()),
+      submitChatReportUseCase: SubmitChatReportUseCase(repository: TestReportRepositoryImpl())
     )
   )
 }

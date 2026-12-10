@@ -22,16 +22,20 @@ struct ChatRoomView: View {
   /// 한 번이라도 맨 위 근처를 벗어났는지. 진입 직후 첫 레이아웃이 잠깐 맨 위에 그려져도 이전 메시지를 부르지 않게 한다.
   @State private var hasLeftTop = false
   var onBack: () -> Void = {}
+  /// 메뉴 '대화 신고' → 신고 화면 (완료하면 이 대화방으로 돌아온다).
+  var onReport: () -> Void = {}
   /// 요청 요약 바·'임무 보기' → 내 입장의 상세 화면(행님: 내 요청 상세, 꼬붕: 내 지원 상세).
   var onOpenMission: (ChatRoomDetail) -> Void = { _ in }
 
   init(
     viewModel: ChatRoomViewModel,
     onBack: @escaping () -> Void = {},
+    onReport: @escaping () -> Void = {},
     onOpenMission: @escaping (ChatRoomDetail) -> Void = { _ in }
   ) {
     _viewModel = State(initialValue: viewModel)
     self.onBack = onBack
+    self.onReport = onReport
     self.onOpenMission = onOpenMission
   }
 
@@ -620,8 +624,10 @@ extension ChatRoomView {
         isBlockConfirmPresented = true
       })
     }
-    // TODO: 대화 신고 화면·API 확정 시 연동
-    items.append(ActionListSheetItem(title: "대화 신고") { isMenuPresented = false })
+    items.append(ActionListSheetItem(title: "대화 신고") {
+      isMenuPresented = false
+      onReport()
+    })
     return items
   }
 }

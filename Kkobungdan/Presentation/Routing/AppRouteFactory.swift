@@ -19,13 +19,15 @@ enum AppRouteFactory {
     )
   }
 
-  // MARK: - Report (의뢰 신고)
+  // MARK: - Report (게시글 · 대화 신고)
 
-  static func makeReportViewModel(proposalID: Int64) -> ReportViewModel {
+  static func makeReportViewModel(target: ReportTarget) -> ReportViewModel {
     ReportViewModel(
-      proposalID: proposalID,
+      target: target,
       fetchReasonsUseCase: FetchReportReasonsUseCase(repository: DIContainer.reportRepository),
-      submitReportUseCase: SubmitProposalReportUseCase(repository: DIContainer.reportRepository)
+      fetchChatReasonsUseCase: FetchChatReportReasonsUseCase(repository: DIContainer.reportRepository),
+      submitProposalReportUseCase: SubmitProposalReportUseCase(repository: DIContainer.reportRepository),
+      submitChatReportUseCase: SubmitChatReportUseCase(repository: DIContainer.reportRepository)
     )
   }
 
