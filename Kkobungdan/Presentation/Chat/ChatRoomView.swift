@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+// 화면 요소가 많아 본문이 길다. 길이 제한 때문에 extension 으로 쪼개지 않으려고 이 타입만 끈다.
+// swiftlint:disable:next type_body_length
 struct ChatRoomView: View {
   @State private var viewModel: ChatRoomViewModel
   @State private var isCancelConfirmPresented: Bool = false
@@ -580,11 +582,9 @@ struct ChatRoomView: View {
         Rectangle().fill(Color.gray200).frame(height: 1)
       }
   }
-}
 
-// MARK: - Menu
+  // MARK: - Menu
 
-extension ChatRoomView {
   /// "상대 이름 + 상대 입장 · 요청 제목" (예: 성수동 행님 · 성수 베이커리 소금빵 웨이팅)
   private func menuSubtitle(_ room: ChatRoomDetail) -> String {
     let counterpartRole = room.myRole == .runner ? "행님" : "꼬붕"

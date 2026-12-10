@@ -15,7 +15,9 @@
 @testable import Kkobungdan
 import XCTest
 
+// 시나리오가 쌓여 클래스 본문이 길다. 길이 제한 때문에 extension 으로 쪼개지 않으려고 이 클래스만 끈다.
 @MainActor
+// swiftlint:disable:next type_body_length
 final class ChatRoomViewModelTests: XCTestCase {
     private var chat: FakeChatRepository!
     private var offer: FakeOfferRepository!
@@ -574,11 +576,9 @@ final class ChatRoomViewModelTests: XCTestCase {
         viewModel.draft = "  \n "
         XCTAssertFalse(viewModel.canSubmitDraft)
     }
-}
 
-// MARK: - 메뉴: 고정 · 알림 끄기 · 차단 (클래스 본문 길이 제한 때문에 extension 으로 나눈다)
+    // MARK: - 메뉴: 고정 · 알림 끄기 · 차단
 
-extension ChatRoomViewModelTests {
     func test_상단_고정을_누르면_서버에_고정하고_다시_누르면_해제한다() async {
         let viewModel = await loadedViewModel(active)
 

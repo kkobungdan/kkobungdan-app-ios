@@ -11,6 +11,8 @@
 
 import Foundation
 
+// 더미 서버 전체(의뢰 · 지원 · 채팅)를 한 actor 가 맡아 본문이 길다. 길이 제한 때문에 extension 으로 쪼개지 않으려고 이 타입만 끈다.
+// swiftlint:disable:next type_body_length
 actor DummyBackendStore {
   private var proposals: [Proposal] = Proposal.dummyList
   private var ordererIDByProposalID: [Int64: String] = Proposal.dummyOrdererIDByProposalID
@@ -505,15 +507,12 @@ actor DummyBackendStore {
       chatRoomID: chatRoomID(offerID: offer.id)
     )
   }
-}
 
-// MARK: - Chat
+  // MARK: - Chat
 
-/// 대화방·메시지. 저장 프로퍼티(`chatRoomByID` · `nextChatRoomID` · `nextChatMessageID`)는 actor 본문에 있고,
-/// 같은 파일의 extension 이라 private 멤버를 그대로 공유한다. (actor 본문 길이 제한으로 분리)
-/// 서버 규칙(kkobungdan-be chat-requirements.md)을 따른다: 조회는 읽음이 아니고(010), 안읽음은 읽음 위치 뒤의
-/// 상대 · 시스템 메시지(011), 같은 전송 ID 는 한 번만 저장한다.
-extension DummyBackendStore {
+  // 대화방·메시지. 서버 규칙(kkobungdan-be chat-requirements.md)을 따른다: 조회는 읽음이 아니고(010), 안읽음은 읽음 위치 뒤의
+  // 상대 · 시스템 메시지(011), 같은 전송 ID 는 한 번만 저장한다.
+
   /// 내가 참여한 대화방 목록 한 페이지. 서버처럼 고정한 방 먼저, 각각 마지막 채팅이 최신인 방부터, `ChatAPIConstants.roomPageSize` 개씩.
   /// 대화방은 지원(offer) 1건당 1개 — 내가 지원자이거나, 내 요청에 들어온 지원이면 내 대화방이다.
   /// 지원 시 생성되고 삭제되지 않는다. 커서는 다음 페이지의 시작 위치다.
