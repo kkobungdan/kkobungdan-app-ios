@@ -106,10 +106,9 @@ struct ChatRoomView: View {
 
   private var menuItems: [ActionListSheetItem] {
     var items: [ActionListSheetItem] = [
-      // TODO: 대화방 고정·알림·보관 API 확정 시 연동
+      // TODO: 대화방 고정·알림 API 확정 시 연동 (보관하기는 보류 — 추후 추가)
       ActionListSheetItem(title: "상단에 고정") { isMenuPresented = false },
-      ActionListSheetItem(title: "알림 끄기") { isMenuPresented = false },
-      ActionListSheetItem(title: "대화 보관하기") { isMenuPresented = false }
+      ActionListSheetItem(title: "알림 끄기") { isMenuPresented = false }
     ]
     // 지원 취소는 하단 액션 바와 같은 조건(꼬붕 · 대기중)에서만 노출한다.
     if viewModel.bottomAction == .cancelOffer {
