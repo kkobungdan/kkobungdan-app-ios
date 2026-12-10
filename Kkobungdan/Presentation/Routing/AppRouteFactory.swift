@@ -15,7 +15,8 @@ enum AppRouteFactory {
     ProposalDetailViewModel(
       proposalID: proposalID,
       fetchDetailUseCase: FetchProposalDetailUseCase(repository: DIContainer.proposalRepository),
-      fetchOffersByProposalUseCase: FetchOffersByProposalUseCase(repository: DIContainer.offerRepository)
+      fetchOffersByProposalUseCase: FetchOffersByProposalUseCase(repository: DIContainer.offerRepository),
+      fetchSettlementAccountUseCase: FetchSettlementAccountUseCase(settlementRepository: DIContainer.settlementRepository)
     )
   }
 

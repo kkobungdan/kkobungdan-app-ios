@@ -15,8 +15,9 @@ extension AppRouter {
       ProposalDetailView(
         viewModel: AppRouteFactory.makeProposalDetailViewModel(proposalID: proposalID),
         onBack: { self.popLast(path: path) },
-        onOffer: {
-          path.wrappedValue.append(.offerAccount(proposalID: proposalID))
+        onOffer: { needsAccount in
+          // 정산 계좌가 이미 있으면 계좌 등록 단계를 건너뛴다.
+          path.wrappedValue.append(needsAccount ? .offerAccount(proposalID: proposalID) : .offerMessage(proposalID: proposalID))
         },
         onMine: {
           // 홈에서 탭한 요청이 내 요청이면 내 요청 상세로 라우트를 교체한다.

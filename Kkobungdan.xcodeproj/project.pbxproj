@@ -41,6 +41,8 @@
 		F576D09AF630983A2AB8D0ED /* ChatRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10926AFB4E48C26537BAFD4B /* ChatRepositoryTests.swift */; };
 		F99612F3153F0AE298B15F35 /* ChatPushPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC6D7FB914023881C3819DA /* ChatPushPresentationTests.swift */; };
 		F9F886DA09C628940479165F /* ChatRealtimeRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B6A3F0D90C52C48154EE0E /* ChatRealtimeRepositoryTests.swift */; };
+		49DCAE36B5187DE68EADD13F /* ProposalDetailViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001DE57506ABC3BCA5E4CDAA /* ProposalDetailViewModelTests.swift */; };
+		3F5C8700C8A5F33BC7571A32 /* FakeSettlementRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A7676359170718CF7E1B1B3 /* FakeSettlementRepository.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -87,6 +89,8 @@
 		F04306DE56D00E5387E0060C /* FakeReportRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeReportRepository.swift; sourceTree = "<group>"; };
 		F05C10C173B06901F26C985A /* PushPayloadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushPayloadTests.swift; sourceTree = "<group>"; };
 		F08BF9D1714EBF74399CB740 /* generated */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = generated; path = Fixtures/generated; sourceTree = "<group>"; };
+		001DE57506ABC3BCA5E4CDAA /* ProposalDetailViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProposalDetailViewModelTests.swift; sourceTree = "<group>"; };
+		8A7676359170718CF7E1B1B3 /* FakeSettlementRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeSettlementRepository.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -146,6 +150,7 @@
 				5AF0A642A3F9917750361B3C /* Offer */,
 				E25E5164678422E60BE3801F /* Report */,
 				528D9A202732425FFFF278DA /* Block */,
+				D37AB190C9DD1C6181F15D12 /* Proposal */,
 			);
 			path = KkobungdanTests;
 			sourceTree = "<group>";
@@ -234,6 +239,7 @@
 				E1DDA73BFDB078290FD0DE94 /* FakeChatRealtimeRepository.swift */,
 				0FD9F98D50CAFB4944E79152 /* FakeBlockRepository.swift */,
 				F04306DE56D00E5387E0060C /* FakeReportRepository.swift */,
+				8A7676359170718CF7E1B1B3 /* FakeSettlementRepository.swift */,
 			);
 			path = Helpers;
 			sourceTree = "<group>";
@@ -266,6 +272,14 @@
 				E836A7EB32ED64DEC7D45C33 /* ActivityStatusBadgeTests.swift */,
 			);
 			path = Activity;
+			sourceTree = "<group>";
+		};
+		D37AB190C9DD1C6181F15D12 /* Proposal */ = {
+			isa = PBXGroup;
+			children = (
+				001DE57506ABC3BCA5E4CDAA /* ProposalDetailViewModelTests.swift */,
+			);
+			path = Proposal;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -455,6 +469,8 @@
 				DDDDA68B4CC4C0DA89555D98 /* FakeBlockRepository.swift in Sources */,
 				DE2B801D607E934FD4B48E4D /* FakeReportRepository.swift in Sources */,
 				393F7ECF35DA132C13388915 /* ReportViewModelTests.swift in Sources */,
+				49DCAE36B5187DE68EADD13F /* ProposalDetailViewModelTests.swift in Sources */,
+				3F5C8700C8A5F33BC7571A32 /* FakeSettlementRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
