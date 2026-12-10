@@ -12,6 +12,9 @@ import Foundation
 /// `offer_id`·`proposal_id` 는 문자열로 오며, `int64(_:)` 가 String/NSNumber 를 모두 파싱한다.
 /// 서버 FCM 계약(kkobungdan-be `docs/api-spec/notification-fcm-payload.md`): 지원 전 자동 알림은
 /// `notification_type` + `proposal_id` 만 보낸다. `offer_id` 는 과거 이력 호환용이라 없을 수 있다.
+/// 이동할 곳이 없는 알림은 nil 이다 (눌러도 알림 목록에 머문다): 표에 없는 `notification_type`(앞으로 늘 수 있다),
+/// 채팅 신고 알림(`chat_report_*` — 신고자 · 채팅방을 숨기려고 ID 를 담지 않는다), 테스트 발송(`custom`).
+/// 지원 등록 이후 사건(`offer_*` · `meeting_confirmed` 등)은 이제 채팅 푸시로 오고, 이 타입들은 과거 알림 목록 항목용으로 남는다.
 struct PushPayload: Equatable {
   /// 정책 문서 "이벤트별 data payload" 의 `notification_type` 과 1:1.
   /// 알림 목록 API 의 `NotificationType`(서버 enum 15종) 과 달리, 푸시로 발송되는 이벤트만 담는다.
@@ -42,6 +45,8 @@ struct PushPayload: Equatable {
     case proposalCancelledByAdmin = "proposal_cancelled_by_admin"
     /// 지원 전 환불 완료 (수신: 요청자) → 요청 상세
     case refundCompleted = "refund_completed"
+    /// 지원 전 게시글 신고 승인으로 요청이 내려감 (수신: 요청자) → 요청 상세
+    case proposalReported = "proposal_reported"
   }
 
   let type: EventType

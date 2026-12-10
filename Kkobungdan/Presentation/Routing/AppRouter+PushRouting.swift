@@ -23,7 +23,7 @@ extension AppRouter {
     case .offerSubmitted, .offerAccepted:
       // 수신: 지원자 본인 — 내 지원 상세로
       showMyOffer(proposalID: payload.proposalID, offerID: payload.offerID)
-    case .paymentCompleted, .proposalCancelledByUser, .proposalCancelledByAdmin, .refundCompleted:
+    case .paymentCompleted, .proposalCancelledByUser, .proposalCancelledByAdmin, .refundCompleted, .proposalReported:
       // 수신: 요청자 (지원 전) — 내 요청 상세로
       showMyProposal(proposalID: payload.proposalID)
     case .paymentReminder, .proposalCancelled:

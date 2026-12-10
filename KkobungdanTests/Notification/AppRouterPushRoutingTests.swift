@@ -12,7 +12,7 @@ import XCTest
 final class AppRouterPushRoutingTests: XCTestCase {
   func test_입금_확인과_지원_전_취소_환불_알림은_내_요청_상세로_간다() async {
     let types: [PushPayload.EventType] = [
-      .paymentCompleted, .proposalCancelledByUser, .proposalCancelledByAdmin, .refundCompleted
+      .paymentCompleted, .proposalCancelledByUser, .proposalCancelledByAdmin, .refundCompleted, .proposalReported
     ]
     for type in types {
       let router = AppRouter()
