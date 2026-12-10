@@ -13,6 +13,8 @@ struct ChatRoomView: View {
   @State private var isAcceptModalPresented: Bool = false
   @State private var isCompleteModalPresented: Bool = false
   @State private var isMenuPresented: Bool = false
+  @State private var isBlockConfirmPresented: Bool = false
+  @State private var isUnblockConfirmPresented: Bool = false
   /// 재전송 · 삭제 메뉴를 연 실패 메시지
   @State private var failedMessageForMenu: PendingChatMessage?
   @FocusState private var isInputFocused: Bool
@@ -156,6 +158,22 @@ struct ChatRoomView: View {
       }
     } message: {
       Text("지원을 취소하면 되돌릴 수 없어요.")
+    }
+    .alert("\(viewModel.room?.partnerName ?? "")님을 차단할까요?", isPresented: $isBlockConfirmPresented) {
+      Button("취소", role: .cancel) {}
+      Button("차단", role: .destructive) {
+        Task { await viewModel.blockPartner() }
+      }
+    } message: {
+      Text("차단하면 서로 채팅을 보낼 수 없어요. 상대에게는 알리지 않아요.")
+    }
+    .alert("\(viewModel.room?.partnerName ?? "")님의 차단을 해제할까요?", isPresented: $isUnblockConfirmPresented) {
+      Button("취소", role: .cancel) {}
+      Button("차단 해제") {
+        Task { await viewModel.unblockPartner() }
+      }
+    } message: {
+      Text("차단을 해제하면 다시 대화할 수 있어요.")
     }
   }
 
@@ -545,7 +563,7 @@ struct ChatRoomView: View {
   }
 
   private var closedFooter: some View {
-    Text("채팅이 종료되었습니다. 이전 메시지는 계속 볼 수 있어요.")
+    Text(viewModel.closedNotice)
       .textStyle(.caption7)
       .foregroundColor(.gray500)
       .multilineTextAlignment(.center)
@@ -569,7 +587,7 @@ extension ChatRoomView {
     return "\(room.partnerName) \(counterpartRole) · \(room.proposalTitle)"
   }
 
-  /// 고정 · 알림 문구는 현재 상태의 반대 동작이다. 대화 보관하기는 보류 (추후 추가).
+  /// 고정 · 알림 · 차단 문구는 현재 상태의 반대 동작이다. 대화 보관하기는 보류 (추후 추가).
   private func menuItems(_ room: ChatRoomDetail) -> [ActionListSheetItem] {
     var items: [ActionListSheetItem] = [
       ActionListSheetItem(title: room.isPinned ? "고정 해제" : "상단에 고정") {
@@ -589,6 +607,18 @@ extension ChatRoomView {
           isCancelConfirmPresented = true
         }
       )
+    }
+    // 상대만 차단했으면(BLOCKED_BY_PARTNER) 나도 차단할 수 있다 — 차단하면 BLOCKED_BY_ME 가 된다.
+    if room.blockStatus == .blockedByMe {
+      items.append(ActionListSheetItem(title: "차단 해제") {
+        isMenuPresented = false
+        isUnblockConfirmPresented = true
+      })
+    } else {
+      items.append(ActionListSheetItem(title: "차단하기", isDestructive: true) {
+        isMenuPresented = false
+        isBlockConfirmPresented = true
+      })
     }
     // TODO: 대화 신고 화면·API 확정 시 연동
     items.append(ActionListSheetItem(title: "대화 신고") { isMenuPresented = false })

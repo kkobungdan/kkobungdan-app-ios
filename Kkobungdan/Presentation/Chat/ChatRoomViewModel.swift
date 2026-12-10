@@ -96,7 +96,7 @@ final class ChatRoomViewModel: LoadableViewModel {
   var isSending: Bool = false
   var isPerformingAction: Bool = false
   var errorMessage: String?
-  /// 성공 안내 토스트 (고정 · 알림 설정 결과)
+  /// 성공 안내 토스트 (고정 · 알림 · 차단 결과)
   var noticeMessage: String?
 
   private let fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase
@@ -110,6 +110,8 @@ final class ChatRoomViewModel: LoadableViewModel {
   private let observeChatEventsUseCase: ObserveChatEventsUseCase
   private let setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase
   private let setChatRoomMutedUseCase: SetChatRoomMutedUseCase
+  private let blockUserUseCase: BlockUserUseCase
+  private let unblockUserUseCase: UnblockUserUseCase
 
   init(
     roomID: Int64,
@@ -123,7 +125,9 @@ final class ChatRoomViewModel: LoadableViewModel {
     confirmReceivedUseCase: ConfirmReceivedUseCase,
     observeChatEventsUseCase: ObserveChatEventsUseCase,
     setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase,
-    setChatRoomMutedUseCase: SetChatRoomMutedUseCase
+    setChatRoomMutedUseCase: SetChatRoomMutedUseCase,
+    blockUserUseCase: BlockUserUseCase,
+    unblockUserUseCase: UnblockUserUseCase
   ) {
     self.roomID = roomID
     self.fetchChatRoomDetailUseCase = fetchChatRoomDetailUseCase
@@ -137,6 +141,8 @@ final class ChatRoomViewModel: LoadableViewModel {
     self.observeChatEventsUseCase = observeChatEventsUseCase
     self.setChatRoomPinnedUseCase = setChatRoomPinnedUseCase
     self.setChatRoomMutedUseCase = setChatRoomMutedUseCase
+    self.blockUserUseCase = blockUserUseCase
+    self.unblockUserUseCase = unblockUserUseCase
   }
 
   // MARK: - Derived
@@ -169,6 +175,22 @@ final class ChatRoomViewModel: LoadableViewModel {
 
   var canSendMessage: Bool {
     room?.canSendMessage ?? false
+  }
+
+  /// 입력창 대신 보여 줄 안내. 대화방이 끝났으면 종료 안내가 먼저고, 진행 중이면 차단한 쪽에 따라 다르다
+  /// (상대가 차단했다는 사실은 드러내지 않는다).
+  var closedNotice: String {
+    guard let room, room.status == .active else {
+      return "채팅이 종료되었습니다. 이전 메시지는 계속 볼 수 있어요."
+    }
+    switch room.blockStatus {
+    case .blockedByMe:
+      return "차단한 사용자예요. 차단을 해제하면 대화할 수 있어요."
+    case .blockedByPartner:
+      return "지금은 메시지를 보낼 수 없어요."
+    case .none:
+      return "채팅이 종료되었습니다. 이전 메시지는 계속 볼 수 있어요."
+    }
   }
 
   /// 상대가 아직 읽지 않은 내 메시지 ('1' 표시).
@@ -345,6 +367,7 @@ final class ChatRoomViewModel: LoadableViewModel {
       self.room?.status = update.status
       self.room?.proposalStatus = update.proposalStatus
       self.room?.offerStatus = update.offerStatus
+      self.room?.blockStatus = update.blockStatus
       self.room?.version = update.version
     case let .readUpdated(eventRoomID, lastReadSeq, version):
       guard eventRoomID == roomID, let room, version >= room.version else {
@@ -556,6 +579,28 @@ final class ChatRoomViewModel: LoadableViewModel {
     }
   }
 
+  /// 상대 사용자 차단. 양쪽 모두 보낼 수 없게 되고, 대화방은 그대로 남는다. 차단 상태는 상세를 다시 받아 서버 값으로 맞춘다.
+  @MainActor
+  func blockPartner() async {
+    guard let room else {
+      return
+    }
+    await performAction(fallback: "차단하지 못했어요. 잠시 후 다시 시도해주세요.", successNotice: "차단했어요.") {
+      try await blockUserUseCase.execute(userID: room.partnerID)
+    }
+  }
+
+  /// 내가 한 차단 해제. 상대도 나를 차단했다면 그 차단은 남는다 (상세의 blockStatus 로 보인다).
+  @MainActor
+  func unblockPartner() async {
+    guard let room else {
+      return
+    }
+    await performAction(fallback: "차단을 해제하지 못했어요. 잠시 후 다시 시도해주세요.", successNotice: "차단을 해제했어요.") {
+      try await unblockUserUseCase.execute(userID: room.partnerID)
+    }
+  }
+
   @MainActor
   private func updatePreference(fallback: String, operation: () async throws -> Void) async {
     guard !isPerformingAction else {
@@ -578,7 +623,11 @@ final class ChatRoomViewModel: LoadableViewModel {
   /// 상태를 바꾸는 행동 후, 서버가 남긴 안내 메시지와 새 상태를 다시 받아온다.
   /// 메시지는 갈아 끼우지 않고 새 메시지만 붙인다 — 위로 올려 불러온 기록이 사라지지 않게.
   @MainActor
-  private func performAction(fallback: String, operation: () async throws -> Void) async {
+  private func performAction(
+    fallback: String,
+    successNotice: String? = nil,
+    operation: () async throws -> Void
+  ) async {
     guard !isPerformingAction else {
       return
     }
@@ -588,6 +637,9 @@ final class ChatRoomViewModel: LoadableViewModel {
     noticeMessage = nil
     do {
       try await operation()
+      if let successNotice {
+        noticeMessage = successNotice
+      }
       NotificationCenter.default.post(name: .proposalListNeedsRefresh, object: nil)
       await reloadRoom()
       await refreshNewMessages()
@@ -622,7 +674,9 @@ extension ChatRoomViewModel {
       confirmReceivedUseCase: ConfirmReceivedUseCase(repository: DIContainer.proposalRepository),
       observeChatEventsUseCase: ObserveChatEventsUseCase(repository: DIContainer.chatRealtimeRepository),
       setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase(repository: DIContainer.chatRepository),
-      setChatRoomMutedUseCase: SetChatRoomMutedUseCase(repository: DIContainer.chatRepository)
+      setChatRoomMutedUseCase: SetChatRoomMutedUseCase(repository: DIContainer.chatRepository),
+      blockUserUseCase: BlockUserUseCase(repository: DIContainer.blockRepository),
+      unblockUserUseCase: UnblockUserUseCase(repository: DIContainer.blockRepository)
     )
     let now = Date()
     viewModel.room = ChatRoomDetail(

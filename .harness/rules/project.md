@@ -30,7 +30,7 @@ description: 이 프로젝트의 개요 · 도메인 용어 · 핵심 결정 · 
 
 | 결정 | 요약 |
 |---|---|
-| [0001](../decisions/0001-chat-display-state.md) | 채팅 배지 · 버튼은 서버 `offerStatus` · `proposalStatus`, 입력창 · '진행중' 필터는 대화방 `status == ACTIVE` |
+| [0001](../decisions/0001-chat-display-state.md) | 채팅 배지 · 버튼은 서버 `offerStatus` · `proposalStatus`, 입력창은 대화방 `status == ACTIVE` · `blockStatus == NONE`, '진행중' 필터는 `status == ACTIVE` |
 
 ## 프로젝트에서 더 엄격하게 하는 것
 

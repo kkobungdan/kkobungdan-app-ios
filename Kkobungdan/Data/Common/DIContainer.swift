@@ -52,6 +52,9 @@ enum DIContainer {
   static let reportRepository: ReportRepositoryProtocol =
     isDummy ? TestReportRepositoryImpl() : ReportRepository(client: .shared)
 
+  static let blockRepository: BlockRepositoryProtocol =
+    isDummy ? TestBlockRepositoryImpl(store: dummyStore) : BlockRepository(client: .shared)
+
   static let chatRepository: ChatRepositoryProtocol =
     isDummy ? TestChatRepositoryImpl(store: dummyStore) : ChatRepository(client: .shared)
 

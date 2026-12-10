@@ -8,7 +8,8 @@
 //  전송 멱등(실패 메시지는 같은 전송 ID 로 재시도) · 500자 제한.
 //  실시간(WebSocket, docs/API/chat-websocket.md): 이 방의 새 메시지는 다음 seq 면 붙이고 건너뛰면 재조회,
 //  방 상태 · 상대 읽음은 version 이 대화방 상세보다 작으면 버린다, 다시 연결되면 상세 · 새 메시지를 다시 받는다.
-//  메뉴: 상단 고정 · 알림 끄기 (성공하면 안내, 실패하면 값 유지 + 오류).
+//  메뉴: 상단 고정 · 알림 끄기(실패하면 값 유지), 차단 · 해제(상대 사용자 ID 로 부르고 상세를 다시 받는다),
+//  차단 상태면 입력을 막는다 (실시간 chat.room.updated 의 blockStatus 포함).
 //
 
 @testable import Kkobungdan
@@ -20,9 +21,11 @@ final class ChatRoomViewModelTests: XCTestCase {
     private var offer: FakeOfferRepository!
     private var proposal: FakeProposalRepository!
     private var realtime: FakeChatRealtimeRepository!
+    private var block: FakeBlockRepository!
 
     override func setUp() {
         super.setUp()
+        block = FakeBlockRepository()
         chat = FakeChatRepository()
         offer = FakeOfferRepository()
         proposal = FakeProposalRepository()
@@ -34,6 +37,7 @@ final class ChatRoomViewModelTests: XCTestCase {
         offer = nil
         proposal = nil
         realtime = nil
+        block = nil
         super.tearDown()
     }
 
@@ -85,7 +89,9 @@ final class ChatRoomViewModelTests: XCTestCase {
             confirmReceivedUseCase: ConfirmReceivedUseCase(repository: proposal),
             observeChatEventsUseCase: ObserveChatEventsUseCase(repository: realtime),
             setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase(repository: chat),
-            setChatRoomMutedUseCase: SetChatRoomMutedUseCase(repository: chat)
+            setChatRoomMutedUseCase: SetChatRoomMutedUseCase(repository: chat),
+            blockUserUseCase: BlockUserUseCase(repository: block),
+            unblockUserUseCase: UnblockUserUseCase(repository: block)
         )
     }
 
@@ -570,7 +576,7 @@ final class ChatRoomViewModelTests: XCTestCase {
     }
 }
 
-// MARK: - 메뉴: 고정 · 알림 끄기 (클래스 본문 길이 제한 때문에 extension 으로 나눈다)
+// MARK: - 메뉴: 고정 · 알림 끄기 · 차단 (클래스 본문 길이 제한 때문에 extension 으로 나눈다)
 
 extension ChatRoomViewModelTests {
     func test_상단_고정을_누르면_서버에_고정하고_다시_누르면_해제한다() async {
@@ -606,6 +612,66 @@ extension ChatRoomViewModelTests {
         XCTAssertNotNil(viewModel.errorMessage)
     }
 
+    func test_차단하면_상대_사용자_ID_로_부르고_상세를_다시_받아_입력을_막는다() async {
+        let viewModel = await loadedViewModel(active)
+        chat.detail = detail(myRole: .runner, offerStatus: .accepted, version: 1, blockStatus: .blockedByMe)
+
+        await viewModel.blockPartner()
+
+        XCTAssertEqual(block.blockedUserIDs, ["u-2"])
+        XCTAssertEqual(viewModel.room?.blockStatus, .blockedByMe)
+        XCTAssertFalse(viewModel.canSendMessage)
+    }
+
+    func test_차단_해제하면_상대_사용자_ID_로_부르고_상세를_다시_받는다() async {
+        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, blockStatus: .blockedByMe))
+        chat.detail = detail(myRole: .runner, offerStatus: .accepted, version: 1, blockStatus: .none)
+
+        await viewModel.unblockPartner()
+
+        XCTAssertEqual(block.unblockedUserIDs, ["u-2"])
+        XCTAssertEqual(viewModel.room?.blockStatus, BlockStatus.none)
+        XCTAssertTrue(viewModel.canSendMessage)
+    }
+
+    func test_차단이_실패하면_오류를_보여주고_상태를_그대로_둔다() async {
+        let viewModel = await loadedViewModel(active)
+        block.error = RepositoryError.network
+
+        await viewModel.blockPartner()
+
+        XCTAssertEqual(viewModel.room?.blockStatus, BlockStatus.none)
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func test_상대가_차단했으면_ACTIVE_여도_입력을_막는다() async {
+        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, blockStatus: .blockedByPartner))
+
+        XCTAssertFalse(viewModel.canSendMessage)
+    }
+
+    func test_실시간_대화방_상태_사건의_차단_상태를_반영한다() async {
+        let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, version: 2))
+
+        await viewModel.handle(.roomUpdated(ChatRoomStateUpdate(
+            roomID: 25, status: .active, proposalStatus: .matched, offerStatus: .accepted,
+            blockStatus: .blockedByPartner, version: 3
+        )))
+
+        XCTAssertEqual(viewModel.room?.blockStatus, .blockedByPartner)
+        XCTAssertFalse(viewModel.canSendMessage)
+    }
+
+    func test_입력창_자리_안내는_종료가_먼저이고_진행중이면_차단한_쪽에_따라_다르다() async {
+        let closed = await loadedViewModel(detail(myRole: .runner, status: .closed, offerStatus: .cancelled, blockStatus: .blockedByMe))
+        let blockedByMe = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, blockStatus: .blockedByMe))
+        let blockedByPartner = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, blockStatus: .blockedByPartner))
+
+        XCTAssertEqual(closed.closedNotice, "채팅이 종료되었습니다. 이전 메시지는 계속 볼 수 있어요.")
+        XCTAssertEqual(blockedByMe.closedNotice, "차단한 사용자예요. 차단을 해제하면 대화할 수 있어요.")
+        XCTAssertEqual(blockedByPartner.closedNotice, "지금은 메시지를 보낼 수 없어요.")
+    }
+
     func test_고정_해제_알림_끄기_켜기가_성공하면_각각_안내를_띄운다() async {
         let viewModel = await loadedViewModel(active)
 
@@ -628,6 +694,20 @@ extension ChatRoomViewModelTests {
         XCTAssertNil(viewModel.noticeMessage)
     }
 
+    func test_차단_차단_해제가_성공하면_각각_안내를_띄우고_실패하면_띄우지_않는다() async {
+        let viewModel = await loadedViewModel(active)
+
+        await viewModel.blockPartner()
+        XCTAssertEqual(viewModel.noticeMessage, "차단했어요.")
+        await viewModel.unblockPartner()
+        XCTAssertEqual(viewModel.noticeMessage, "차단을 해제했어요.")
+
+        viewModel.noticeMessage = nil
+        block.error = RepositoryError.network
+        await viewModel.blockPartner()
+        XCTAssertNil(viewModel.noticeMessage)
+    }
+
     func test_새_동작을_시작하면_이전_성공_안내를_지워_오류_토스트와_겹치지_않는다() async {
         let viewModel = await loadedViewModel(active)
         await viewModel.togglePinned()
@@ -635,6 +715,17 @@ extension ChatRoomViewModelTests {
 
         chat.preferenceError = RepositoryError.network
         await viewModel.toggleMuted()
+
+        XCTAssertNil(viewModel.noticeMessage)
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func test_차단을_시작하면_이전_성공_안내를_지운다() async {
+        let viewModel = await loadedViewModel(active)
+        await viewModel.togglePinned()
+        block.error = RepositoryError.network
+
+        await viewModel.blockPartner()
 
         XCTAssertNil(viewModel.noticeMessage)
         XCTAssertNotNil(viewModel.errorMessage)

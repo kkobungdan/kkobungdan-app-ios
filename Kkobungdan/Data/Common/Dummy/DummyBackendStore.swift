@@ -23,6 +23,8 @@ actor DummyBackendStore {
   private var chatRoomByID: [Int64: DummyChatRoom] = ChatRoom.dummyRoomByID
   private var nextChatRoomID: Int64 = 5000
   private var nextChatMessageID: Int64 = 1_000_000
+  /// 차단한 사람 userID → 차단당한 사람 userID 들. 한쪽이라도 차단하면 두 사람 사이의 모든 방에서 보낼 수 없다.
+  private var blockedUserIDsByUserID: [String: Set<String>] = [:]
 
   // MARK: - Proposal
 
@@ -553,6 +555,7 @@ extension DummyBackendStore {
       offerID: participant.offer.id,
       proposalTitle: participant.proposal.title,
       myRole: participant.myRole,
+      partnerID: participant.counterpartID,
       partnerName: DummySession.displayName(for: participant.counterpartID),
       status: participant.room.status,
       proposalStatus: participant.proposal.status,
@@ -563,6 +566,7 @@ extension DummyBackendStore {
       version: 0,
       isPinned: participant.room.pinnedUserIDs.contains(DummySession.currentUserID),
       isMuted: participant.room.mutedUserIDs.contains(DummySession.currentUserID),
+      blockStatus: blockStatus(with: participant.counterpartID),
       errandFee: participant.proposal.errandFee,
       deadline: participant.proposal.deadline
     )
@@ -599,10 +603,10 @@ extension DummyBackendStore {
     chatRoomByID[roomID]?.lastReadSeqByUserID[me] = max(current, seq)
   }
 
-  /// 메시지 전송. 서버처럼 ACTIVE 대화방에만 보낼 수 있다.
+  /// 메시지 전송. 서버처럼 ACTIVE 이고 어느 쪽도 차단하지 않은 대화방에만 보낼 수 있다.
   func sendChatMessage(roomID: Int64, clientMessageID: String, text: String) throws -> ChatMessage {
     let participant = try chatParticipant(roomID: roomID)
-    guard participant.room.status == .active else {
+    guard participant.room.status == .active, blockStatus(with: participant.counterpartID) == .none else {
       throw RepositoryError.server(code: .chatRoomNotSendable, message: "채팅을 보낼 수 없는 채팅방입니다.")
     }
     let me = DummySession.currentUserID
@@ -642,6 +646,28 @@ extension DummyBackendStore {
     } else {
       chatRoomByID[roomID]?.mutedUserIDs.remove(me)
     }
+  }
+
+  /// 사용자 차단. 이미 차단했어도 성공한다. 대화방 · 요청 · 지원은 숨기지 않는다.
+  func blockUser(userID: String) {
+    blockedUserIDsByUserID[DummySession.currentUserID, default: []].insert(userID)
+  }
+
+  /// 내가 한 차단 해제. 상대가 나를 차단했다면 그 차단은 그대로다.
+  func unblockUser(userID: String) {
+    blockedUserIDsByUserID[DummySession.currentUserID]?.remove(userID)
+  }
+
+  /// 내 기준 차단 상태. 둘 다 차단했으면 내가 해제할 수 있는 `blockedByMe`.
+  private func blockStatus(with counterpartID: String) -> BlockStatus {
+    let me = DummySession.currentUserID
+    if blockedUserIDsByUserID[me]?.contains(counterpartID) == true {
+      return .blockedByMe
+    }
+    if blockedUserIDsByUserID[counterpartID]?.contains(me) == true {
+      return .blockedByPartner
+    }
+    return .none
   }
 
   private struct ChatParticipant {

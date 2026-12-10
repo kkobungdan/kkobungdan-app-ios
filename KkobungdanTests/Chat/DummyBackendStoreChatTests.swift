@@ -174,6 +174,31 @@ final class DummyBackendStoreChatTests: XCTestCase {
         XCTAssertTrue(detail.isMuted)
     }
 
+    func test_차단하면_내_기준_BLOCKED_BY_ME_이고_메시지를_보낼_수_없다() async throws {
+        let store = DummyBackendStore()
+        let target = try await room(store, offerID: 20)
+        let partnerID = try await store.fetchChatRoom(roomID: target.id).partnerID
+
+        await store.blockUser(userID: partnerID)
+
+        let blocked = try await store.fetchChatRoom(roomID: target.id)
+        XCTAssertEqual(blocked.blockStatus, .blockedByMe)
+        XCTAssertEqual(blocked.status, .active, "차단해도 대화방 상태는 그대로")
+        do {
+            _ = try await store.sendChatMessage(roomID: target.id, clientMessageID: "c-block", text: "안녕")
+            XCTFail("차단하면 보낼 수 없어야 합니다.")
+        } catch {
+            XCTAssertTrue(error.isServerError(.chatRoomNotSendable))
+        }
+        let rooms = await store.fetchChatRooms(cursor: nil).rooms
+        XCTAssertTrue(rooms.contains { $0.id == target.id }, "차단해도 목록에서 숨기지 않는다")
+
+        await store.unblockUser(userID: partnerID)
+        let unblocked = try await store.fetchChatRoom(roomID: target.id)
+        XCTAssertEqual(unblocked.blockStatus, .none)
+        _ = try await store.sendChatMessage(roomID: target.id, clientMessageID: "c-unblock", text: "다시 안녕")
+    }
+
     // MARK: - 읽음 · 안읽음
 
     func test_메시지_조회만으로는_읽음_처리하지_않는다() async throws {

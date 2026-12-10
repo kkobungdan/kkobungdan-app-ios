@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 목록 · 상세 배지 | 서버가 준 `offerStatus` · `proposalStatus` 로 수행 기록 카드와 같은 규칙(`ActivityStatusBadge`) | status+reason 매핑 · 서버에 표시용 필드 요청 | 서버 요구사항과 같고, 같은 지원을 앱 어디서나 같은 배지로 보여 준다 |
 | 하단 안내 · 버튼 | `offerStatus` · `proposalStatus` + `myRole` (아래 표) | — | 사용자 확정 |
-| 입력창 | 대화방 `status == ACTIVE` (차단 구현 뒤에는 `blockStatus` 도) | 의뢰 · 지원 상태로 계산 | 서버 전송 제한(CHAT-REQ-009)과 같은 기준 |
+| 입력창 | 대화방 `status == ACTIVE` 이고 `blockStatus == NONE` (차단해도 배지 · 하단 버튼 · '진행중' 필터는 그대로) | 의뢰 · 지원 상태로 계산 | 서버 전송 제한(CHAT-REQ-009)과 같은 기준 |
 | '진행중' 필터 | `status == ACTIVE` | 배지가 진행중인 방 | 서버 값 그대로 |
 
 하단 표 (내 완료 여부: 꼬붕 `offerStatus == RUNNER_COMPLETED`, 행님 `proposalStatus == ORDER_COMPLETED`)

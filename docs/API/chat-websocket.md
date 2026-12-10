@@ -24,7 +24,7 @@
 | type | 받는 사람 | 필드 |
 |---|---|---|
 | `chat.message.created` | 두 참여자 | `roomId`, `message` (채팅 조회 응답 `ChatMessageResponse` 와 같은 형식, `message.roomId` 포함) |
-| `chat.room.updated` | 두 참여자 | `roomId`, `status`, `statusReason`, `proposalStatus`, `offerStatus`, `version` |
+| `chat.room.updated` | 두 참여자 | `roomId`, `status`, `statusReason`, `proposalStatus`, `offerStatus`, `blockStatus`(받는 사람 기준), `version` — 차단 · 해제하면 두 사람 사이의 모든 대화방에 온다 |
 | `chat.read.updated` | 상대방 | `roomId`, `lastReadSeq`, `version` |
 | `chat.unread.updated` | 본인 | `roomId`, `unreadCount`, `totalUnreadCount` |
 | `ping` | 연결된 사용자 | 30초마다 온다. 무시한다 |
