@@ -58,7 +58,7 @@ final class ActivityStatusBadgeTests: XCTestCase {
                 let room = ChatRoom(
                     id: 1, proposalID: 1, offerID: 1, proposalTitle: "", myRole: .runner, partnerName: "",
                     lastMessage: nil, lastMessageAt: nil, unreadCount: 0, status: .active,
-                    proposalStatus: proposalStatus, offerStatus: status
+                    proposalStatus: proposalStatus, offerStatus: status, isPinned: false, isMuted: false
                 )
                 XCTAssertEqual(room.badge.text, expected, "\(proposalStatus) · \(status)")
             }

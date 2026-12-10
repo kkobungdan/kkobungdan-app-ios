@@ -44,13 +44,17 @@ final class ChatRoomViewModelTests: XCTestCase {
         myLastReadSeq: Int64 = 0,
         partnerLastReadSeq: Int64 = 0,
         version: Int64 = 0,
+        isPinned: Bool = false,
+        isMuted: Bool = false,
+        blockStatus: BlockStatus = .none,
         errandFee: Int = 5000,
         deadline: Date = Date(timeIntervalSince1970: 1_800_000_000)
     ) -> ChatRoomDetail {
         ChatRoomDetail(
             id: 25, proposalID: 10, offerID: 45, proposalTitle: "약 수령", myRole: myRole,
-            partnerName: "카야잼", status: status, proposalStatus: proposalStatus, offerStatus: offerStatus,
-            myLastReadSeq: myLastReadSeq, partnerLastReadSeq: partnerLastReadSeq, version: version,
+            partnerID: "u-2", partnerName: "카야잼", status: status, proposalStatus: proposalStatus,
+            offerStatus: offerStatus, myLastReadSeq: myLastReadSeq, partnerLastReadSeq: partnerLastReadSeq,
+            version: version, isPinned: isPinned, isMuted: isMuted, blockStatus: blockStatus,
             errandFee: errandFee, deadline: deadline
         )
     }
@@ -328,12 +332,12 @@ final class ChatRoomViewModelTests: XCTestCase {
         let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, version: 5))
 
         await viewModel.handle(.roomUpdated(ChatRoomStateUpdate(
-            roomID: 25, status: .closed, proposalStatus: .cancelled, offerStatus: .cancelled, version: 4
+            roomID: 25, status: .closed, proposalStatus: .cancelled, offerStatus: .cancelled, blockStatus: .none, version: 4
         )))
         XCTAssertEqual(viewModel.bottomAction, .completeMission, "옛 version 은 버린다")
 
         await viewModel.handle(.roomUpdated(ChatRoomStateUpdate(
-            roomID: 25, status: .active, proposalStatus: .allCompleted, offerStatus: .allCompleted, version: 6
+            roomID: 25, status: .active, proposalStatus: .allCompleted, offerStatus: .allCompleted, blockStatus: .none, version: 6
         )))
         XCTAssertEqual(viewModel.bottomAction, .viewMission)
         XCTAssertEqual(viewModel.room?.version, 6)
@@ -392,7 +396,7 @@ final class ChatRoomViewModelTests: XCTestCase {
     func test_다시_받은_상세의_version_이_지금보다_작으면_덮어쓰지_않는다() async {
         let viewModel = await loadedViewModel(detail(myRole: .runner, offerStatus: .accepted, version: 5))
         await viewModel.handle(.roomUpdated(ChatRoomStateUpdate(
-            roomID: 25, status: .active, proposalStatus: .allCompleted, offerStatus: .allCompleted, version: 7
+            roomID: 25, status: .active, proposalStatus: .allCompleted, offerStatus: .allCompleted, blockStatus: .none, version: 7
         )))
         chat.detail = detail(myRole: .runner, offerStatus: .accepted, version: 6)
 

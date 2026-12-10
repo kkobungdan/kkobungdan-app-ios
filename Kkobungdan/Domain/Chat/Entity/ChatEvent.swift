@@ -27,5 +27,7 @@ struct ChatRoomStateUpdate: Equatable {
   let status: ChatRoomStatus
   let proposalStatus: ProposalStatus
   let offerStatus: OfferStatus
+  /// 받는 사람 기준 차단 상태. 차단 · 해제하면 두 사람 사이의 모든 대화방에 온다.
+  let blockStatus: BlockStatus
   let version: Int64
 }

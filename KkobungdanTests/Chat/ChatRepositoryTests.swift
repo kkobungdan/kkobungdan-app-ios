@@ -36,6 +36,8 @@ final class ChatRepositoryTests: XCTestCase {
         offerID: Int64 = 45,
         status: String = "ACTIVE",
         offerStatus: String = "WAITING",
+        isPinned: Bool = false,
+        isMuted: Bool = false,
         lastMessage: String? = #"{"id": 301, "seq": 7, "type": "USER", "senderId": "u-2", "content": "안녕하세요", "createdAt": "2026-06-12T18:00:00+09:00"}"#,
         lastMessageAt: String? = #""2026-06-12T18:00:00+09:00""#
     ) -> String {
@@ -45,7 +47,7 @@ final class ChatRepositoryTests: XCTestCase {
          "lastMessage": \(lastMessage ?? "null"), "lastMessageAt": \(lastMessageAt ?? "null"),
          "unreadCount": 3, "status": "\(status)", "statusReason": null,
          "proposalStatus": "OFFERED", "offerStatus": "\(offerStatus)", "blockStatus": "NONE",
-         "createdAt": "2026-06-12T17:00:00+09:00"}
+         "isPinned": \(isPinned), "isMuted": \(isMuted), "createdAt": "2026-06-12T17:00:00+09:00"}
         """
     }
 
@@ -102,6 +104,17 @@ final class ChatRepositoryTests: XCTestCase {
         XCTAssertEqual(room.status, .active)
         XCTAssertEqual(room.proposalStatus, .offered)
         XCTAssertEqual(room.offerStatus, .waiting)
+    }
+
+    func test_채팅_목록_항목의_고정_알림끄기_여부를_엔티티로_바꾼다() async throws {
+        StubURLProtocol.enqueueSuccess(
+            data: #"{"content": [\#(roomJSON(id: 1, isPinned: true)), \#(roomJSON(id: 2, isMuted: true))], "nextCursor": null}"#
+        )
+
+        let rooms = try await makeRepository().fetchChatRooms(cursor: nil).rooms
+
+        XCTAssertEqual(rooms.map(\.isPinned), [true, false])
+        XCTAssertEqual(rooms.map(\.isMuted), [false, true])
     }
 
     func test_마지막_채팅이_없는_대화방은_마지막_메시지가_nil_이다() async throws {
@@ -192,6 +205,7 @@ final class ChatRepositoryTests: XCTestCase {
          "partnerId": "u-2", "partnerName": "성수동 행님", "status": "INACTIVE",
          "statusReason": "ORDERER_DISPUTED", "proposalStatus": "DISPUTED", "offerStatus": "DISPUTED",
          "lastSeq": 7, "myLastReadSeq": 7, "partnerLastReadSeq": 5, "version": 3,
+         "isPinned": true, "isMuted": true, "blockStatus": "BLOCKED_BY_ME",
          "createdAt": "2026-06-12T17:00:00+09:00", "errandFee": 5000, "deadline": "2026-06-02T12:00:00+09:00"}
         """)
 
@@ -210,6 +224,26 @@ final class ChatRepositoryTests: XCTestCase {
         XCTAssertEqual(detail.status, .inactive)
         XCTAssertEqual(detail.proposalStatus, .disputed)
         XCTAssertEqual(detail.offerStatus, .disputed)
+        XCTAssertEqual(detail.partnerID, "u-2")
+        XCTAssertTrue(detail.isPinned)
+        XCTAssertTrue(detail.isMuted)
+        XCTAssertEqual(detail.blockStatus, .blockedByMe)
+    }
+
+    func test_대화방_상세의_모르는_차단값은_전송_불가_쪽으로_본다() async throws {
+        StubURLProtocol.enqueueSuccess(data: """
+        {"id": 25, "proposalId": 10, "offerId": 45, "proposalTitle": "약 수령", "myRole": "RUNNER",
+         "partnerId": "u-2", "partnerName": "성수동 행님", "status": "ACTIVE",
+         "statusReason": null, "proposalStatus": "OFFERED", "offerStatus": "WAITING",
+         "lastSeq": 7, "myLastReadSeq": 7, "partnerLastReadSeq": 5, "version": 3,
+         "isPinned": false, "isMuted": false, "blockStatus": "BLOCKED_SOMEHOW",
+         "createdAt": "2026-06-12T17:00:00+09:00", "errandFee": 5000, "deadline": "2026-06-02T12:00:00+09:00"}
+        """)
+
+        let detail = try await makeRepository().fetchChatRoom(roomID: 25)
+
+        XCTAssertEqual(detail.blockStatus, .blockedByPartner)
+        XCTAssertFalse(detail.canSendMessage)
     }
 
     // MARK: - 메시지

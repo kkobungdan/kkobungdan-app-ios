@@ -38,6 +38,8 @@ struct ChatRoomUpdatedEventDTO: Decodable {
   let proposalStatus: String
   /// `OfferStatus` raw 값
   let offerStatus: String
+  /// `BlockStatus` raw 값 (받는 사람 기준)
+  let blockStatus: String
   let version: Int64
 
   enum CodingKeys: String, CodingKey {
@@ -46,6 +48,7 @@ struct ChatRoomUpdatedEventDTO: Decodable {
     case statusReason
     case proposalStatus
     case offerStatus
+    case blockStatus
     case version
   }
 }
@@ -97,6 +100,7 @@ enum ChatSocketEventDecoder {
           status: ChatRoomStatus(rawValue: dto.status) ?? .closed,
           proposalStatus: ProposalStatus(rawValue: dto.proposalStatus) ?? .cancelled,
           offerStatus: OfferStatus(rawValue: dto.offerStatus) ?? .cancelled,
+          blockStatus: BlockStatus(rawValue: dto.blockStatus) ?? .blockedByPartner,
           version: dto.version
         ))
       case "chat.read.updated":

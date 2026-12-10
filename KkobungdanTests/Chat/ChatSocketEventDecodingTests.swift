@@ -61,13 +61,14 @@ final class ChatSocketEventDecodingTests: XCTestCase {
     func test_대화방_상태_이벤트는_상태와_version_을_바꾼다() {
         let event = decode("""
         {"type": "chat.room.updated", "roomId": 25, "status": "CLOSED", "statusReason": "NOT_SELECTED",
-         "proposalStatus": "MATCHED", "offerStatus": "REJECTED", "version": 4}
+         "proposalStatus": "MATCHED", "offerStatus": "REJECTED", "blockStatus": "BLOCKED_BY_PARTNER", "version": 4}
         """)
 
         XCTAssertEqual(
             event,
             .roomUpdated(ChatRoomStateUpdate(
-                roomID: 25, status: .closed, proposalStatus: .matched, offerStatus: .rejected, version: 4
+                roomID: 25, status: .closed, proposalStatus: .matched, offerStatus: .rejected,
+                blockStatus: .blockedByPartner, version: 4
             ))
         )
     }

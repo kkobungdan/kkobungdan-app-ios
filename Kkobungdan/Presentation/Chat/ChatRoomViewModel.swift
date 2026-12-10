@@ -570,6 +570,7 @@ extension ChatRoomViewModel {
       offerID: 50,
       proposalTitle: "성수 베이커리 소금빵 웨이팅",
       myRole: myRole,
+      partnerID: "preview-partner",
       partnerName: myRole == .runner ? "성수동 행님" : "카야잼",
       status: status,
       proposalStatus: proposalStatus,
@@ -577,6 +578,9 @@ extension ChatRoomViewModel {
       myLastReadSeq: 3,
       partnerLastReadSeq: 2,
       version: 0,
+      isPinned: false,
+      isMuted: false,
+      blockStatus: .none,
       errandFee: 10000,
       deadline: now.addingTimeInterval(86400)
     )

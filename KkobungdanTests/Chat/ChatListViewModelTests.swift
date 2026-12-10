@@ -14,11 +14,12 @@ import XCTest
 
 @MainActor
 final class ChatListViewModelTests: XCTestCase {
-    private func room(id: Int64, status: ChatRoomStatus, unread: Int = 0) -> ChatRoom {
+    private func room(id: Int64, status: ChatRoomStatus, unread: Int = 0, isPinned: Bool = false) -> ChatRoom {
         ChatRoom(
             id: id, proposalID: 1, offerID: id + 100, proposalTitle: "요청 \(id)", myRole: .runner,
             partnerName: "상대", lastMessage: nil, lastMessageAt: nil, unreadCount: unread,
-            status: status, proposalStatus: .matched, offerStatus: .accepted
+            status: status, proposalStatus: .matched, offerStatus: .accepted,
+            isPinned: isPinned, isMuted: false
         )
     }
 
@@ -103,7 +104,7 @@ final class ChatListViewModelTests: XCTestCase {
         let viewModel = await loadedViewModel(rooms: [room(id: 1, status: .active)])
 
         await viewModel.handle(.roomUpdated(ChatRoomStateUpdate(
-            roomID: 1, status: .closed, proposalStatus: .allCompleted, offerStatus: .allCompleted, version: 3
+            roomID: 1, status: .closed, proposalStatus: .allCompleted, offerStatus: .allCompleted, blockStatus: .none, version: 3
         )))
 
         XCTAssertEqual(viewModel.rooms.first?.status, .closed)

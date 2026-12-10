@@ -62,7 +62,7 @@ final class ChatRealtimeRepositoryTests: XCTestCase {
     private func roomUpdated(version: Int64) -> String {
         """
         {"type": "chat.room.updated", "roomId": 25, "status": "ACTIVE", "statusReason": null,
-         "proposalStatus": "MATCHED", "offerStatus": "ACCEPTED", "version": \(version)}
+         "proposalStatus": "MATCHED", "offerStatus": "ACCEPTED", "blockStatus": "NONE", "version": \(version)}
         """
     }
 

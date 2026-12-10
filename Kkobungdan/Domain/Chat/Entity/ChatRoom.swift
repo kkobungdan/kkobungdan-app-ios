@@ -29,4 +29,8 @@ struct ChatRoom: Equatable, Identifiable {
   /// 배지 · 하단 버튼은 의뢰 · 지원 상태로 표시한다 (decisions/0001-chat-display-state.md)
   var proposalStatus: ProposalStatus
   var offerStatus: OfferStatus
+  /// 내가 상단 고정했는지. 고정한 방이 목록 앞에 온다 (정렬은 서버가 한다).
+  var isPinned: Bool
+  /// 내가 알림을 껐는지. 꺼도 안읽음 수 · 배지는 그대로 센다.
+  var isMuted: Bool
 }

@@ -29,6 +29,8 @@ struct ChatRoomListItemResponseDTO: Decodable {
   let offerStatus: String
   /// `BlockStatus` raw 값
   let blockStatus: String
+  let isPinned: Bool
+  let isMuted: Bool
   let createdAt: String
 
   enum CodingKeys: String, CodingKey {
@@ -47,6 +49,8 @@ struct ChatRoomListItemResponseDTO: Decodable {
     case proposalStatus
     case offerStatus
     case blockStatus
+    case isPinned
+    case isMuted
     case createdAt
   }
 }
@@ -67,7 +71,9 @@ extension ChatRoomListItemResponseDTO {
       unreadCount: unreadCount,
       status: ChatRoomStatus(rawValue: status) ?? .closed,
       proposalStatus: ProposalStatus(rawValue: proposalStatus) ?? .cancelled,
-      offerStatus: OfferStatus(rawValue: offerStatus) ?? .cancelled
+      offerStatus: OfferStatus(rawValue: offerStatus) ?? .cancelled,
+      isPinned: isPinned,
+      isMuted: isMuted
     )
   }
 }

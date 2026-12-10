@@ -30,6 +30,10 @@ struct ChatRoomDetailResponseDTO: Decodable {
   let myLastReadSeq: Int64
   let partnerLastReadSeq: Int64
   let version: Int64
+  let isPinned: Bool
+  let isMuted: Bool
+  /// `BlockStatus` raw 값
+  let blockStatus: String
   let createdAt: String
 
   enum CodingKeys: String, CodingKey {
@@ -50,19 +54,23 @@ struct ChatRoomDetailResponseDTO: Decodable {
     case myLastReadSeq
     case partnerLastReadSeq
     case version
+    case isPinned
+    case isMuted
+    case blockStatus
     case createdAt
   }
 }
 
 extension ChatRoomDetailResponseDTO {
   func toDomain() -> ChatRoomDetail {
-    // TODO: partnerID, statusReason, lastSeq, createdAt — UI 반영 시 엔티티에 추가
+    // TODO: statusReason, lastSeq, createdAt — UI 반영 시 엔티티에 추가
     ChatRoomDetail(
       id: id,
       proposalID: proposalID,
       offerID: offerID,
       proposalTitle: proposalTitle,
       myRole: ChatRole(rawValue: myRole) ?? .runner,
+      partnerID: partnerID,
       partnerName: partnerName,
       status: ChatRoomStatus(rawValue: status) ?? .closed,
       proposalStatus: ProposalStatus(rawValue: proposalStatus) ?? .cancelled,
@@ -70,6 +78,10 @@ extension ChatRoomDetailResponseDTO {
       myLastReadSeq: myLastReadSeq,
       partnerLastReadSeq: partnerLastReadSeq,
       version: version,
+      isPinned: isPinned,
+      isMuted: isMuted,
+      // 모르는 차단 값은 전송 불가 쪽으로 본다 (대화방 상태의 모르는 값 → closed 와 같은 관례)
+      blockStatus: BlockStatus(rawValue: blockStatus) ?? .blockedByPartner,
       errandFee: errandFee,
       deadline: DateFormatters.parse(deadline)
     )
