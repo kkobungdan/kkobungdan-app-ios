@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "data": {
+    "content": [
+      {
+        "id": 0,
+        "eventId": "string",
+        "eventType": "string",
+        "aggregateType": "string",
+        "aggregateId": "string",
+        "consumer": "string",
+        "status": "PENDING",
+        "attempts": 0,
+        "lastError": "string",
+        "skipReason": "string",
+        "manualRetryCount": 0,
+        "occurredAt": "2026-06-12T18:00:00",
+        "nextAttemptAt": "2026-06-12T18:00:00",
+        "finishedAt": "2026-06-12T18:00:00"
+      }
+    ],
+    "totalElements": 0,
+    "totalPages": 0,
+    "pageNumber": 0,
+    "pageSize": 0,
+    "first": true,
+    "last": true
+  },
+  "message": "string"
+}

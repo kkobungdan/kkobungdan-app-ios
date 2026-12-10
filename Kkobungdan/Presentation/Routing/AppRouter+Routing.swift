@@ -15,8 +15,9 @@ extension AppRouter {
       ProposalDetailView(
         viewModel: AppRouteFactory.makeProposalDetailViewModel(proposalID: proposalID),
         onBack: { self.popLast(path: path) },
-        onOffer: {
-          path.wrappedValue.append(.offerAccount(proposalID: proposalID))
+        onOffer: { needsAccount in
+          // 정산 계좌가 이미 있으면 계좌 등록 단계를 건너뛴다.
+          path.wrappedValue.append(needsAccount ? .offerAccount(proposalID: proposalID) : .offerMessage(proposalID: proposalID))
         },
         onMine: {
           // 홈에서 탭한 요청이 내 요청이면 내 요청 상세로 라우트를 교체한다.
@@ -31,27 +32,39 @@ extension AppRouter {
           }
         },
         onReport: {
-          path.wrappedValue.append(.report(proposalID: proposalID))
+          path.wrappedValue.append(.report(target: .proposal(proposalID: proposalID)))
         }
       )
       .navigationBarBackButtonHidden(true)
-    case let .report(proposalID):
+    case let .report(target):
       ReportView(
-        viewModel: AppRouteFactory.makeReportViewModel(proposalID: proposalID),
+        viewModel: AppRouteFactory.makeReportViewModel(target: target),
         onClose: { self.popLast(path: path) },
         onSubmitted: {
-          path.wrappedValue.append(.reportComplete)
+          path.wrappedValue.append(.reportComplete(target: target))
         }
       )
       .navigationBarBackButtonHidden(true)
-    case .reportComplete:
-      ReportCompleteView(
-        onHome: {
-          path.wrappedValue.removeAll()
-          self.selectedTab = .home
-        }
-      )
-      .navigationBarBackButtonHidden(true)
+    case let .reportComplete(target):
+      switch target {
+      case .proposal:
+        ReportCompleteView(
+          onPrimary: {
+            path.wrappedValue.removeAll()
+            self.selectedTab = .home
+          }
+        )
+        .navigationBarBackButtonHidden(true)
+      case .chatRoom:
+        // 신고해도 대화방은 그대로 — 신고 화면 · 완료 화면을 닫고 대화방으로 돌아간다.
+        ReportCompleteView(
+          buttonTitle: "대화방으로 돌아가기",
+          onPrimary: {
+            path.wrappedValue.removeLast(min(2, path.wrappedValue.count))
+          }
+        )
+        .navigationBarBackButtonHidden(true)
+      }
     case let .missionAbort(target):
       MissionAbortView(
         viewModel: AppRouteFactory.makeMissionAbortViewModel(target: target),
@@ -92,6 +105,7 @@ extension AppRouter {
       NotificationView(
         viewModel: AppRouteFactory.makeNotificationViewModel(),
         onSelect: { payload in
+          self.popLast(path: path)
           Task { await self.route(push: payload) }
         },
         onBack: { self.popLast(path: path) }
@@ -101,12 +115,15 @@ extension AppRouter {
       ChatRoomView(
         viewModel: AppRouteFactory.makeChatRoomViewModel(roomID: roomID),
         onBack: { self.popLast(path: path) },
+        onReport: {
+          path.wrappedValue.append(.report(target: .chatRoom(roomID: roomID)))
+        },
         onOpenMission: { room in
           switch room.myRole {
           case .orderer:
             path.wrappedValue.append(.myProposalDetail(proposalID: room.proposalID))
           case .runner:
-            path.wrappedValue.append(.offerDetail(proposalID: room.proposalID, offerID: room.id))
+            path.wrappedValue.append(.offerDetail(proposalID: room.proposalID, offerID: room.offerID))
           }
         }
       )

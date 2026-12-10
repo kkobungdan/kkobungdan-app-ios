@@ -3,17 +3,20 @@
 //  Kkobungdan
 //
 //  신고 사유 선택 화면 상태. 신고 사유 조회 + 신고 제출을 담당한다.
+//  게시글 · 대화 신고가 같은 화면 · 같은 사유 규칙을 쓰고, 대상(`ReportTarget`)에 따라 API 만 다르다.
 //
 
 import Foundation
 
 @Observable
 final class ReportViewModel: LoadableViewModel {
-  /// 신고 대상 의뢰 ID.
-  let proposalID: Int64
+  /// 신고 대상 (게시글 · 대화방).
+  let target: ReportTarget
 
   private let fetchReasonsUseCase: FetchReportReasonsUseCase
-  private let submitReportUseCase: SubmitProposalReportUseCase
+  private let fetchChatReasonsUseCase: FetchChatReportReasonsUseCase
+  private let submitProposalReportUseCase: SubmitProposalReportUseCase
+  private let submitChatReportUseCase: SubmitChatReportUseCase
 
   var reasons: [ReportReason] = []
   var selectedReasonID: Int64?
@@ -26,13 +29,17 @@ final class ReportViewModel: LoadableViewModel {
   static let detailMaxLength = 500
 
   init(
-    proposalID: Int64,
+    target: ReportTarget,
     fetchReasonsUseCase: FetchReportReasonsUseCase,
-    submitReportUseCase: SubmitProposalReportUseCase
+    fetchChatReasonsUseCase: FetchChatReportReasonsUseCase,
+    submitProposalReportUseCase: SubmitProposalReportUseCase,
+    submitChatReportUseCase: SubmitChatReportUseCase
   ) {
-    self.proposalID = proposalID
+    self.target = target
     self.fetchReasonsUseCase = fetchReasonsUseCase
-    self.submitReportUseCase = submitReportUseCase
+    self.fetchChatReasonsUseCase = fetchChatReasonsUseCase
+    self.submitProposalReportUseCase = submitProposalReportUseCase
+    self.submitChatReportUseCase = submitChatReportUseCase
   }
 
   private var selectedReason: ReportReason? {
@@ -68,7 +75,12 @@ final class ReportViewModel: LoadableViewModel {
       return
     }
     await withLoading(fallback: "신고 사유를 불러오지 못했습니다.") {
-      reasons = try await fetchReasonsUseCase.execute()
+      switch target {
+      case .proposal:
+        reasons = try await fetchReasonsUseCase.execute()
+      case .chatRoom:
+        reasons = try await fetchChatReasonsUseCase.execute()
+      }
     }
   }
 
@@ -84,12 +96,22 @@ final class ReportViewModel: LoadableViewModel {
     isSubmitting = true
     errorMessage = nil
     do {
-      try await submitReportUseCase.execute(
-        proposalID: proposalID,
-        reasonQuestionID: reasonID,
-        // 서버 detailReason 은 optional — 작성한 경우에만 보내고, 비었으면 키를 생략한다.
-        detailReason: trimmedDetail.isEmpty ? nil : trimmedDetail
-      )
+      // 서버 detailReason 은 optional — 작성한 경우에만 보내고, 비었으면 키를 생략한다.
+      let detailReason = trimmedDetail.isEmpty ? nil : trimmedDetail
+      switch target {
+      case let .proposal(proposalID):
+        try await submitProposalReportUseCase.execute(
+          proposalID: proposalID,
+          reasonQuestionID: reasonID,
+          detailReason: detailReason
+        )
+      case let .chatRoom(roomID):
+        try await submitChatReportUseCase.execute(
+          roomID: roomID,
+          reasonQuestionID: reasonID,
+          detailReason: detailReason
+        )
+      }
       didSubmit = true
     } catch {
       errorMessage = error.userMessage(fallback: "신고 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.")

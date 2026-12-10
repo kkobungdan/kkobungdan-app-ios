@@ -83,7 +83,7 @@ struct ActionListSheet: View {
 
       VStack(spacing: 0) {
         ForEach(items) { item in
-          itemRow(item)
+          itemRow(item, showsDivider: item.id != items.last?.id)
         }
       }
       .padding(.horizontal, 16)
@@ -100,7 +100,7 @@ struct ActionListSheet: View {
     )
   }
 
-  private func itemRow(_ item: ActionListSheetItem) -> some View {
+  private func itemRow(_ item: ActionListSheetItem, showsDivider: Bool) -> some View {
     Button { close(item.action) } label: {
       Text(item.title)
         .textStyle(.body5)
@@ -111,7 +111,9 @@ struct ActionListSheet: View {
     }
     .buttonStyle(.plain)
     .overlay(alignment: .bottom) {
-      Rectangle().fill(Color.gray200).frame(height: 1)
+      if showsDivider {
+        Rectangle().fill(Color.gray200).frame(height: 1)
+      }
     }
   }
 
@@ -129,7 +131,7 @@ struct ActionListSheet: View {
     Color.gray000.ignoresSafeArea()
     ActionListSheet(
       title: "채팅 관리",
-      subtitle: "성수동 행님 · 성수 베이커리 소금빵 웨이팅",
+      subtitle: "성수동 · 성수 베이커리 소금빵 웨이팅",
       items: [
         ActionListSheetItem(title: "상단에 고정") {},
         ActionListSheetItem(title: "알림 끄기") {},

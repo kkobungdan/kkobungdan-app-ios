@@ -10,7 +10,8 @@ import SwiftUI
 struct ProposalDetailView: View {
   @State private var viewModel: ProposalDetailViewModel
   var onBack: () -> Void = {}
-  var onOffer: () -> Void = {}
+  /// '지원하기' → 정산 계좌가 없으면(`true`) 계좌 등록, 있으면 첫 인사(지원 메시지) 단계로.
+  var onOffer: (_ needsAccount: Bool) -> Void = { _ in }
   var onMine: () -> Void = {}
   /// 내가 지원한 요청이면 내 지원 상세로 교체한다.
   var onMyOffer: (Int64) -> Void = { _ in }
@@ -19,7 +20,7 @@ struct ProposalDetailView: View {
   init(
     viewModel: ProposalDetailViewModel,
     onBack: @escaping () -> Void = {},
-    onOffer: @escaping () -> Void = {},
+    onOffer: @escaping (_ needsAccount: Bool) -> Void = { _ in },
     onMine: @escaping () -> Void = {},
     onMyOffer: @escaping (Int64) -> Void = { _ in },
     onReport: @escaping () -> Void = {}
@@ -57,8 +58,9 @@ struct ProposalDetailView: View {
           title: "지원하기",
           // 불러오기 전·교체 직전(내 요청/내 지원)에는 누르지 못하게 막는다.
           isEnabled: viewModel.proposal != nil && !viewModel.isMine && viewModel.myOfferID == nil
+            && !viewModel.isCheckingAccount
         ) {
-          onOffer()
+          Task { onOffer(await viewModel.needsSettlementAccount()) }
         }
       }
       .padding(.horizontal, Layout.screenHorizontalPadding)
@@ -103,7 +105,7 @@ struct ProposalDetailView: View {
         date: DisplayFormatter.dateString(proposal.deadline),
         time: DisplayFormatter.timeString(proposal.deadline),
         fee: DisplayFormatter.feeString(proposal.errandFee),
-        badges: ActivityStatusBadge.badges(proposal: proposal)
+        badges: ActivityStatusBadge.badges(proposalStatus: proposal.status)
       )
 
       reportButton

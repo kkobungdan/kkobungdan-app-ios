@@ -23,6 +23,8 @@ struct OfferResponseDTO: Decodable {
   let disputedAt: String?
   let resolvedAt: String?
   let createdAt: String
+  /// 이 지원의 대화방 ID. 지원할 때 만들어져 항상 있지만, 서버 스펙상 데이터 이상이면 null.
+  let chatRoomID: Int64?
 
   enum CodingKeys: String, CodingKey {
     case id
@@ -40,6 +42,7 @@ struct OfferResponseDTO: Decodable {
     case disputedAt
     case resolvedAt
     case createdAt
+    case chatRoomID = "chatRoomId"
   }
 }
 
@@ -53,14 +56,15 @@ extension OfferResponseDTO {
       runnerName: runnerName,
       runnerLevel: runnerLevel,
       status: OfferStatus(rawValue: status) ?? .waiting,
-      createdAt: DateFormatters.parse(createdAt)
+      createdAt: DateFormatters.parse(createdAt),
+      chatRoomID: chatRoomID
     )
   }
 
   /// `GET /v1/offer/own` (내 웨이팅 기록) 용 매핑. 같은 `OfferResponse` 스키마라 DTO 를 공유한다.
   func toDomain() -> MyOffer {
     // TODO: ordererID, ordererName, ordererLevel, runnerName, runnerLevel, acceptedAt,
-    //       runnerConfirmedAt, ordererConfirmedAt, disputedAt, resolvedAt — UI 반영 시 MyOffer 엔티티에 추가
+    //       runnerConfirmedAt, ordererConfirmedAt, disputedAt, resolvedAt, chatRoomID — UI 반영 시 MyOffer 엔티티에 추가
     MyOffer(
       id: id,
       proposalID: proposalID,

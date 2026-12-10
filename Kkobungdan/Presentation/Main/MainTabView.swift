@@ -16,6 +16,8 @@ struct MainTabView: View {
   @State private var myOffersViewModel: MyOffersViewModel
   @State private var chatListViewModel: ChatListViewModel
   @State private var router = AppRouter()
+  /// 앱 아이콘 배지 = 알림 미읽음 + 채팅 안읽음
+  @State private var appIconBadge = AppIconBadgeUpdater()
 
   @State private var profileViewModel: ProfileViewModel
   @State private var withdrawReasonViewModel: WithdrawReasonViewModel
@@ -36,7 +38,11 @@ struct MainTabView: View {
       ),
       chatListViewModel: ChatListViewModel(
         fetchChatRoomsUseCase: FetchChatRoomsUseCase(repository: DIContainer.chatRepository),
-        markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: DIContainer.chatRepository)
+        fetchChatUnreadCountUseCase: FetchChatUnreadCountUseCase(repository: DIContainer.chatRepository),
+        markAllChatRoomsReadUseCase: MarkAllChatRoomsReadUseCase(repository: DIContainer.chatRepository),
+        observeChatEventsUseCase: ObserveChatEventsUseCase(repository: DIContainer.chatRealtimeRepository),
+        startChatRealtimeUseCase: StartChatRealtimeUseCase(repository: DIContainer.chatRealtimeRepository),
+        stopChatRealtimeUseCase: StopChatRealtimeUseCase(repository: DIContainer.chatRealtimeRepository)
       ),
       profileViewModel: ProfileViewModel(
         fetchUserDetailUseCase: FetchUserDetailUseCase(userRepository: DIContainer.userRepository),
@@ -74,6 +80,17 @@ struct MainTabView: View {
         await viewModel.load()
         await chatListViewModel.load()
       }
+      // 채팅 실시간 사건(WebSocket)을 받아 목록 · 안읽음에 반영한다. 메인 화면이 살아 있는 동안 구독한다.
+      .task {
+        await chatListViewModel.observeEvents()
+      }
+      // 메인 화면(로그인 상태)에서만 채팅 실시간 연결을 연다. 백그라운드면 닫고 돌아오면 다시 연다.
+      .task {
+        await chatListViewModel.startRealtime()
+      }
+      .onDisappear {
+        Task { await chatListViewModel.stopRealtime() }
+      }
       // 푸시 배너 탭 딥링크 소비.
       .task(id: PushRouteStore.shared.pending) {
         guard let payload = PushRouteStore.shared.pending else {
@@ -81,6 +98,35 @@ struct MainTabView: View {
         }
         PushRouteStore.shared.pending = nil
         await router.route(push: payload)
+      }
+      // 채팅 푸시 탭 → 그 대화방.
+      .task(id: PushRouteStore.shared.pendingChat) {
+        guard let payload = PushRouteStore.shared.pendingChat else {
+          return
+        }
+        PushRouteStore.shared.pendingChat = nil
+        router.route(chatPush: payload)
+      }
+      // 다른 화면에서 채팅 푸시를 받으면 채팅 목록 · 안읽음만 다시 받는다.
+      .task(id: PushRouteStore.shared.chatPushCount) {
+        if PushRouteStore.shared.chatPushCount > 0 {
+          await chatListViewModel.load()
+        }
+      }
+      // 채팅 푸시(매칭 · 완료 · 분쟁 등 사건 포함)를 받으면 활동 탭 상태도 다시 받는다.
+      .task(id: PushRouteStore.shared.chatEventCount) {
+        if PushRouteStore.shared.chatEventCount > 0 {
+          await myProposalsViewModel.load(status: router.activityFilter.proposalStatuses)
+          await myOffersViewModel.load(status: router.activityFilter.offerStatuses)
+        }
+      }
+      // 알림 미읽음 · 채팅 안읽음이 바뀌면 앱 아이콘 배지를 맞춘다 (앱 안에서 읽으면 줄어든다).
+      // 둘 다 서버에서 받은 뒤에만 — 받기 전 0 으로 서버 배지를 덮어쓰지 않는다.
+      .task(id: [viewModel.loadedUnreadNotificationCount, chatListViewModel.loadedUnreadCount]) {
+        await appIconBadge.update(
+          notificationUnread: viewModel.loadedUnreadNotificationCount,
+          chatUnread: chatListViewModel.loadedUnreadCount
+        )
       }
       // 포그라운드 푸시 도착 시 목록·알림 뱃지를 갱신한다.
       .task(id: PushRouteStore.shared.foregroundPushCount) {
@@ -90,8 +136,16 @@ struct MainTabView: View {
       }
       // 백그라운드에 쌓인 알림 반영: 앱이 다시 활성화될 때 목록·알림 뱃지를 갱신한다.
       .onChange(of: scenePhase) { _, phase in
-        if phase == .active {
-          Task { await refreshRootData() }
+        switch phase {
+        case .active:
+          Task {
+            await chatListViewModel.startRealtime()
+            await refreshRootData()
+          }
+        case .background:
+          Task { await chatListViewModel.stopRealtime() }
+        default:
+          break
         }
       }
       .onReceive(NotificationCenter.default.publisher(for: .proposalListNeedsRefresh)) { _ in
@@ -164,6 +218,8 @@ struct MainTabView: View {
         if newPath.isEmpty {
           Task {
             await viewModel.load()
+            // 활동 탭에서 연 대화방을 읽고 돌아왔을 수 있다 — 채팅 배지를 다시 맞춘다.
+            await chatListViewModel.refreshUnreadCount()
           }
         }
       }
@@ -181,6 +237,11 @@ struct MainTabView: View {
         .navigationDestination(for: AppRoute.self) { route in
           router.destination(for: route, path: $router.chatPath)
         }
+      }
+      // 채팅 탭으로 올 때마다 목록을 다시 받는다. 내가 한 일(지원 등)로 생긴 대화방은 푸시가 오지 않고,
+      // 시뮬레이터처럼 푸시를 못 받는 환경에서도 탭을 열면 서버 목록을 본다.
+      .task {
+        await chatListViewModel.load()
       }
       .onChange(of: router.chatPath) { _, newPath in
         // 대화방에서 돌아오면 마지막 메시지·안읽음 수를 갱신한다.

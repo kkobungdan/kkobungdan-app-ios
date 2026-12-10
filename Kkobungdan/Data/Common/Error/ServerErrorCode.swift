@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// 서버가 `ErrorResponse.error.code` 로 내려주는 값 중 iOS API 가 사용하는 값(43종).
+/// 서버가 `ErrorResponse.error.code` 로 내려주는 값 중 iOS API 가 사용하는 값(52종).
 /// 분기는 상태코드·message 가 아니라 이 값으로만 한다. (message 문구는 예고 없이 바뀐다)
 /// 정본: 서버 저장소 `docs/api-spec/error-codes.md` — 기준일 2026-08-27
 enum ServerErrorCode: String, Decodable, CaseIterable {
@@ -59,6 +59,10 @@ enum ServerErrorCode: String, Decodable, CaseIterable {
   case proposalReportNotFound = "PROPOSAL_REPORT_NOT_FOUND"
   /// 404.
   case disputeEvidenceNotFound = "DISPUTE_EVIDENCE_NOT_FOUND"
+  /// 404. 대화방이 없거나 참여자가 아님.
+  case chatRoomNotFound = "CHAT_ROOM_NOT_FOUND"
+  /// 404. 차단할 사용자가 없음.
+  case blockTargetNotFound = "BLOCK_TARGET_NOT_FOUND"
 
   // MARK: - 상태 충돌
 
@@ -90,6 +94,14 @@ enum ServerErrorCode: String, Decodable, CaseIterable {
   case userWithdrawalBlocked = "USER_WITHDRAWAL_BLOCKED"
   /// 409. 입금 확인 중인 요청이 있어 탈퇴 불가.
   case userWithdrawalBlockedProposalDeposit = "USER_WITHDRAWAL_BLOCKED_PROPOSAL_DEPOSIT"
+  /// 409. 채팅을 보낼 수 없는 대화방 (대화방 상태가 ACTIVE 가 아니거나 차단됨).
+  case chatRoomNotSendable = "CHAT_ROOM_NOT_SENDABLE"
+  /// 409. 같은 전송 ID(clientMessageID)로 다른 내용을 보냄.
+  case chatMessageIDConflict = "CHAT_MESSAGE_ID_CONFLICT"
+  /// 409. 같은 대화방에 내 처리 대기 신고가 이미 있음.
+  case duplicateChatReport = "DUPLICATE_CHAT_REPORT"
+  /// 400. 대화방에 없는 seq 로 읽음 처리.
+  case chatReadSeqInvalid = "CHAT_READ_SEQ_INVALID"
   /// 409. 진행 중인 요청이 있어 탈퇴 불가.
   case userWithdrawalBlockedProposal = "USER_WITHDRAWAL_BLOCKED_PROPOSAL"
   /// 409. 진행 중인 지원이 있어 탈퇴 불가.
@@ -107,6 +119,12 @@ enum ServerErrorCode: String, Decodable, CaseIterable {
   case proposalSelfReportNotAllowed = "PROPOSAL_SELF_REPORT_NOT_ALLOWED"
   /// 400. 본인의 요청에는 지원 불가.
   case selfOfferNotAllowed = "SELF_OFFER_NOT_ALLOWED"
+  /// 400. 자기 자신은 차단할 수 없음.
+  case selfBlockNotAllowed = "SELF_BLOCK_NOT_ALLOWED"
+  /// 403. 행님 · 꼬붕 중 한쪽이 상대를 차단해 지원할 수 없음 (누가 차단했는지는 알리지 않는다).
+  case offerBlocked = "OFFER_BLOCKED"
+  /// 403. 한쪽이 상대를 차단해 매칭할 수 없음. 지원은 대기로 남는다.
+  case offerMatchBlocked = "OFFER_MATCH_BLOCKED"
 
   // MARK: - 서버 오류
 

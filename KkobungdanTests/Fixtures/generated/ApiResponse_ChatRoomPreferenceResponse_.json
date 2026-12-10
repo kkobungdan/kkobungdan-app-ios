@@ -1,0 +1,9 @@
+{
+  "success": true,
+  "data": {
+    "roomId": 0,
+    "isPinned": true,
+    "isMuted": true
+  },
+  "message": "string"
+}

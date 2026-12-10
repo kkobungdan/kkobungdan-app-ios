@@ -11,7 +11,10 @@ import OSLog
 private let networkLogger = Logger(subsystem: "com.kkobungdan.Kkobungdan", category: "Network")
 
 final class HTTPClient {
-  static let shared = HTTPClient(tokenStorage: .shared)
+  /// 앱 전체가 하나만 쓰는 토큰 갱신기. REST 와 채팅 WebSocket 이 동시에 만료를 만나도 갱신은 한 번만 한다
+  /// (갱신 토큰이 회전하므로 따로 갱신하면 한쪽이 실패해 강제 로그아웃된다).
+  static let sharedTokenRefresher = TokenRefreshHandler(tokenStorage: .shared)
+  static let shared = HTTPClient(tokenStorage: .shared, tokenRefresher: sharedTokenRefresher)
   static let unauthenticated = HTTPClient(tokenStorage: .shared, authenticates: false)
 
   private static let baseURL: String = {
@@ -27,6 +30,13 @@ final class HTTPClient {
     }
     return "\(scheme)://\(host)"
   }()
+
+  /// REST 와 같은 호스트의 WebSocket 주소 (https → wss, http → ws).
+  static func webSocketURL(path: String) -> URL {
+    var components = URLComponents(string: baseURL + path)!
+    components.scheme = components.scheme == "http" ? "ws" : "wss"
+    return components.url!
+  }
 
   private let session: URLSession
   private let tokenStorage: TokenStorage

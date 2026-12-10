@@ -11,7 +11,8 @@ struct RunnerCard: View {
   let nickname: String
   let level: Int
   let appliedAt: String
-  let onOpenChat: () -> Void
+  /// nil 이면 '대화 보기' 버튼을 그리지 않는다.
+  var onOpenChat: (() -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -27,17 +28,9 @@ struct RunnerCard: View {
       }
 
       // 지원자와의 대화 보기 버튼
-      Button(action: onOpenChat) {
-        Text("대화 보기")
-          .textStyle(.heading4)
-          .foregroundColor(.white)
-          .multilineTextAlignment(.center)
-          .frame(maxWidth: .infinity, alignment: .center)
-          .padding(.vertical, 8)
-          .background(Color.indigo500)
-          .clipShape(RoundedRectangle(cornerRadius: 6))
+      if let onOpenChat {
+        chatButton(onOpenChat)
       }
-      .buttonStyle(.plain)
     }
     .padding(.horizontal, 16)
     .padding(.top, 16)
@@ -45,6 +38,20 @@ struct RunnerCard: View {
     .background(Color.white)
     .clipShape(RoundedRectangle(cornerRadius: 10))
     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.gray200, lineWidth: 1))
+  }
+
+  private func chatButton(_ action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Text("대화 보기")
+        .textStyle(.heading4)
+        .foregroundColor(.white)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.vertical, 8)
+        .background(Color.indigo500)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+    .buttonStyle(.plain)
   }
 }
 

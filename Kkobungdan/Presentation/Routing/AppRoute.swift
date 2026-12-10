@@ -27,10 +27,10 @@ enum AppRoute: Hashable {
   case offerMessage(proposalID: Int64)
   /// 지원하기 성공 직후 안내 화면
   case offerComplete(proposalID: Int64, offerID: Int64)
-  /// 의뢰 신고 사유 선택 화면
-  case report(proposalID: Int64)
-  /// 신고 접수 완료 안내 화면
-  case reportComplete
+  /// 신고 사유 선택 화면 (게시글 · 대화)
+  case report(target: ReportTarget)
+  /// 신고 접수 완료 안내 화면. 게시글 신고는 홈으로, 대화 신고는 대화방으로 돌아간다.
+  case reportComplete(target: ReportTarget)
   /// 임무 중단(분쟁 제기) 사유 선택 화면
   case missionAbort(target: MissionAbortTarget)
   /// 임무 중단 신청 완료 안내 화면

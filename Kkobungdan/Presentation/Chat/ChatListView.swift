@@ -55,6 +55,10 @@ struct ChatListView: View {
                 ChatRoomRow(room: room)
               }
               .buttonStyle(.plain)
+              // 마지막 방이 보이면 다음 페이지를 붙인다 (VM 이 마지막 방 · 다음 커서 · 로드 중 여부를 본다)
+              .task {
+                await viewModel.loadMoreIfNeeded(currentRoomID: room.id)
+              }
             }
           }
         }
@@ -76,13 +80,21 @@ private struct ChatRoomRow: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 6) {
-        Text(room.counterpartName)
+        Text(room.partnerName)
           .textStyle(.title6)
           .foregroundColor(.gray900)
 
+        // 내 설정 표시: 상단 고정 · 알림 꺼짐 (안읽음 수 · 배지는 알림을 꺼도 그대로 보인다)
+        if room.isPinned {
+          RowStatusIcon(name: "icon_pin")
+        }
+        if room.isMuted {
+          RowStatusIcon(name: "icon_bell_off")
+        }
+
         Spacer(minLength: 0)
 
-        Text(DisplayFormatter.chatTimeString(room.lastMessageAt))
+        Text(room.lastMessageAt.map { DisplayFormatter.chatTimeString($0) } ?? "")
           .textStyle(.caption8)
           .foregroundColor(.gray400)
       }
@@ -94,7 +106,7 @@ private struct ChatRoomRow: View {
         .padding(.top, 3)
 
       HStack(spacing: 8) {
-        Text(room.lastMessage)
+        Text(room.lastMessage ?? "")
           .textStyle(.body3)
           .kerning(0)
           .foregroundColor(.gray700)
@@ -108,12 +120,12 @@ private struct ChatRoomRow: View {
       }
       .padding(.top, 5)
 
-      // 서버가 내려준 대화방 상태를 요청 카드(ProposalCard)와 같은 배지로 표시
+      // 서버가 내려준 요청 · 지원 상태를 수행 기록 카드와 같은 배지로 표시
       Badge(
-        text: room.status.badge.text,
-        textColor: room.status.badge.textColor,
-        bgColor: room.status.badge.bgColor,
-        iconName: room.status.badge.iconName
+        text: room.badge.text,
+        textColor: room.badge.textColor,
+        bgColor: room.badge.bgColor,
+        iconName: room.badge.iconName
       )
       .padding(.top, 10)
     }
@@ -125,6 +137,19 @@ private struct ChatRoomRow: View {
     .overlay(alignment: .bottom) {
       Rectangle().fill(Color.gray100).frame(height: 1)
     }
+  }
+}
+
+/// 대화방 이름 옆 상태 아이콘 (고정 · 알림 꺼짐).
+private struct RowStatusIcon: View {
+  let name: String
+
+  var body: some View {
+    Image(name)
+      .renderingMode(.template)
+      .resizable()
+      .frame(width: 14, height: 14)
+      .foregroundColor(.gray400)
   }
 }
 

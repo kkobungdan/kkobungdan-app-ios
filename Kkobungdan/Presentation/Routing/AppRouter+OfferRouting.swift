@@ -80,9 +80,8 @@ extension AppRouter {
         onSelectRunner: { proposalID, offerID in
           path.wrappedValue.append(.runnerDetail(proposalID: proposalID, offerID: offerID))
         },
-        onOpenChat: { offer in
-          // 대화방은 지원 1건당 1개 — 대화방 ID 는 지원 ID 와 같다.
-          path.wrappedValue.append(.chatRoom(roomID: offer.id))
+        onOpenChat: { roomID in
+          path.wrappedValue.append(.chatRoom(roomID: roomID))
         }
       )
       .navigationBarBackButtonHidden(true)

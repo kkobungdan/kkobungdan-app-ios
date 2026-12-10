@@ -8,6 +8,18 @@ import Foundation
 actor TestReportRepositoryImpl: ReportRepositoryProtocol {
   private static let simulatedLatency: UInt64 = 600_000_000
 
+  func fetchChatReasons() async throws -> [ReportReason] {
+    try await fetchReasons()
+  }
+
+  func submitChatReport(
+    roomID _: Int64,
+    reasonQuestionID _: Int64,
+    detailReason _: String?
+  ) async throws {
+    try await Task.sleep(nanoseconds: Self.simulatedLatency)
+  }
+
   func fetchReasons() async throws -> [ReportReason] {
     try await Task.sleep(nanoseconds: Self.simulatedLatency)
     let texts = [

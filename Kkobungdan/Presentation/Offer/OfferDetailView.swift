@@ -199,7 +199,7 @@ struct OfferDetailView: View {
         date: DisplayFormatter.dateString(proposal.deadline),
         time: DisplayFormatter.timeString(proposal.deadline),
         fee: DisplayFormatter.feeString(proposal.errandFee),
-        badges: ActivityStatusBadge.badges(proposal: proposal)
+        badges: ActivityStatusBadge.badges(proposalStatus: proposal.status)
       )
     }
   }
@@ -211,8 +211,8 @@ struct OfferDetailView: View {
       ChatCard(items: viewModel.relatedChatRooms.map { room in
         ChatCardItem(
           id: "\(room.id)",
-          name: room.counterpartName,
-          statusText: room.status.badge.text,
+          name: room.partnerName,
+          statusText: room.badge.text,
           onOpenChat: { onOpenChat(room) }
         )
       })

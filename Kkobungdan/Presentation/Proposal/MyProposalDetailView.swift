@@ -40,7 +40,7 @@ struct MyProposalDetailView: View {
     guard let proposal = viewModel.proposal else {
       return []
     }
-    return ActivityStatusBadge.badges(proposal: proposal)
+    return ActivityStatusBadge.badges(proposalStatus: proposal.status)
   }
 
   var body: some View {
@@ -240,8 +240,8 @@ struct MyProposalDetailView: View {
       ChatCard(items: viewModel.relatedChatRooms.map { room in
         ChatCardItem(
           id: "\(room.id)",
-          name: room.counterpartName,
-          statusText: room.status.badge.text,
+          name: room.partnerName,
+          statusText: room.badge.text,
           onOpenChat: { onOpenChat(room) }
         )
       })

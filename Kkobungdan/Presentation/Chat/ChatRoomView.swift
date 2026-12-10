@@ -7,24 +7,37 @@
 
 import SwiftUI
 
+// 화면 요소가 많아 본문이 길다. 길이 제한 때문에 extension 으로 쪼개지 않으려고 이 타입만 끈다.
+// swiftlint:disable:next type_body_length
 struct ChatRoomView: View {
   @State private var viewModel: ChatRoomViewModel
   @State private var isCancelConfirmPresented: Bool = false
   @State private var isAcceptModalPresented: Bool = false
   @State private var isCompleteModalPresented: Bool = false
   @State private var isMenuPresented: Bool = false
+  @State private var isBlockConfirmPresented: Bool = false
+  @State private var isUnblockConfirmPresented: Bool = false
+  /// 재전송 · 삭제 메뉴를 연 실패 메시지
+  @State private var failedMessageForMenu: PendingChatMessage?
   @FocusState private var isInputFocused: Bool
+  @Environment(\.scenePhase) private var scenePhase
+  /// 한 번이라도 맨 위 근처를 벗어났는지. 진입 직후 첫 레이아웃이 잠깐 맨 위에 그려져도 이전 메시지를 부르지 않게 한다.
+  @State private var hasLeftTop = false
   var onBack: () -> Void = {}
+  /// 메뉴 '대화 신고' → 신고 화면 (완료하면 이 대화방으로 돌아온다).
+  var onReport: () -> Void = {}
   /// 요청 요약 바·'임무 보기' → 내 입장의 상세 화면(행님: 내 요청 상세, 꼬붕: 내 지원 상세).
   var onOpenMission: (ChatRoomDetail) -> Void = { _ in }
 
   init(
     viewModel: ChatRoomViewModel,
     onBack: @escaping () -> Void = {},
+    onReport: @escaping () -> Void = {},
     onOpenMission: @escaping (ChatRoomDetail) -> Void = { _ in }
   ) {
     _viewModel = State(initialValue: viewModel)
     self.onBack = onBack
+    self.onReport = onReport
     self.onOpenMission = onOpenMission
   }
 
@@ -34,7 +47,7 @@ struct ChatRoomView: View {
 
       if isAcceptModalPresented, let room = viewModel.room {
         RunnerSelectModal(
-          runnerName: room.counterpartName,
+          runnerName: room.partnerName,
           onCancel: { isAcceptModalPresented = false },
           onConfirm: {
             Task {
@@ -61,45 +74,35 @@ struct ChatRoomView: View {
         )
       }
 
+      if let failed = failedMessageForMenu {
+        ActionListSheet(
+          title: "메시지를 보내지 못했어요",
+          subtitle: failed.text,
+          items: [
+            ActionListSheetItem(title: "다시 보내기") {
+              failedMessageForMenu = nil
+              Task { await viewModel.retry(clientMessageID: failed.clientMessageID) }
+            },
+            ActionListSheetItem(title: "삭제", isDestructive: true) {
+              failedMessageForMenu = nil
+              viewModel.deletePending(clientMessageID: failed.clientMessageID)
+            }
+          ],
+          onClose: { failedMessageForMenu = nil }
+        )
+      }
+
       if isMenuPresented, let room = viewModel.room {
         ActionListSheet(
           title: "채팅 관리",
           subtitle: menuSubtitle(room),
-          items: menuItems,
+          items: menuItems(room),
           onClose: { isMenuPresented = false }
         )
       }
     }
     .errorToast($viewModel.errorMessage)
-  }
-
-  // MARK: - Menu
-
-  /// "상대 이름 + 상대 입장 · 요청 제목" (예: 성수동 행님 · 성수 베이커리 소금빵 웨이팅)
-  private func menuSubtitle(_ room: ChatRoomDetail) -> String {
-    let counterpartRole = room.myRole == .runner ? "행님" : "꼬붕"
-    return "\(room.counterpartName) \(counterpartRole) · \(room.proposalTitle)"
-  }
-
-  private var menuItems: [ActionListSheetItem] {
-    var items: [ActionListSheetItem] = [
-      // TODO: 대화방 고정·알림·보관 API 확정 시 연동
-      ActionListSheetItem(title: "상단에 고정") { isMenuPresented = false },
-      ActionListSheetItem(title: "알림 끄기") { isMenuPresented = false },
-      ActionListSheetItem(title: "대화 보관하기") { isMenuPresented = false }
-    ]
-    // 지원 취소는 하단 액션 바와 같은 조건(꼬붕 · 대기중)에서만 노출한다.
-    if viewModel.bottomAction == .cancelOffer {
-      items.append(
-        ActionListSheetItem(title: "지원 취소", isDestructive: true) {
-          isMenuPresented = false
-          isCancelConfirmPresented = true
-        }
-      )
-    }
-    // TODO: 대화 신고 화면·API 확정 시 연동
-    items.append(ActionListSheetItem(title: "대화 신고") { isMenuPresented = false })
-    return items
+    .toast($viewModel.noticeMessage)
   }
 
   private var contentView: some View {
@@ -128,6 +131,32 @@ struct ChatRoomView: View {
     .task {
       await viewModel.load()
     }
+    // 실시간 사건(새 메시지 · 방 상태 · 상대 읽음)을 받는다. 화면을 떠나면 구독이 끝난다.
+    .task {
+      await viewModel.observeEvents()
+    }
+    // 지금 보고 있는 방을 알린다 — 이 방의 푸시는 배너 없이 바로 새 메시지로 받는다.
+    .onAppear {
+      PushRouteStore.shared.visibleChatRoomID = viewModel.roomID
+    }
+    .onDisappear {
+      // 다른 방으로 바로 넘어가면 새 방의 onAppear 가 먼저 불릴 수 있어 내 방일 때만 지운다.
+      if PushRouteStore.shared.visibleChatRoomID == viewModel.roomID {
+        PushRouteStore.shared.visibleChatRoomID = nil
+      }
+    }
+    .onChange(of: PushRouteStore.shared.visibleRoomPush) { _, push in
+      guard let push, push.roomID == viewModel.roomID else {
+        return
+      }
+      Task { await viewModel.handlePush(messageID: push.messageID, seq: push.seq) }
+    }
+    // 폴링 없이 앱으로 돌아올 때 새 메시지를 받는다.
+    .onChange(of: scenePhase) { _, phase in
+      if phase == .active {
+        Task { await viewModel.refreshNewMessages() }
+      }
+    }
     .alert("지원을 취소할까요?", isPresented: $isCancelConfirmPresented) {
       Button("취소", role: .cancel) {}
       Button("지원 취소", role: .destructive) {
@@ -135,6 +164,22 @@ struct ChatRoomView: View {
       }
     } message: {
       Text("지원을 취소하면 되돌릴 수 없어요.")
+    }
+    .alert("\(viewModel.room?.partnerName ?? "")님을 차단할까요?", isPresented: $isBlockConfirmPresented) {
+      Button("취소", role: .cancel) {}
+      Button("차단", role: .destructive) {
+        Task { await viewModel.blockPartner() }
+      }
+    } message: {
+      Text("차단하면 서로 채팅을 보낼 수 없어요. 상대에게는 알리지 않아요.")
+    }
+    .alert("\(viewModel.room?.partnerName ?? "")님의 차단을 해제할까요?", isPresented: $isUnblockConfirmPresented) {
+      Button("취소", role: .cancel) {}
+      Button("차단 해제") {
+        Task { await viewModel.unblockPartner() }
+      }
+    } message: {
+      Text("차단을 해제하면 다시 대화할 수 있어요.")
     }
   }
 
@@ -151,7 +196,7 @@ struct ChatRoomView: View {
       }
       .buttonStyle(.plain)
 
-      Text(viewModel.room?.counterpartName ?? "")
+      Text(viewModel.room?.partnerName ?? "")
         .textStyle(.heading3)
         .foregroundColor(.gray900)
         .lineLimit(1)
@@ -197,10 +242,10 @@ struct ChatRoomView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
 
         Badge(
-          text: room.status.badge.text,
-          textColor: room.status.badge.textColor,
-          bgColor: room.status.badge.bgColor,
-          iconName: room.status.badge.iconName
+          text: room.badge.text,
+          textColor: room.badge.textColor,
+          bgColor: room.badge.bgColor,
+          iconName: room.badge.iconName
         )
 
         Text("›")
@@ -224,10 +269,18 @@ struct ChatRoomView: View {
   private var messageList: some View {
     ScrollViewReader { proxy in
       ScrollView {
-        LazyVStack(spacing: 0) {
+        // 실제 높이로 배치한다 — LazyVStack 은 안 그려진 줄의 높이를 추정해 맨 아래 시작 위치가 어긋난다.
+        // 메시지는 페이지(30개) 단위로만 늘어나 한 번에 그려도 부담이 작다.
+        VStack(spacing: 0) {
           if viewModel.room == nil, viewModel.isLoading {
             ProgressView()
               .padding(.top, 40)
+          }
+
+          // 이전 메시지가 더 있다는 표시. 불러오기는 스크롤 위치(onScrollGeometryChange)가 정한다.
+          if viewModel.hasPrevious {
+            ProgressView()
+              .padding(.vertical, 12)
           }
 
           ForEach(Array(viewModel.items.enumerated()), id: \.element.id) { index, item in
@@ -242,24 +295,67 @@ struct ChatRoomView: View {
               messageRow(message)
                 .padding(.top, topSpacing(for: message, at: index))
                 .id(item.id)
+            case let .pending(pending):
+              pendingRow(pending)
+                .padding(.top, 20)
+                .id(item.id)
             }
           }
+
+          // 목록 아래 여백. 맨 아래로 내릴 때는 마지막 메시지가 아니라 여기까지 내린다 (여백만큼 더 내려가지 않게).
+          Color.clear
+            .frame(height: 16)
+            .id(Self.bottomID)
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 16)
       }
       .scrollDismissesKeyboard(.interactively)
       .frame(maxHeight: .infinity)
-      // 대화는 위에서부터 쌓인다. 넘치면 처음 진입 시 마지막 메시지로, 새 메시지는 애니메이션으로 내린다.
-      .onChange(of: viewModel.messages.last?.id) { oldID, lastID in
-        guard let lastID else {
+      // 대화는 위에서부터 쌓이고(짧으면 위 정렬), 넘치면 처음부터 맨 아래에서 시작한다.
+      // 내용 크기가 바뀌면 아래 기준으로 위치를 지킨다 — 이전 메시지를 위에 붙여도 보던 메시지가 그대로 보인다.
+      .defaultScrollAnchor(.bottom, for: .initialOffset)
+      .defaultScrollAnchor(.bottom, for: .sizeChanges)
+      // 맨 위 근처에 닿는 순간에만 이전 메시지를 부른다 (붙이면 위치가 지켜져 다시 닿기 전까지 부르지 않는다).
+      .onScrollGeometryChange(for: Bool.self) { geometry in
+        geometry.contentSize.height > geometry.containerSize.height
+          && geometry.contentOffset.y + geometry.contentInsets.top < Self.loadPreviousThreshold
+      } action: { _, isNearTop in
+        guard isNearTop else {
+          hasLeftTop = true
+          return
+        }
+        guard hasLeftTop else {
+          return
+        }
+        Task { await viewModel.loadPreviousIfNeeded() }
+      }
+      // 메시지 영역 높이가 바뀌면(대화방을 불러와 요약 · 액션 바 · 입력창이 생기거나 바뀔 때) 직전에 맨 아래를 보고
+      // 있었다면 다시 맨 아래로 맞춘다 — 위치는 그대로 두면 아래 메시지가 늘어난 바 높이만큼 잘려 보인다.
+      .onScrollGeometryChange(for: MessageListViewport.self) { geometry in
+        MessageListViewport(
+          containerHeight: geometry.containerSize.height,
+          distanceFromBottom: geometry.contentSize.height - geometry.contentOffset.y - geometry.containerSize.height
+            + geometry.contentInsets.bottom
+        )
+      } action: { old, new in
+        guard old.containerHeight != new.containerHeight,
+              old.distanceFromBottom < Self.stickToBottomDistance,
+              !viewModel.items.isEmpty
+        else {
+          return
+        }
+        proxy.scrollTo(Self.bottomID, anchor: .bottom)
+      }
+      // 새 메시지(보내는 중인 것 포함)가 맨 아래에 붙으면 내린다. 처음 불러올 때는 애니메이션 없이.
+      .onChange(of: viewModel.items.last?.id) { oldID, lastID in
+        guard lastID != nil else {
           return
         }
         if oldID == nil {
-          proxy.scrollTo("message-\(lastID)", anchor: .bottom)
+          proxy.scrollTo(Self.bottomID, anchor: .bottom)
         } else {
           withAnimation {
-            proxy.scrollTo("message-\(lastID)", anchor: .bottom)
+            proxy.scrollTo(Self.bottomID, anchor: .bottom)
           }
         }
       }
@@ -285,16 +381,14 @@ struct ChatRoomView: View {
       HStack(alignment: .bottom, spacing: 6) {
         Spacer(minLength: 0)
 
-        Text(DisplayFormatter.messageTimeString(message.sentAt))
-          .textStyle(.caption9)
-          .foregroundColor(.gray400)
+        MyMessageMeta(sentAt: message.sentAt, isUnreadByPartner: viewModel.isUnreadByPartner(message))
 
         bubble(message.text, isMine: true)
       }
 
     case .counterpart:
       VStack(alignment: .leading, spacing: 5) {
-        Text(viewModel.room?.counterpartName ?? "")
+        Text(viewModel.room?.partnerName ?? "")
           .textStyle(.caption2)
           .foregroundColor(.gray600)
 
@@ -309,6 +403,35 @@ struct ChatRoomView: View {
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+
+  /// 맨 위에서 이 거리 안에 들어오면 이전 메시지를 부른다.
+  private static let loadPreviousThreshold: CGFloat = 80
+  /// 목록 맨 아래(여백 포함) 스크롤 대상
+  private static let bottomID = "message-list-bottom"
+  /// 맨 아래에서 이 거리 안이면 '맨 아래를 보고 있다'고 본다.
+  private static let stickToBottomDistance: CGFloat = 40
+
+  /// 저장 전 내 메시지. 보내는 중이면 흐리게, 실패하면 경고 아이콘(누르면 다시 보내기 · 삭제).
+  private func pendingRow(_ pending: PendingChatMessage) -> some View {
+    HStack(alignment: .bottom, spacing: 6) {
+      Spacer(minLength: 0)
+
+      if pending.state == .failed {
+        Button {
+          failedMessageForMenu = pending
+        } label: {
+          Image("icon_warning")
+            .resizable()
+            .frame(width: 20, height: 20)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("보내지 못한 메시지 — 다시 보내기 또는 삭제")
+      }
+
+      bubble(pending.text, isMine: true)
+        .opacity(pending.state == .sending ? 0.5 : 1)
     }
   }
 
@@ -405,6 +528,12 @@ struct ChatRoomView: View {
       .foregroundColor(.gray900)
       .lineLimit(1 ... 4)
       .focused($isInputFocused)
+      // 화면 글자 기준 500자까지만 입력된다 (ContentTextField 와 같은 방식)
+      .onChange(of: viewModel.draft) { _, new in
+        if new.count > ChatRoomViewModel.maxMessageLength {
+          viewModel.draft = String(new.prefix(ChatRoomViewModel.maxMessageLength))
+        }
+      }
       .padding(.horizontal, 12)
       .padding(.vertical, 10)
       .frame(minHeight: 64, alignment: .topLeading)
@@ -440,7 +569,7 @@ struct ChatRoomView: View {
   }
 
   private var closedFooter: some View {
-    Text("채팅이 종료되었습니다. 이전 메시지는 계속 볼 수 있어요.")
+    Text(viewModel.closedNotice)
       .textStyle(.caption7)
       .foregroundColor(.gray500)
       .multilineTextAlignment(.center)
@@ -453,10 +582,77 @@ struct ChatRoomView: View {
         Rectangle().fill(Color.gray200).frame(height: 1)
       }
   }
+
+  // MARK: - Menu
+
+  /// "상대 이름 · 요청 제목" (예: 성수동 · 성수 베이커리 소금빵 웨이팅)
+  private func menuSubtitle(_ room: ChatRoomDetail) -> String {
+    "\(room.partnerName) · \(room.proposalTitle)"
+  }
+
+  /// 고정 · 알림 · 차단 문구는 현재 상태의 반대 동작이다. 대화 보관하기는 보류 (추후 추가).
+  private func menuItems(_ room: ChatRoomDetail) -> [ActionListSheetItem] {
+    var items: [ActionListSheetItem] = [
+      ActionListSheetItem(title: room.isPinned ? "고정 해제" : "상단에 고정") {
+        isMenuPresented = false
+        Task { await viewModel.togglePinned() }
+      },
+      ActionListSheetItem(title: room.isMuted ? "알림 켜기" : "알림 끄기") {
+        isMenuPresented = false
+        Task { await viewModel.toggleMuted() }
+      }
+    ]
+    // 지원 취소는 하단 액션 바와 같은 조건(꼬붕 · 대기중)에서만 노출한다.
+    if viewModel.bottomAction == .cancelOffer {
+      items.append(
+        ActionListSheetItem(title: "지원 취소", isDestructive: true) {
+          isMenuPresented = false
+          isCancelConfirmPresented = true
+        }
+      )
+    }
+    // 상대만 차단했으면(BLOCKED_BY_PARTNER) 나도 차단할 수 있다 — 차단하면 BLOCKED_BY_ME 가 된다.
+    if room.blockStatus == .blockedByMe {
+      items.append(ActionListSheetItem(title: "차단 해제") {
+        isMenuPresented = false
+        isUnblockConfirmPresented = true
+      })
+    } else {
+      items.append(ActionListSheetItem(title: "차단하기", isDestructive: true) {
+        isMenuPresented = false
+        isBlockConfirmPresented = true
+      })
+    }
+    items.append(ActionListSheetItem(title: "대화 신고") {
+      isMenuPresented = false
+      onReport()
+    })
+    return items
+  }
 }
 
 /// 자식에게 최대 너비까지만 제안한다. 짧은 글은 자기 너비, 긴 글은 `maxWidth` 에서 줄바꿈.
 /// (`.frame(maxWidth:)` 는 짧은 글도 최대 너비로 늘려서 쓰지 않는다)
+/// 내 메시지 옆 정보 — 상대가 아직 읽지 않았으면 '1'(읽으면 사라진다), 그 아래 보낸 시각.
+private struct MyMessageMeta: View {
+  let sentAt: Date
+  let isUnreadByPartner: Bool
+
+  var body: some View {
+    VStack(alignment: .trailing, spacing: 0) {
+      if isUnreadByPartner {
+        Text(verbatim: "1")
+          .textStyle(.caption9)
+          .foregroundColor(.indigo500)
+      }
+
+      Text(DisplayFormatter.messageTimeString(sentAt))
+        .textStyle(.caption9)
+        .foregroundColor(.gray400)
+    }
+  }
+}
+
 private struct CappedWidthLayout: SwiftUI.Layout {
   let maxWidth: CGFloat
 
@@ -476,14 +672,22 @@ private struct CappedWidthLayout: SwiftUI.Layout {
   }
 }
 
+/// 메시지 목록의 보이는 영역 — 높이 변화와 맨 아래까지 남은 거리.
+private struct MessageListViewport: Equatable {
+  let containerHeight: CGFloat
+  let distanceFromBottom: CGFloat
+}
+
 #Preview("꼬붕 · 대기중") {
-  ChatRoomView(viewModel: .preview(myRole: .runner, status: .waiting))
+  ChatRoomView(viewModel: .preview(myRole: .runner))
 }
 
 #Preview("행님 · 대기중") {
-  ChatRoomView(viewModel: .preview(myRole: .orderer, status: .waiting))
+  ChatRoomView(viewModel: .preview(myRole: .orderer))
 }
 
 #Preview("완료") {
-  ChatRoomView(viewModel: .preview(myRole: .orderer, status: .completed))
+  ChatRoomView(viewModel: .preview(
+    myRole: .orderer, status: .closed, proposalStatus: .allCompleted, offerStatus: .allCompleted
+  ))
 }

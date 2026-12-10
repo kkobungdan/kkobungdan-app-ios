@@ -26,6 +26,8 @@ struct OfferSummaryResponseDTO: Decodable {
   let disputedAt: String?
   let resolvedAt: String?
   let createdAt: String
+  /// 이 지원의 대화방 ID. 지원할 때 만들어져 항상 있지만, 서버 스펙상 데이터 이상이면 null.
+  let chatRoomID: Int64?
 
   enum CodingKeys: String, CodingKey {
     case id
@@ -43,6 +45,7 @@ struct OfferSummaryResponseDTO: Decodable {
     case disputedAt
     case resolvedAt
     case createdAt
+    case chatRoomID = "chatRoomId"
   }
 }
 
@@ -56,7 +59,8 @@ extension OfferSummaryResponseDTO {
       runnerName: runnerName,
       runnerLevel: runnerLevel,
       status: OfferStatus(rawValue: status) ?? .waiting,
-      createdAt: DateFormatters.parse(createdAt)
+      createdAt: DateFormatters.parse(createdAt),
+      chatRoomID: chatRoomID
     )
   }
 }

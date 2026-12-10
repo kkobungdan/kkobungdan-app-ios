@@ -15,17 +15,20 @@ enum AppRouteFactory {
     ProposalDetailViewModel(
       proposalID: proposalID,
       fetchDetailUseCase: FetchProposalDetailUseCase(repository: DIContainer.proposalRepository),
-      fetchOffersByProposalUseCase: FetchOffersByProposalUseCase(repository: DIContainer.offerRepository)
+      fetchOffersByProposalUseCase: FetchOffersByProposalUseCase(repository: DIContainer.offerRepository),
+      fetchSettlementAccountUseCase: FetchSettlementAccountUseCase(settlementRepository: DIContainer.settlementRepository)
     )
   }
 
-  // MARK: - Report (의뢰 신고)
+  // MARK: - Report (게시글 · 대화 신고)
 
-  static func makeReportViewModel(proposalID: Int64) -> ReportViewModel {
+  static func makeReportViewModel(target: ReportTarget) -> ReportViewModel {
     ReportViewModel(
-      proposalID: proposalID,
+      target: target,
       fetchReasonsUseCase: FetchReportReasonsUseCase(repository: DIContainer.reportRepository),
-      submitReportUseCase: SubmitProposalReportUseCase(repository: DIContainer.reportRepository)
+      fetchChatReasonsUseCase: FetchChatReportReasonsUseCase(repository: DIContainer.reportRepository),
+      submitProposalReportUseCase: SubmitProposalReportUseCase(repository: DIContainer.reportRepository),
+      submitChatReportUseCase: SubmitChatReportUseCase(repository: DIContainer.reportRepository)
     )
   }
 
@@ -140,10 +143,16 @@ enum AppRouteFactory {
       fetchChatRoomDetailUseCase: FetchChatRoomDetailUseCase(repository: DIContainer.chatRepository),
       fetchChatMessagesUseCase: FetchChatMessagesUseCase(repository: DIContainer.chatRepository),
       sendChatMessageUseCase: SendChatMessageUseCase(repository: DIContainer.chatRepository),
+      markChatRoomReadUseCase: MarkChatRoomReadUseCase(repository: DIContainer.chatRepository),
       cancelOfferUseCase: CancelOfferUseCase(repository: DIContainer.offerRepository),
       acceptOfferUseCase: AcceptOfferUseCase(repository: DIContainer.offerRepository),
       completeDeliveryUseCase: CompleteDeliveryUseCase(repository: DIContainer.offerRepository),
-      confirmReceivedUseCase: ConfirmReceivedUseCase(repository: DIContainer.proposalRepository)
+      confirmReceivedUseCase: ConfirmReceivedUseCase(repository: DIContainer.proposalRepository),
+      observeChatEventsUseCase: ObserveChatEventsUseCase(repository: DIContainer.chatRealtimeRepository),
+      setChatRoomPinnedUseCase: SetChatRoomPinnedUseCase(repository: DIContainer.chatRepository),
+      setChatRoomMutedUseCase: SetChatRoomMutedUseCase(repository: DIContainer.chatRepository),
+      blockUserUseCase: BlockUserUseCase(repository: DIContainer.blockRepository),
+      unblockUserUseCase: UnblockUserUseCase(repository: DIContainer.blockRepository)
     )
   }
 

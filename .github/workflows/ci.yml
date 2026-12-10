@@ -5,9 +5,9 @@
 #  -----------|---------------------------------------------|----------------------------------------------
 #  dev        | Branch policy · Lint                        | Unit tests (Debug)   ← Debug 빌드 + 유닛 테스트
 #  staging    | Branch policy · Lint                        | Build (Staging) + 설정 검증
-#  main       | Branch policy · Lint (+ Verify App Store version) | Unit tests (Debug) · Build (Release) + 설정 검증 (+ Verify App Store version)
+#  main       | Branch policy · Lint (+ Verify App Store version) | Build (Release) + 설정 검증 · Unit tests (Debug)(hotfix 만) (+ Verify App Store version)
 #
-#  - main 은 staging 또는 hotfix/* 에서 온 PR 을 받는다. hotfix 는 dev 큐를 거치지 않으므로 main 큐에서도 유닛 테스트를 돌린다.
+#  - main 은 staging 또는 hotfix/* 에서 온 PR 을 받는다. hotfix 는 dev 큐를 거치지 않으므로 main 큐에서 유닛 테스트를 돌린다. (staging → main 은 생략)
 #  - staging 큐는 유닛 테스트를 돌리지 않는다. staging 으로 오는 코드는 dev 큐에서 이미 통과했다.
 #  - 유닛 테스트는 Debug 구성에서만 돈다. (Staging·Release 는 ENABLE_TESTABILITY 가 꺼져 있다)
 #    `xcodebuild test` 가 Debug 빌드를 먼저 하므로 dev 큐의 "Debug 빌드 + 유닛 테스트" 는 Unit tests 한 job 이다.
@@ -43,6 +43,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read # 머지 큐에서 PR 출발 브랜치(hotfix 여부) 조회
 
 env:
   # macos-26 이미지의 Xcode 26.6 (iOS SDK 26.5 + iOS 26.5 시뮬레이터). CD 와 같은 러너·Xcode.
@@ -99,8 +100,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # 하네스 코드 검사가 PR 대상 브랜치와 비교하므로 전체 이력이 필요하다. 하네스는 서브모듈이다.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
 
       # Xcode 빌드 페이즈와 같은 범위·설정 (앱 소스 Kkobungdan/ · Kkobungdan/.swiftformat)
       - name: SwiftFormat ${{ env.SWIFTFORMAT_VERSION }}
@@ -115,6 +120,23 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" -w "$GITHUB_WORKSPACE" \
             "ghcr.io/realm/swiftlint:${SWIFTLINT_VERSION}" \
             swiftlint lint --no-cache --config Kkobungdan/.swiftlint.yml --reporter github-actions-logging
+
+      # 하네스(.harness/core 서브모듈 = irismake/harness-template iOS 팩) — 로컬 훅 · git 훅을 우회해도 여기서 막는다.
+      # PR 이 가리키는 하네스 커밋으로 검사하므로, 하네스 업데이트 PR 은 새 규칙 · 검사로 이 프로젝트를 다시 검증한다.
+      - name: Harness version
+        if: ${{ !cancelled() }}
+        run: |
+          echo "하네스 $(cat .harness/core/VERSION 2>/dev/null || echo '?') ($(git -C .harness/core rev-parse --short HEAD))"
+          test -f .harness/core/scripts/harness.py || { echo "::error::.harness/core 가 비어 있다 — 서브모듈 checkout 실패"; exit 1; }
+
+      # 구성 검사(규칙 · 링크 · AGENTS.md 표) + PR 변경분 코드 규칙(Secret · 키 파일 · 키 값 · 로그 속 인증 정보 · print ·
+      # 계층 · 테스트 미등록 + 프로젝트 검사 .harness/checks.py: .font · 계약 테스트 미등록 DTO · 계층 참조 · 프리뷰 위치).
+      # 앞 단계가 실패해도 결과를 모두 보여 준다. (ubuntu 에는 swiftformat · swiftlint 가 없어 포맷 · 린트는 위 Docker 단계가 맡는다)
+      - name: Harness verify
+        if: ${{ !cancelled() }}
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 .harness/core/scripts/harness.py verify --base "origin/$BASE_REF"
 
   # ════════════════════════════════════════════════════════════
   #  머지 요청 (Merge Queue) — 대상 브랜치 최신 상태 + 이 PR 을 합친 코드로 실제 빌드
@@ -131,6 +153,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       app: ${{ steps.diff.outputs.app }}
+      hotfix: ${{ steps.source.outputs.hotfix }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -144,16 +167,46 @@ jobs:
           HEAD_SHA: ${{ github.event.merge_group.head_sha }}
         run: ./Scripts/ci/detect-app-changes.sh
 
-  # dev · main: Debug 빌드(시뮬레이터) + 유닛 테스트.
+      # main 큐: PR 출발 브랜치가 hotfix/* 인지. (hotfix 만 main 큐에서 유닛 테스트를 돌린다)
+      # 큐 브랜치 이름 gh-readonly-queue/<대상>/pr-<번호>-<sha> 에서 PR 번호를 읽어 조회한다.
+      # 조회에 실패하면 안전하게 hotfix=true (유닛 테스트 실행).
+      - name: Detect PR source branch
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          QUEUE_REF: ${{ github.event.merge_group.head_ref }}
+        run: |
+          pr="$(printf '%s' "$QUEUE_REF" | sed -nE 's#.*/pr-([0-9]+)-[0-9a-f]+$#\1#p')"
+          head_ref=""
+          if [ -n "$pr" ] && out="$(gh api "repos/$REPO/pulls/$pr" -q .head.ref 2>/dev/null)"; then
+            head_ref="$out"   # 조회 실패 시 출력(오류 본문)은 버린다
+          fi
+          if [ -z "$head_ref" ]; then
+            hotfix=true; why="PR 출발 브랜치를 알 수 없음 → 안전하게 hotfix 로 취급"
+          elif [[ "$head_ref" == hotfix/* ]]; then
+            hotfix=true; why="PR #$pr ← $head_ref"
+          else
+            hotfix=false; why="PR #$pr ← $head_ref"
+          fi
+          echo "hotfix=$hotfix" >> "$GITHUB_OUTPUT"
+          echo "hotfix=$hotfix — $why"
+          echo "**PR source**: hotfix=\`$hotfix\` — $why" >> "$GITHUB_STEP_SUMMARY"
+
+  # Debug 빌드(시뮬레이터) + 유닛 테스트.
   #  - dev 큐: "Debug 빌드 + Unit Test" 전부다.
-  #  - main 큐: hotfix/* 는 dev 큐를 거치지 않으므로 main 큐에서 테스트한다. (Build (Release) 와 병렬, 대기 시간 증가 없음)
+  #  - main 큐: hotfix/* 일 때만. hotfix 는 dev 큐를 거치지 않기 때문이다.
+  #    staging → main 은 dev 큐에서 이미 테스트한 코드라 건너뛴다. (Build (Release) 와 병렬)
+  #  - Changes job 이 실패하면 건너뛰지 않고 실행한다.
   unit-tests:
     name: Unit tests (Debug)
     needs: changes
     if: >-
       always() && github.event_name == 'merge_group' &&
-      (github.event.merge_group.base_ref == 'refs/heads/dev' || github.event.merge_group.base_ref == 'refs/heads/main') &&
-      (needs.changes.result != 'success' || needs.changes.outputs.app == 'true')
+      (needs.changes.result != 'success' || needs.changes.outputs.app == 'true') &&
+      (github.event.merge_group.base_ref == 'refs/heads/dev' ||
+       (github.event.merge_group.base_ref == 'refs/heads/main' &&
+        (needs.changes.result != 'success' || needs.changes.outputs.hotfix == 'true')))
     runs-on: macos-26
     timeout-minutes: 45
     steps:
